@@ -1,0 +1,863 @@
+{
+ "depth_calibration": [
+  {
+   "id": "hudf_acs_f775w",
+   "telescope": "HST",
+   "instrument": "ACS/WFC",
+   "band": "F775W",
+   "lambda_m": 7.7e-07,
+   "lambda_note": "nominal filter wavelength, not stated in source",
+   "exposure_s": 347100,
+   "snr": 10,
+   "aperture": "0.2 arcsec radius, 10 sigma (paper's own metric)",
+   "kind": "point/aperture",
+   "system": "AB",
+   "value_mag": 29.35,
+   "note": "Beckwith+2006 Table 5: 10sigma/0.2arcsec = 29.35 (predicted 29.21). F435W 29.08 (134.9 ks), F606W 29.45 (135.3 ks), F850LP 28.70 (346.6 ks). Abstract: m_AB~29 point sources, ~1e6 s total, 11 arcmin2. NOT 5-sigma; 5-sigma would be ~0.75 mag fainter (derived, not published).",
+   "src": "https://arxiv.org/abs/astro-ph/0607632"
+  },
+  {
+   "id": "hudf12_wfc3_f160w",
+   "telescope": "HST",
+   "instrument": "WFC3/IR",
+   "band": "F160W",
+   "lambda_m": 1.6e-06,
+   "lambda_note": "nominal",
+   "exposure_s": null,
+   "exposure_note": "UDF12 added 71,652 s (26 orbits, 52 exposures) to existing F160W; total 84 orbits listed in Table 1; total seconds not stated",
+   "snr": 5,
+   "aperture": "0.5 arcsec diameter",
+   "kind": "point/aperture",
+   "system": "AB",
+   "value_mag": 29.45,
+   "note": "Koekemoer+2013 Table 4: 5sigma 29.45-29.46 (F105W 29.97-29.98 in 0.4 arcsec, F125W 29.52-29.55, F140W 29.48-29.51)",
+   "src": "https://arxiv.org/abs/1212.1448"
+  },
+  {
+   "id": "jwst_nircam_f200w",
+   "telescope": "JWST",
+   "instrument": "NIRCam",
+   "band": "F200W",
+   "lambda_m": 2e-06,
+   "lambda_note": "nominal",
+   "exposure_s": 10000,
+   "snr": 10,
+   "aperture": "circular, 2.5 pixel radius",
+   "kind": "point",
+   "system": "AB",
+   "value_mag": 29.1,
+   "value_nJy": 8.0,
+   "note": "ETC v5.0, MEDIUM8, 10 groups x 10 exposures; JDox text: S/N=10 for AB 29 (~8 nJy) in F200W and F322W2",
+   "src": "https://jwst-docs.stsci.edu/jwst-near-infrared-camera/nircam-performance/nircam-sensitivity"
+  },
+  {
+   "id": "jwst_nircam_f444w",
+   "telescope": "JWST",
+   "instrument": "NIRCam",
+   "band": "F444W",
+   "lambda_m": 4.44e-06,
+   "lambda_note": "nominal",
+   "exposure_s": 10000,
+   "snr": 10,
+   "aperture": "circular, 2.5 pixel radius",
+   "kind": "point",
+   "system": "AB",
+   "value_mag": 28.3,
+   "value_nJy": 17.4,
+   "note": "same conditions as F200W",
+   "src": "https://jwst-docs.stsci.edu/jwst-near-infrared-camera/nircam-performance/nircam-sensitivity"
+  },
+  {
+   "id": "jwst_miri_f770w",
+   "telescope": "JWST",
+   "instrument": "MIRI imaging",
+   "band": "F770W",
+   "lambda_m": 7.7e-06,
+   "lambda_note": "nominal",
+   "exposure_s": 10000,
+   "snr": 10,
+   "kind": "point",
+   "system": "AB",
+   "value_mag": 25.41,
+   "value_microJy": 0.25,
+   "mag_note": "AB derived from 0.25 microJy (23.9-2.5log10(0.25)); JDox gives only flux",
+   "note": "'Low background' detection limit, FULL array, ETC 6.0. F560W 0.14, F1000W 0.47, F1800W 2.46, F2550W 15.6 microJy",
+   "src": "https://jwst-docs.stsci.edu/jwst-mid-infrared-instrument/miri-performance/miri-sensitivity"
+  },
+  {
+   "id": "jades_deepest_f277w",
+   "telescope": "JWST",
+   "instrument": "NIRCam",
+   "band": "F277W",
+   "lambda_m": 2.77e-06,
+   "lambda_note": "nominal",
+   "exposure_s": 75400,
+   "snr": 10,
+   "aperture": "0.2 arcsec diameter, point-source aperture-corrected",
+   "kind": "point",
+   "system": "AB",
+   "value_mag": 30.21,
+   "note": "JADES 'Deepest' tier (9 arcmin2) on-sky: F277W 30.21 (ETC 30.23), F356W 30.04 (51.7 ks), F115W 29.98 (122.9 ks), F150W 29.90, F200W 29.86 (52.6 ks), F444W 29.69 (73.7 ks)",
+   "src": "https://arxiv.org/abs/2306.02465"
+  },
+  {
+   "id": "rubin_single_visit_r",
+   "telescope": "Rubin",
+   "instrument": "LSSTCam",
+   "band": "r",
+   "lambda_m": 6.2e-07,
+   "lambda_note": "nominal",
+   "exposure_s": 30,
+   "exposure_note": "visit = 2 x 15 s",
+   "snr": 5,
+   "kind": "point",
+   "system": "AB",
+   "value_mag": 24.7,
+   "note": "Ivezic+2019 Table 1 design spec 24.7 (minimum 24.3); text also says r~24.5",
+   "src": "https://arxiv.org/abs/0805.2366"
+  },
+  {
+   "id": "rubin_10yr_coadd_r",
+   "telescope": "Rubin",
+   "instrument": "LSSTCam",
+   "band": "r",
+   "lambda_m": 6.2e-07,
+   "lambda_note": "nominal",
+   "exposure_s": null,
+   "exposure_note": "~184 mean visits x 30 s (design) = ~5520 s",
+   "snr": 5,
+   "kind": "point",
+   "system": "AB",
+   "value_mag": 27.5,
+   "note": "design coadded depth r~27.5 (u 26.1 g 27.4 i 26.8 z 26.1 y 24.9)",
+   "src": "https://arxiv.org/abs/0805.2366"
+  },
+  {
+   "id": "hsc_wide_i_achieved",
+   "telescope": "Subaru",
+   "instrument": "HSC",
+   "band": "i",
+   "lambda_m": 7.7e-07,
+   "lambda_note": "nominal",
+   "exposure_s": 1200,
+   "snr": 5,
+   "kind": "point",
+   "system": "AB",
+   "value_mag": 26.2,
+   "note": "PDR3 Table 1 Wide median (20 min, seeing 0.61). Design (2018): 20 min, 25.9",
+   "src": "https://arxiv.org/abs/2108.13045"
+  },
+  {
+   "id": "hsc_deepUD_i_achieved",
+   "telescope": "Subaru",
+   "instrument": "HSC",
+   "band": "i",
+   "lambda_m": 7.7e-07,
+   "lambda_note": "nominal",
+   "exposure_s": 5880,
+   "snr": 5,
+   "kind": "point",
+   "system": "AB",
+   "value_mag": 26.9,
+   "note": "PDR3 Table 1 combined Deep/UltraDeep median (98 min); text: UD ~0.8 mag deeper than Deep. Separate Deep/UD achieved numbers not extracted",
+   "src": "https://arxiv.org/abs/2108.13045"
+  },
+  {
+   "id": "hsc_deep_i_design",
+   "telescope": "Subaru",
+   "instrument": "HSC",
+   "band": "i",
+   "lambda_m": 7.7e-07,
+   "exposure_s": 7560,
+   "snr": 5,
+   "kind": "point",
+   "system": "AB",
+   "value_mag": 26.8,
+   "note": "Aihara+2018 Table 4 target: 126 min total, 4.5 min/visit",
+   "src": "https://arxiv.org/abs/1704.05858"
+  },
+  {
+   "id": "hsc_ultradeep_i_design",
+   "telescope": "Subaru",
+   "instrument": "HSC",
+   "band": "i",
+   "lambda_m": 7.7e-07,
+   "exposure_s": 50400,
+   "snr": 5,
+   "kind": "point",
+   "system": "AB",
+   "value_mag": 27.4,
+   "note": "Aihara+2018 Table 4 target: 840 min total, 5 min/visit",
+   "src": "https://arxiv.org/abs/1704.05858"
+  },
+  {
+   "id": "euclid_wide_vis",
+   "telescope": "Euclid",
+   "instrument": "VIS",
+   "band": "VIS (550-900 nm)",
+   "lambda_m": null,
+   "exposure_s": null,
+   "snr": 5,
+   "kind": "point",
+   "system": "AB",
+   "value_mag": 26.2,
+   "note": "Scaramella+2022: median depth 26.2 (5sigma point-like); extended-source 10sigma 24.5 in 1.3 arcsec diameter; NISP Y/J/H 24.3/24.5/24.4 (5sigma point); wide survey ~14,500 deg2; surface brightness limits 29.8 (VIS) 28.4 (NIR) mag/arcsec2",
+   "src": "https://arxiv.org/abs/2108.01201"
+  },
+  {
+   "id": "roman_hlwas_wide_f158",
+   "telescope": "Roman",
+   "instrument": "WFI",
+   "band": "F158",
+   "lambda_m": 1.58e-06,
+   "lambda_note": "nominal",
+   "exposure_s": 642,
+   "exposure_note": "107 s per dither x 3 dithers x 2 passes",
+   "snr": 5,
+   "kind": "point",
+   "system": "AB",
+   "value_mag": 26.2,
+   "note": "STScI Roman docs: Wide tier 2,199 deg2; Medium 2,283 deg2 F158 26.4; Deep 19.2 deg2 F158 27.5; Ultra-Deep F158 28.1",
+   "src": "https://roman-docs.stsci.edu/roman-community-defined-surveys/high-latitude-wide-area-survey"
+  },
+  {
+   "id": "vlt_hawki_k_goodsS",
+   "telescope": "VLT",
+   "instrument": "HAWK-I",
+   "band": "Ks",
+   "lambda_m": 2.15e-06,
+   "lambda_note": "nominal",
+   "exposure_s": 113520,
+   "snr": 5,
+   "aperture": "1 FWHM (seeing 0.39 arcsec)",
+   "kind": "point",
+   "system": "AB",
+   "value_mag": 26.5,
+   "note": "HUGS GOODS-D1: 31.5 h; 1sigma/arcsec2 = 27.8",
+   "src": "https://arxiv.org/abs/1409.7082"
+  },
+  {
+   "id": "naked_eye_dark",
+   "telescope": "human eye",
+   "band": "V",
+   "kind": "point",
+   "system": "visual",
+   "value_mag": 7.0,
+   "note": "Wikipedia: dark rural ~200 km from cities limit 7th mag; ~6 relatively clear sky; ~6.53 Curtis; Bortle 1 NELM 7.6-8.0",
+   "range": [
+    6.0,
+    8.0
+   ],
+   "src": "https://en.wikipedia.org/wiki/Limiting_magnitude",
+   "src2": "https://en.wikipedia.org/wiki/Bortle_scale"
+  },
+  {
+   "id": "visual_8inch",
+   "telescope": "8-inch (203 mm) amateur",
+   "band": "V",
+   "kind": "point",
+   "system": "visual",
+   "value_mag": null,
+   "derived_range": [
+    13.3,
+    15.2
+   ],
+   "note": "Not stated for 8 in in source. Derived from Wikipedia formula m=5log10(D_cm)+N, N 6.8-8.7, D=20.3 cm -> 13.3-15.2",
+   "src": "https://en.wikipedia.org/wiki/Limiting_magnitude"
+  }
+ ],
+ "sky_background": [
+  {
+   "id": "gnd_paranal_U",
+   "group": "ground_dark",
+   "site": "Paranal (2000-01, solar max)",
+   "band": "U",
+   "system": "Vega (Johnson-Cousins)",
+   "value_mag_arcsec2": 22.3,
+   "note": "mean dark-time; Patat 2003",
+   "src": "https://arxiv.org/abs/astro-ph/0301115"
+  },
+  {
+   "id": "gnd_paranal_B",
+   "group": "ground_dark",
+   "site": "Paranal",
+   "band": "B",
+   "system": "Vega",
+   "value_mag_arcsec2": 22.6,
+   "src": "https://arxiv.org/abs/astro-ph/0301115"
+  },
+  {
+   "id": "gnd_paranal_V",
+   "group": "ground_dark",
+   "site": "Paranal",
+   "band": "V",
+   "system": "Vega",
+   "value_mag_arcsec2": 21.6,
+   "src": "https://arxiv.org/abs/astro-ph/0301115"
+  },
+  {
+   "id": "gnd_paranal_R",
+   "group": "ground_dark",
+   "site": "Paranal",
+   "band": "R",
+   "system": "Vega",
+   "value_mag_arcsec2": 20.9,
+   "src": "https://arxiv.org/abs/astro-ph/0301115"
+  },
+  {
+   "id": "gnd_paranal_I",
+   "group": "ground_dark",
+   "site": "Paranal",
+   "band": "I",
+   "system": "Vega",
+   "value_mag_arcsec2": 19.7,
+   "src": "https://arxiv.org/abs/astro-ph/0301115"
+  },
+  {
+   "id": "gnd_maunakea_B",
+   "group": "ground_dark",
+   "site": "Mauna Kea (Krisciunas 1997 via Patat Table)",
+   "band": "B",
+   "system": "Vega",
+   "value_mag_arcsec2": 22.8,
+   "src": "https://arxiv.org/abs/astro-ph/0301115"
+  },
+  {
+   "id": "gnd_maunakea_V",
+   "group": "ground_dark",
+   "site": "Mauna Kea",
+   "band": "V",
+   "system": "Vega",
+   "value_mag_arcsec2": 21.9,
+   "src": "https://arxiv.org/abs/astro-ph/0301115"
+  },
+  {
+   "id": "gnd_gemini_V_darkest",
+   "group": "ground_dark",
+   "site": "Mauna Kea and Cerro Pachon (Gemini constraint)",
+   "band": "V",
+   "system": "Vega",
+   "value_mag_arcsec2": 21.3,
+   "note": "darkest bin is '>21.3'; dark >20.7, grey >19.5, bright >18.0 (20/50/80 percentile bins)",
+   "src": "https://www.gemini.edu/observing/telescopes-and-sites/sites"
+  },
+  {
+   "id": "gnd_maunakea_J",
+   "group": "ground_dark",
+   "site": "Mauna Kea (Gemini North)",
+   "band": "J",
+   "system": "Vega",
+   "value_mag_arcsec2": 16.1,
+   "src": "https://www.gemini.edu/observing/telescopes-and-sites/sites"
+  },
+  {
+   "id": "gnd_maunakea_H",
+   "group": "ground_dark",
+   "site": "Mauna Kea",
+   "band": "H",
+   "system": "Vega",
+   "value_mag_arcsec2": 13.8,
+   "src": "https://www.gemini.edu/observing/telescopes-and-sites/sites"
+  },
+  {
+   "id": "gnd_maunakea_K",
+   "group": "ground_dark",
+   "site": "Mauna Kea",
+   "band": "K",
+   "system": "Vega",
+   "value_mag_arcsec2": 14.8,
+   "src": "https://www.gemini.edu/observing/telescopes-and-sites/sites"
+  },
+  {
+   "id": "gnd_pachon_J",
+   "group": "ground_dark",
+   "site": "Cerro Pachon (Gemini South)",
+   "band": "J",
+   "system": "Vega",
+   "value_mag_arcsec2": 16.2,
+   "src": "https://www.gemini.edu/observing/telescopes-and-sites/sites"
+  },
+  {
+   "id": "gnd_pachon_H",
+   "group": "ground_dark",
+   "site": "Cerro Pachon",
+   "band": "H",
+   "system": "Vega",
+   "value_mag_arcsec2": 13.8,
+   "src": "https://www.gemini.edu/observing/telescopes-and-sites/sites"
+  },
+  {
+   "id": "gnd_pachon_K",
+   "group": "ground_dark",
+   "site": "Cerro Pachon",
+   "band": "K",
+   "system": "Vega",
+   "value_mag_arcsec2": 14.6,
+   "src": "https://www.gemini.edu/observing/telescopes-and-sites/sites"
+  },
+  {
+   "id": "gnd_L",
+   "group": "ground_dark",
+   "band": "L",
+   "value_mag_arcsec2": null,
+   "note": "Gemini page gives no numeric L-band value (only says 3-5 micron is thermal, ~250 K blackbody x (1-transmission))",
+   "src": "https://www.gemini.edu/observing/telescopes-and-sites/sites"
+  },
+  {
+   "id": "gnd_N",
+   "group": "ground_dark",
+   "site": "Gemini (generic mid-IR)",
+   "band": "N (~11.5 micron)",
+   "system": "Vega-like",
+   "value_mag_arcsec2": 0.0,
+   "note": "'roughly 0 mag per square arcsec near 11.5 microns'; brighter in Q",
+   "src": "https://www.gemini.edu/sciops/instruments/mid-ir-resources/mid-ir-observing"
+  },
+  {
+   "id": "space_zodi_0p55",
+   "group": "space_zodi",
+   "lambda_um": 0.55,
+   "value_V_mag_arcsec2": 22.7,
+   "range_V": [
+    23.3,
+    22.1
+   ],
+   "system": "Vega V",
+   "note": "HST/WFC3 ETC levels: low 23.3, average 22.7, high 22.1; minimum over sky 23.4; ecliptic near (50,0) 20.9",
+   "value_AB_arcsec2_high": 22.11,
+   "AB_note": "AB derived by me from Table 9.3 f_lambda=5.17e-18 at 5500A (high zodi)",
+   "src": "https://hst-docs.stsci.edu/wfc3ihb/chapter-9-wfc3-exposure-time-calculation/9-7-sky-background"
+  },
+  {
+   "id": "space_zodi_1p5",
+   "group": "space_zodi",
+   "lambda_um": 1.5,
+   "value_AB_arcsec2_high": 21.46,
+   "note": "derived: Table 9.3 high zodi f_lambda=1.26e-18 erg/s/cm2/A/arcsec2 at 15000A; average zodi ~0.6 mag fainter, low ~1.2 mag fainter (scaling by V as in handbook; derived)",
+   "src": "https://hst-docs.stsci.edu/wfc3ihb/chapter-9-wfc3-exposure-time-calculation/9-7-sky-background"
+  },
+  {
+   "id": "space_zodi_3p5",
+   "group": "space_zodi",
+   "lambda_um": 3.5,
+   "value_AB_arcsec2": null,
+   "note": "not found in an opened source",
+   "src": null
+  },
+  {
+   "id": "space_zodi_10",
+   "group": "space_zodi",
+   "lambda_um": 10,
+   "value_MJy_sr": 15,
+   "value_AB_arcsec2": 25.03,
+   "note": "Rigby+2023: expected in-field zodi 15 MJy/sr at 10 micron (benchmark pointing, zodi 20% above minimum); AB derived (1 MJy/sr = 27.97 AB/arcsec2)",
+   "src": "https://arxiv.org/abs/2211.09890"
+  },
+  {
+   "id": "jwst_total_2um",
+   "group": "jwst_total",
+   "lambda_um": 2.0,
+   "value_MJy_sr": null,
+   "note": "Total not stated. Measured stray-light component 0.035 (NIRISS), 0.06 (NIRCam) MJy/sr; requirement 0.091. Low-background commissioning pointings predicted <0.3 MJy/sr total at 1-5 micron",
+   "src": "https://arxiv.org/abs/2211.09890"
+  },
+  {
+   "id": "jwst_total_10um",
+   "group": "jwst_total",
+   "lambda_um": 10,
+   "value_MJy_sr": 20,
+   "note": "DERIVED sum: in-field zodi 15 (expected) + thermal fit ~5 (range 1-6) MJy/sr; thermal requirement 3.9",
+   "zodi_MJy_sr": 15,
+   "thermal_MJy_sr": 5,
+   "src": "https://arxiv.org/abs/2211.09890"
+  },
+  {
+   "id": "jwst_total_20um",
+   "group": "jwst_total",
+   "lambda_um": 20,
+   "value_MJy_sr": 186,
+   "note": "DERIVED sum: in-field zodi 31 + thermal 155+-15 MJy/sr; thermal requirement 200",
+   "zodi_MJy_sr": 31,
+   "thermal_MJy_sr": 155,
+   "src": "https://arxiv.org/abs/2211.09890"
+  },
+  {
+   "id": "hst_wfc3ir_f160w",
+   "group": "hst",
+   "band": "F160W",
+   "lambda_um": 1.6,
+   "value_AB_arcsec2_high_zodi": 21.48,
+   "note": "derived from Table 9.3 (high zodi f_lambda=1.09e-18 at 16000A, V=22.1). Count rate in e-/s/pix not given as a number in text (figure only). He I 10830 airglow affects F105W/F110W, not F160W",
+   "src": "https://hst-docs.stsci.edu/wfc3ihb/chapter-9-wfc3-exposure-time-calculation/9-7-sky-background",
+   "src2": "https://hst-docs.stsci.edu/wfc3ihb/chapter-7-ir-imaging-with-wfc3/7-9-other-considerations-for-ir-imaging"
+  }
+ ],
+ "seeing": [
+  {
+   "id": "seeing_maunakea",
+   "site": "Mauna Kea",
+   "median_arcsec": 0.43,
+   "lambda_nm": 550,
+   "method": "site-testing, Gemini factsheet (20th percentile 0.28)",
+   "note": "Gemini archived page; CFHT manual says median free-atmosphere seeing ~0.40; TMT 13N DIMM at 7 m median 0.75 (a ground-layer-dominated sub-site)",
+   "alt_values": [
+    {
+     "site": "Mauna Kea 13N (TMT DIMM, 7 m)",
+     "median_arcsec": 0.75,
+     "src": "https://arxiv.org/abs/0904.1183"
+    }
+   ],
+   "src": "https://webarchive.gemini.edu/media/factsheets/imagequality.html",
+   "src2": "https://www.cfht.hawaii.edu/Instruments/ObservatoryManual/CFHT_ObservatoryManual_%28Sec_2%29.html"
+  },
+  {
+   "id": "seeing_paranal",
+   "site": "Cerro Paranal",
+   "median_arcsec": 0.72,
+   "lambda_nm": null,
+   "note": "ESO: 50th percentile 0.72 arcsec FWHM (seeing statistics 2016-2023); wavelength convention (DIMM 500 nm) not stated on page",
+   "src": "https://www.eso.org/sci/facilities/paranal/astroclimate/site.html"
+  },
+  {
+   "id": "seeing_pachon",
+   "site": "Cerro Pachon (proxy: Cerro Tololo 10 km away)",
+   "median_arcsec": 0.59,
+   "mean_arcsec": 0.67,
+   "lambda_nm": 500,
+   "note": "LSST Science Book Fig 2.3: ten years of CTIO DIMM; NOT measured on Pachon itself. Gemini delivered IQ at r (0.63 um): 20%-ile 0.50, 70%-ile 0.75 arcsec (MK and CP combined table)",
+   "src": "https://arxiv.org/abs/0912.0201",
+   "src2": "https://www.gemini.edu/observing/telescopes-and-sites/sites"
+  },
+  {
+   "id": "seeing_lascampanas",
+   "site": "Cerro Las Campanas",
+   "median_arcsec": 0.63,
+   "lambda_nm": null,
+   "note": "GMT site testing, DIMM; four-site range 0.62-0.67; percentiles 10/25/50/75/90 = 0.42/0.50/0.63/0.79/0.99",
+   "src": "https://arxiv.org/abs/1101.2340"
+  },
+  {
+   "id": "seeing_armazones",
+   "site": "Cerro Armazones",
+   "median_arcsec": 0.64,
+   "lambda_nm": null,
+   "note": "TMT site testing DIMM median (Tolar 0.63, Tolonchar 0.64, San Pedro Martir 0.79, MK 13N 0.75); 10th percentile 0.41",
+   "src": "https://arxiv.org/abs/0904.1183"
+  }
+ ],
+ "adaptive_optics": [
+  {
+   "id": "keck_ngs_K",
+   "telescope": "Keck II",
+   "mode": "NGS",
+   "band": "K",
+   "lambda_um": 2.2,
+   "strehl_typical": 0.58,
+   "strehl_range": [
+    0.47,
+    0.58
+   ],
+   "note": "NIRC2 median-to-good seeing, on-axis: R=7 -> 0.58, R=11 -> 0.54, R=13 -> 0.50, R=14 -> 0.40, R=15 -> 0.22, R=16 -> 0.05; H-band 0.40 at R=7",
+   "wfe_nm": null,
+   "wfe_derived_nm_from_marechal": 258,
+   "src": "https://www2.keck.hawaii.edu/optics/ngsao/"
+  },
+  {
+   "id": "keck_lgs_K",
+   "telescope": "Keck II",
+   "mode": "LGS",
+   "band": "K",
+   "lambda_um": 2.2,
+   "strehl_typical": 0.35,
+   "strehl_range": [
+    0.3,
+    0.4
+   ],
+   "note": "30-40% with bright tip-tilt stars, ~10% for mR=19 tip-tilt star (van Dam+2006). Total WFE not published in opened source; tip-tilt residual 111 nm (R=10) to 397 nm (R=18.2)",
+   "wfe_nm": null,
+   "wfe_derived_nm_from_marechal": 359,
+   "src": "https://www2.keck.hawaii.edu/inst/ao/aodocs/MvDetal2006PASP118_310.pdf"
+  },
+  {
+   "id": "vlt_sphere_H",
+   "telescope": "VLT",
+   "instrument": "SPHERE (SAXO)",
+   "mode": "extreme AO NGS",
+   "band": "H",
+   "lambda_um": 1.6,
+   "strehl_typical": 0.85,
+   "strehl_range": [
+    0.8,
+    0.9
+   ],
+   "note": "median Strehl 80-90% in good seeing, defined in H band at 1.6 um; K-band value not given",
+   "wfe_nm": null,
+   "src": "https://arxiv.org/abs/1710.05417"
+  },
+  {
+   "id": "vlt_eris_K",
+   "telescope": "VLT",
+   "instrument": "ERIS",
+   "mode": "NGS/LGS",
+   "band": "K",
+   "lambda_um": 2.2,
+   "strehl_typical": null,
+   "note": "Only a design expectation was found: bright stars comparable to 80% Strehl at 2 micron, L-band >80% to 18 mag (Davies+2018). Measured on-sky K Strehl not found in opened source (Kravchenko+2022 first-light paper lacks a K value)",
+   "wfe_nm": null,
+   "src": "https://arxiv.org/abs/1807.05089"
+  },
+  {
+   "id": "elt_micado_scao",
+   "telescope": "ELT",
+   "instrument": "MICADO SCAO",
+   "band": "K",
+   "strehl_typical": 0.65,
+   "note": "on-axis, bright NGS (design)",
+   "src": "https://arxiv.org/abs/2103.11631"
+  },
+  {
+   "id": "elt_micado_morfeo_mcao",
+   "telescope": "ELT",
+   "instrument": "MICADO + MORFEO (MCAO)",
+   "band": "K",
+   "lambda_um": 2.2,
+   "strehl_typical": null,
+   "strehl_range": [
+    0.3,
+    0.5
+   ],
+   "note": "MICADO paper: 30-50% K-band under moderate conditions; MORFEO budget 2026: median condition total WFE 317 nm -> K SR 0.44 (requirement met); Best 245 nm -> 0.61 (spec 0.60 at 2.2 um); Poor (seeing 1.04) 448 nm; J (1.25 um) best-case spec SR 0.20",
+   "wfe_nm": 317,
+   "wfe_nm_best": 245,
+   "wfe_nm_poor": 448,
+   "src": "https://arxiv.org/abs/2606.07755",
+   "src2": "https://arxiv.org/abs/2103.11631"
+  }
+ ],
+ "reference_objects": [
+  {
+   "id": "moon_mean",
+   "name": "Full Moon (mean distance)",
+   "angular_arcsec": 1865.0,
+   "angular_deg": 0.5179,
+   "note": "DERIVED from NASA radius 1737.4 km and semimajor axis 384,400 km (31.1 arcmin). Wikipedia range 29.3-34.1 arcmin",
+   "range_arcmin": [
+    29.3,
+    34.1
+   ],
+   "src": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+   "src2": "https://en.wikipedia.org/wiki/Moon"
+  },
+  {
+   "id": "jupiter",
+   "name": "Jupiter",
+   "angular_arcsec_min": 30.5,
+   "angular_arcsec_max": 50.1,
+   "angular_arcsec_opposition_mean": 46.9,
+   "src": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html"
+  },
+  {
+   "id": "saturn_globe",
+   "name": "Saturn globe (no rings)",
+   "angular_arcsec_min": 14.5,
+   "angular_arcsec_max": 19.9,
+   "src": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html"
+  },
+  {
+   "id": "saturn_with_rings",
+   "name": "Saturn including A ring",
+   "angular_arcsec_min": 32.9,
+   "angular_arcsec_max": 45.2,
+   "note": "DERIVED: A ring outer edge 136,775 km (Wikipedia) / Saturn equatorial radius 60,268 km (NASA) = 2.27 times globe; not an observed ring span",
+   "src": "https://en.wikipedia.org/wiki/Rings_of_Saturn",
+   "src2": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html"
+  },
+  {
+   "id": "mars_close_opposition",
+   "name": "Mars at close opposition",
+   "angular_arcsec": 25.6,
+   "note": "NASA fact sheet maximum 25.6 (min 3.5), distance 54.6e6 km; Wikipedia says 25.1 (2003 opposition ~25.1)",
+   "alt_arcsec": 25.1,
+   "src": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html",
+   "src2": "https://en.wikipedia.org/wiki/Mars"
+  },
+  {
+   "id": "pluto",
+   "name": "Pluto",
+   "angular_arcsec_min": 0.06,
+   "angular_arcsec_max": 0.11,
+   "angular_arcsec_opposition_mean": 0.08,
+   "src": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html"
+  },
+  {
+   "id": "betelgeuse",
+   "name": "Betelgeuse disc",
+   "angular_arcsec_min": 0.042,
+   "angular_arcsec_max": 0.056,
+   "note": "Wikipedia: reported range, uniform disk 0.047 (Michelson & Pease 1920), limb-darkened 0.055",
+   "src": "https://en.wikipedia.org/wiki/Betelgeuse"
+  },
+  {
+   "id": "andromeda",
+   "name": "Andromeda Galaxy (M31) optical extent",
+   "angular_deg": [
+    3.167,
+    1.0
+   ],
+   "note": "3.167 x 1 degrees (NED via Wikipedia infobox)",
+   "src": "https://en.wikipedia.org/wiki/Andromeda_Galaxy"
+  },
+  {
+   "id": "orion_nebula",
+   "name": "Orion Nebula (M42)",
+   "angular_arcmin": [
+    65,
+    60
+   ],
+   "angular_deg": [
+    1.083,
+    1.0
+   ],
+   "src": "https://en.wikipedia.org/wiki/Orion_Nebula"
+  },
+  {
+   "id": "pleiades",
+   "name": "Pleiades (M45)",
+   "angular_deg": 2.0,
+   "src": "https://en.wikipedia.org/wiki/Pleiades"
+  },
+  {
+   "id": "m87_star",
+   "name": "M87* emission ring (EHT)",
+   "angular_microarcsec": 42,
+   "uncertainty_microarcsec": 3,
+   "note": "ring diameter 42+/-3 uas, 1.3 mm",
+   "src": "https://arxiv.org/abs/1906.11238"
+  },
+  {
+   "id": "sgra_star",
+   "name": "Sgr A* emission ring (EHT)",
+   "angular_microarcsec": 51.8,
+   "uncertainty_microarcsec": 2.3,
+   "src": "https://arxiv.org/abs/2311.08680"
+  },
+  {
+   "id": "proxima_b_sep",
+   "name": "Proxima b maximum separation",
+   "angular_mas": 37.3,
+   "note": "a = 0.04848 AU / distance 1.3008 pc (as computed by the fetch tool from the Wikipedia values; circular approx.)",
+   "src": "https://en.wikipedia.org/wiki/Proxima_Centauri_b"
+  },
+  {
+   "id": "hudf_area",
+   "name": "Hubble Ultra Deep Field area",
+   "area_arcmin2": 11,
+   "note": "Beckwith+2006 abstract: '11 square minute-of-arc'",
+   "src": "https://arxiv.org/abs/astro-ph/0607632"
+  },
+  {
+   "id": "webb_first_deep_field",
+   "name": "Webb's First Deep Field (SMACS 0723)",
+   "area_arcmin2": null,
+   "comparison": "approximately the size of a grain of sand held at arm's length",
+   "exposure_h": 12.5,
+   "note": "no angular size on the opened ESA page",
+   "src": "https://www.esa.int/Science_Exploration/Space_Science/Webb/Webb_delivers_deepest_image_of_Universe_yet"
+  },
+  {
+   "id": "apollo_lm_descent",
+   "name": "Apollo Lunar Module descent stage",
+   "width_m": 4.22,
+   "note": "Wikipedia Lunar Module descent-stage spec list: width/depth minus landing gear 13 ft 10 in (4.22 m); landing gear extended 31.0 ft (9.4 m)",
+   "width_with_gear_m": 9.4,
+   "src": "https://en.wikipedia.org/wiki/Apollo_Lunar_Module"
+  },
+  {
+   "id": "moon_distance",
+   "name": "Moon mean distance",
+   "distance_km": 384400,
+   "note": "semimajor axis 0.3844e6 km; perigee 363,300, apogee 405,500",
+   "src": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html"
+  }
+ ],
+ "magnitudes": [
+  {
+   "id": "sun",
+   "object": "Sun",
+   "V": -26.74,
+   "src": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html"
+  },
+  {
+   "id": "full_moon",
+   "object": "Full Moon (opposition mean)",
+   "V": -12.74,
+   "src": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html"
+  },
+  {
+   "id": "venus_max",
+   "object": "Venus brightest",
+   "V": -4.8,
+   "src": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html"
+  },
+  {
+   "id": "jupiter_max",
+   "object": "Jupiter brightest",
+   "V": -2.94,
+   "mean_opposition": -2.7,
+   "src": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html"
+  },
+  {
+   "id": "sirius",
+   "object": "Sirius A",
+   "V": -1.46,
+   "src": "https://en.wikipedia.org/wiki/Sirius"
+  },
+  {
+   "id": "vega",
+   "object": "Vega",
+   "V": 0.026,
+   "src": "https://en.wikipedia.org/wiki/Vega"
+  },
+  {
+   "id": "polaris",
+   "object": "Polaris Aa",
+   "V": 1.98,
+   "src": "https://en.wikipedia.org/wiki/Polaris"
+  },
+  {
+   "id": "proxima",
+   "object": "Proxima Centauri",
+   "V": 11.1,
+   "range": [
+    10.43,
+    11.11
+   ],
+   "note": "variable (flares); Wikipedia range 10.43-11.11",
+   "src": "https://en.wikipedia.org/wiki/Proxima_Centauri"
+  },
+  {
+   "id": "pluto",
+   "object": "Pluto",
+   "V": 15.1,
+   "V_brightest": 13.65,
+   "note": "mean at opposition 15.1; maximum 13.65",
+   "src": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html"
+  },
+  {
+   "id": "hudf_faintest",
+   "object": "Faintest objects in HUDF",
+   "AB": null,
+   "note": "No explicit 'faintest detected' figure extracted. Proxy: HUDF 10sigma/0.2arcsec limits 28.7-29.45 AB (see depth_calibration); Table 6 B-dropout sources listed down to i775~29.3",
+   "src": "https://arxiv.org/abs/astro-ph/0607632"
+  },
+  {
+   "id": "webb_faintest",
+   "object": "Faintest objects in Webb deepest images",
+   "AB": null,
+   "note": "No explicit figure extracted. Proxy: JADES Deepest 10sigma point-source limit 30.0-30.2 AB (F277W/F356W)",
+   "src": "https://arxiv.org/abs/2306.02465"
+  }
+ ],
+ "records": [],
+ "atmosphere": []
+}

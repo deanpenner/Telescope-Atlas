@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telescope Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+{{STYLE}}
+</style>
+</head>
+<body>
+<div class="bar-top"></div>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="#lineup" aria-label="Telescope Atlas, start">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="var(--acc)" stroke-width="1.6"><path d="M20 4 33.86 12v16L20 36 6.14 28V12Z"/><path d="M20 12l6.93 4v8L20 28l-6.93-4v-8Z"/><path d="M20 4v8M33.86 12l-6.93 4M33.86 28l-6.93-4M20 36v-8M6.14 28l6.93-4M6.14 12l6.93 4"/></g><circle cx="20" cy="20" r="2.4" fill="var(--gold)"/></svg>
+    <span><b>Telescope Atlas</b><small>What makes telescopes different</small></span>
+  </a>
+  <div class="tools">
+    <button class="btn primary" id="start-lessons">Lessons</button>
+    <details class="menu" id="units-menu"><summary class="btn">Units</summary>
+      <div class="menu-body" role="group" aria-label="Units"><button data-u="metric">Metric</button><button data-u="us">US</button></div>
+    </details>
+  </div>
+</header>
+</div>
+
+<nav class="tabs" aria-label="Views"><div class="wrap"><div class="tabrow" id="tabs">
+  <a href="#lineup">Lineup</a><a href="#sharpness">Sharpness</a><a href="#field">Field</a><a href="#depth">Depth</a><a href="#light">Light</a><a href="#compare">Compare</a><a href="#challenges">Challenges</a>
+</div></div></nav>
+
+<div class="wrap">
+<section class="brief" id="brief" hidden aria-live="polite">
+  <div>
+    <div class="count"><button id="brief-prev" aria-label="Previous lesson">‹</button><span class="label" id="brief-count"></span><button id="brief-next" aria-label="Next lesson">›</button></div>
+    <h3 id="brief-title"></h3>
+    <p id="brief-text"></p>
+  </div>
+  <div class="acts"><button class="btn primary" id="brief-onward">Next lesson</button><button class="btn quiet" id="brief-close">Close</button></div>
+</section>
+
+<main>
+<!-- LINEUP -->
+<section class="view" id="v-lineup">
+  <div class="band">
+    <h1>What makes telescopes different</h1>
+    <p class="lead">Every telescope trades the same few things against each other. Play with each one here, then compare twenty real telescopes and match them to real jobs.</p>
+    <div class="doors" id="doors"></div>
+  </div>
+  <div class="vhead" style="margin-top:30px">
+    <div><h2>Every mirror and dish, drawn to one scale</h2>
+    <p class="lead" id="lu-lead"></p></div>
+  </div>
+  <div class="controls">
+    <div class="opts" id="lu-kind" role="group" aria-label="Which telescopes"><span class="label">Show</span><button data-v="mirror">Mirrors</button><button data-v="radio">Radio dishes</button></div>
+    <div class="opts" id="lu-sort" role="group" aria-label="Order"><span class="label">Order</span><button data-v="size">By size</button><button data-v="year">By year</button></div>
+    <div class="legend" id="lu-legend"></div>
+  </div>
+  <div class="scroll-x lu-fig" id="lu-scroll" tabindex="0" aria-label="Telescope lineup"><div class="fig" id="lu-fig"></div></div>
+  <p class="hint" id="lu-hint"></p>
+  <div class="detail" id="lu-detail"></div>
+</section>
+
+<!-- SHARPNESS -->
+<section class="view" id="v-sharpness" hidden>
+  <div class="vhead"><div><h2>How fine a detail can it see?</h2>
+  <p class="lead">Light spreads out a little as it passes through any opening, so every telescope blurs a point of light into a small spot. Bigger mirrors and shorter wavelengths make a smaller spot. On the ground, the air blurs it again.</p></div></div>
+  <div class="controls">
+    <div class="opts" id="sh-target" role="group" aria-label="Target"><span class="label">Look at</span><button data-v="double">A double star</button><button data-v="moon">The Moon up close</button><button data-v="galaxy">A distant galaxy</button><button data-v="bh">A black hole</button></div>
+  </div>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)">
+    <div>
+      <div class="panes">
+        <div class="pane"><select id="sh-a" aria-label="First telescope"></select><canvas id="sh-ca" width="360" height="360" role="img" aria-label="Simulated view through the first telescope"></canvas><div class="cap" id="sh-capa"></div></div>
+        <div class="pane"><select id="sh-b" aria-label="Second telescope"></select><canvas id="sh-cb" width="360" height="360" role="img" aria-label="Simulated view through the second telescope"></canvas><div class="cap" id="sh-capb"></div></div>
+      </div>
+      <p class="note" id="sh-scale"></p>
+      <div class="formula" id="sh-formula"></div>
+    </div>
+    <div>
+      <label class="field"><span>Wavelength: <b id="sh-lam-v"></b></span><input type="range" id="sh-lam" min="0" max="1000" step="1"></label>
+      <label class="field" id="sh-sep-row"><span>Gap between the two stars: <b id="sh-sep-v"></b></span><input type="range" id="sh-sep" min="0" max="1000" step="1"></label>
+      <div class="controls" style="margin:6px 0">
+        <div class="opts" id="sh-air" role="group" aria-label="Atmosphere"><span class="label">Air above ground telescopes</span><button data-v="on">On</button><button data-v="off">Off</button></div>
+        <div class="opts" id="sh-ao" role="group" aria-label="Adaptive optics"><span class="label">Adaptive optics</span><button data-v="on">On</button><button data-v="off">Off</button></div>
+      </div>
+      <div id="sh-read"></div>
+    </div>
+  </div>
+  <h3 style="margin-top:34px">Sharpest detail, all twenty telescopes</h3>
+  <p class="small" style="margin-top:6px">Each dot is a telescope at its usual wavelength, coloured by the light it catches. Dashed lines mark the size of familiar things in the sky: a telescope can make out detail in anything far to the right of its dot.</p>
+  <div class="legend" id="sh-legend" style="margin-top:8px"></div>
+  <div class="fig" id="sh-ladder" style="margin-top:10px"></div>
+  <details class="more" id="sh-trust"><summary>How the sharpness numbers are worked out, and how far to trust them</summary><div id="sh-trust-body"></div></details>
+</section>
+
+<!-- FIELD -->
+<section class="view" id="v-field" hidden>
+  <div class="vhead"><div><h2>How much sky does one shot cover?</h2>
+  <p class="lead">Field of view is how much sky lands on the camera at once. It is drawn here at true size against the full Moon and the Andromeda Galaxy. Tap telescopes to add their footprints, and zoom to find the small ones.</p></div></div>
+  <div class="picker" id="fd-picks" role="group" aria-label="Footprints to show"></div>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
+    <div>
+      <div class="fig"><canvas id="fd-sky" width="720" height="520" role="img" aria-label="Telescope fields of view drawn against the full Moon" style="width:100%;aspect-ratio:72/52;background:var(--sky);border-radius:3px;display:block"></canvas></div>
+      <label class="field" style="margin-top:8px"><span>Zoom: picture is <b id="fd-zoom-v"></b> wide</span><input type="range" id="fd-zoom" min="0" max="1000" step="1"></label>
+    </div>
+    <div>
+      <div class="table-wrap"><table class="sheet items stack" id="fd-table"></table></div>
+    </div>
+  </div>
+  <div class="outline" style="margin-top:28px">
+    <h3>Wide or sharp: the pixel budget</h3>
+    <p class="small" style="margin-top:6px;max-width:72ch">A camera has a fixed number of pixels. Make each pixel cover less sky and you record finer detail, but the whole picture shrinks. Pick a camera, then slide.</p>
+    <div class="grid2" style="margin-top:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div>
+        <div class="opts" id="px-cam" role="group" aria-label="Camera"></div>
+        <label class="field" style="margin-top:8px"><span>Sky per pixel: <b id="px-scale-v"></b></span><input type="range" id="px-scale" min="0" max="1000" step="1"></label>
+        <div class="readout" id="px-read" style="grid-template-columns:1fr 1fr"></div>
+      </div>
+      <div class="fig" id="px-fig"></div>
+    </div>
+  </div>
+</section>
+
+<!-- DEPTH -->
+<section class="view" id="v-depth" hidden>
+  <div class="vhead"><div><h2>How faint can it see, and how long does it take?</h2>
+  <p class="lead">In astronomy, deep means faint: the faintest things are usually the farthest, and so the oldest. A telescope goes deeper by collecting more light, waiting longer, and having less sky glow mixed in. Add exposure time and watch faint galaxies appear.</p></div></div>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)">
+    <div>
+      <div class="controls" style="margin-top:0">
+        <select id="dp-tel" aria-label="Telescope"></select>
+        <div class="opts" id="dp-band" role="group" aria-label="Light"><button data-v="vis">Visible</button><button data-v="nir">Near infrared</button><button data-v="mir">Infrared, 4.4 µm</button></div>
+      </div>
+      <canvas id="dp-canvas" width="420" height="420" role="img" aria-label="Simulated deep exposure of a patch of sky" style="width:100%;max-width:520px;aspect-ratio:1;background:var(--sky);border-radius:3px;display:block"></canvas>
+      <label class="field" style="margin-top:10px;max-width:520px"><span>Exposure time: <b id="dp-t-v"></b></span><input type="range" id="dp-t" min="0" max="1000" step="1"></label>
+      <p class="note" id="dp-cap"></p>
+    </div>
+    <div>
+      <div class="readout" id="dp-read"></div>
+      <h3 style="margin-top:24px">Faintest star reached, as exposure grows</h3>
+      <p class="small" style="margin-top:4px" id="dp-chart-note"></p>
+      <div class="fig" id="dp-chart" style="margin-top:6px"></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:30px">
+    <div>
+      <h3>The magnitude ladder</h3>
+      <p class="small" style="margin-top:6px">Astronomers measure brightness in magnitudes, which run backwards: bigger numbers are fainter, and every 5 steps is 100 times fainter.</p>
+      <div class="fig" id="dp-ladder" style="margin-top:10px"></div>
+    </div>
+    <div id="dp-why"></div>
+  </div>
+  <details class="more" id="dp-trust"><summary>How the depth model works, and how far to trust it</summary><div id="dp-trust-body"></div></details>
+</section>
+
+<!-- LIGHT -->
+<section class="view" id="v-light" hidden>
+  <div class="vhead"><div><h2>Which light does it catch, and why go to space?</h2>
+  <p class="lead">Visible light is a sliver of what the universe sends. The air lets through visible light and radio, but swallows most of the rest high above our heads. So a telescope's light decides where it has to live.</p></div></div>
+  <div class="fig" id="lt-fig"></div>
+  <p class="note">The grey shape is where the air stops light. Each bar is a telescope, placed at the height where it works and stretched across the light it catches. The absorption heights are approximate.</p>
+  <div class="grid2" style="margin-top:22px">
+    <div class="outline">
+      <h3>Hotter things glow in shorter light</h3>
+      <label class="field" style="margin-top:10px"><span>Temperature: <b id="lt-temp-v"></b></span><input type="range" id="lt-temp" min="0" max="1000" step="1"></label>
+      <div class="opts" id="lt-temp-p" role="group" aria-label="Examples"></div>
+      <p id="lt-temp-out" style="margin-top:10px"></p>
+    </div>
+    <div class="outline">
+      <h3>Far away means stretched light</h3>
+      <label class="field" style="margin-top:10px"><span>Redshift: <b id="lt-z-v"></b></span><input type="range" id="lt-z" min="0" max="1000" step="1"></label>
+      <div class="opts" id="lt-z-p" role="group" aria-label="Examples"></div>
+      <p id="lt-z-out" style="margin-top:10px"></p>
+    </div>
+  </div>
+  <h3 style="margin-top:30px">What each kind of light shows</h3>
+  <div class="table-wrap" style="margin-top:8px"><table class="sheet items stack" id="lt-bands"></table></div>
+</section>
+
+<!-- COMPARE -->
+<section class="view" id="v-compare" hidden>
+  <div class="vhead"><div><h2>Side by side</h2>
+  <p class="lead">Pick two to four telescopes. The best figure in each row is marked in gold.</p></div></div>
+  <div class="picker" id="cp-picks" role="group" aria-label="Telescopes to compare"></div>
+  <div class="table-wrap"><table class="sheet" id="cp-table"></table></div>
+  <h3 style="margin-top:34px">Sharp or wide: every telescope on one chart</h3>
+  <p class="small" style="margin-top:6px;max-width:74ch">No telescope is both very sharp and very wide. Sharp telescopes sit to the left, wide ones near the top. Survey telescopes and zoom telescopes do different jobs.</p>
+  <div class="fig" id="cp-scatter" style="margin-top:8px"></div>
+</section>
+
+<!-- CHALLENGES -->
+<section class="view" id="v-challenges" hidden>
+  <div class="vhead"><div><h2>Pick the right telescope</h2>
+  <p class="lead">Each job needs a different mix of light, sharpness, field and depth. Pick a telescope and see what it would get. When you find one that works, the reason appears.</p></div>
+  <span class="label" id="ch-score"></span></div>
+  <div class="ch-layout">
+    <div class="ch-list" id="ch-list"></div>
+    <div id="ch-main"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p><b style="color:var(--ink);font-weight:500">Telescope Atlas</b>, figures as of 5 December 2026. Numbers are published figures unless marked <span class="est">≈</span>, which means worked out from published parts. Pictures in the Sharpness, Depth and Challenges views are simulated from the model, not real images.</p>
+  <details class="more"><summary>Sources</summary>{{SOURCES}}</details>
+</footer>
+</div>
+
+<script>
+{{DATA}}
+</script>
+<script>
+{{OPTICS}}
+</script>
+<script>
+{{APP}}
+</script>
+</body>
+</html>

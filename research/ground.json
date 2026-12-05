@@ -1,0 +1,1124 @@
+[
+ {
+  "id": "keck",
+  "name": "W. M. Keck Observatory (Keck I and Keck II)",
+  "short": "Keck",
+  "operator": "California Association for Research in Astronomy (Caltech, University of California; NASA partner)",
+  "platform": "ground",
+  "site": "Mauna Kea summit, Hawaii",
+  "country": "United States",
+  "lat": 19.8264,
+  "lon": -155.4744,
+  "altitude_m": 4145,
+  "first_light": "1990-11-24",
+  "end": null,
+  "status": "operating",
+  "status_note": "Both telescopes operating; no status change found. Keck I first light 24 Nov 1990, Keck II 1996 (sources disagree on date). Checked 5 Dec 2026.",
+  "aperture_m": 10,
+  "aperture_note": "Each of two telescopes has a 10 m segmented primary; collecting area 76 m2 is per telescope (Wikipedia).",
+  "collecting_area_m2": 76,
+  "mirror": "36 hexagonal Zerodur segments, each 1.8 m wide, 7.5 cm thick; segment positions actively held to about 4 nm",
+  "segments": 36,
+  "array": null,
+  "wavelength_min_m": 3e-07,
+  "wavelength_max_m": 5.3e-06,
+  "wavelength_note": "Visible 0.3-1.0 micron and near-infrared 1-5 micron; NIRC2 covers 0.9-5.3 micron; retired LWS reached 25 micron.",
+  "seeing_median_arcsec": 0.53,
+  "adaptive_optics": "Laser guide star AO on both telescopes (sodium laser); Keck II LGS AO with NIRC2: K' Strehl 0.35 on-axis with a bright (R=10) tip-tilt star in median seeing, about 0.385 after 2007 controller upgrade",
+  "resolution": [
+   {
+    "arcsec": 0.534,
+    "wavelength_m": 6.5e-07,
+    "basis": "seeing-limited",
+    "instrument": "Keck I median FWHM, star-stacking camera, 2005-2006 campaign (Keck II 0.558 arcsec)",
+    "src": "https://www2.keck.hawaii.edu/optics/imagequality/iq.htm"
+   },
+   {
+    "arcsec": 0.052,
+    "wavelength_m": 2.12e-06,
+    "basis": "adaptive optics",
+    "instrument": "Keck II LGS AO, K' band, R=10 tip-tilt star, median seeing, Strehl 0.35",
+    "src": "https://www2.keck.hawaii.edu/optics/lgsao/performance.html"
+   },
+   {
+    "arcsec": 0.0533,
+    "wavelength_m": 2.12e-06,
+    "basis": "diffraction-limited",
+    "instrument": "1.22 lambda/D for a 10 m aperture at K'",
+    "src": "https://www2.keck.hawaii.edu/optics/lgsao/performance.html"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "NIRC2 wide camera",
+    "shape": "square, 40 x 40 arcsec",
+    "area_deg2": 0.000123,
+    "pixel_scale_arcsec": 0.039686,
+    "megapixels": null,
+    "src": "https://www2.keck.hawaii.edu/inst/nirc2/genspecs.html"
+   },
+   {
+    "instrument": "NIRC2 narrow camera",
+    "shape": "square, 10 x 10 arcsec",
+    "area_deg2": 7.7e-06,
+    "pixel_scale_arcsec": 0.009942,
+    "megapixels": null,
+    "src": "https://www2.keck.hawaii.edu/inst/nirc2/genspecs.html"
+   },
+   {
+    "instrument": "MOSFIRE imaging",
+    "shape": "square, 6.14 x 6.14 arcmin",
+    "area_deg2": 0.01047,
+    "pixel_scale_arcsec": 0.18,
+    "megapixels": null,
+    "src": "https://irlab.astro.ucla.edu/instruments/mosfire"
+   }
+  ],
+  "sensitivity": [
+   {
+    "what": "Keck II LGS AO K' Strehl vs R magnitude of tip-tilt star (median seeing, old controller)",
+    "value": "R=10: 0.35 (FWHM 0.052 arcsec); R=16: 0.29; R=17: 0.24; R=18: 0.18; R=19: 0.08 (FWHM 0.120 arcsec)",
+    "src": "https://www2.keck.hawaii.edu/optics/lgsao/performance.html"
+   },
+   {
+    "what": "MOSFIRE multi-object capacity",
+    "value": "Up to 46 slits/objects observed at once in the infrared",
+    "src": "https://www.keckobservatory.org/about/telescopes-instrumentation/"
+   }
+  ],
+  "cost": {
+   "text": "Howard B. Keck gave $70 million in 1985 for Keck I; W. M. Keck Foundation grants totalled over $140 million.",
+   "src": "https://en.wikipedia.org/wiki/W._M._Keck_Observatory"
+  },
+  "famous_for": [
+   "Direct images of planets around HR 8799 with Keck and Gemini, announced 2008",
+   "Laser guide star AO tracking of stars orbiting the Milky Way's central black hole (Nobel Prize in Physics 2020, shared)",
+   "HIRES detections of exoplanets from 1990s onward"
+  ],
+  "different": "Largest-aperture segmented-mirror optical/infrared telescopes at the highest site here, with the oldest laser-guide-star AO.",
+  "sources": [
+   "https://www.keckobservatory.org/about/telescopes-instrumentation/",
+   "https://en.wikipedia.org/wiki/W._M._Keck_Observatory",
+   "https://www2.keck.hawaii.edu/inst/nirc2/genspecs.html",
+   "https://irlab.astro.ucla.edu/instruments/mosfire",
+   "https://www2.keck.hawaii.edu/optics/lgsao/performance.html",
+   "https://www2.keck.hawaii.edu/optics/imagequality/iq.htm",
+   "https://en.wikipedia.org/wiki/HR_8799",
+   "https://www.nobelprize.org/prizes/physics/2020/press-release/"
+  ],
+  "derived": [
+   "fov NIRC2 areas: field dimensions in arcsec squared / 3600^2",
+   "fov MOSFIRE area: 6.14 arcmin squared / 3600",
+   "resolution diffraction-limited: 1.22*2.12e-6/10 rad in arcsec",
+   "seeing_median_arcsec: Keck I value; Keck II is 0.558",
+   "wavelength_min/max_m: 0.3 micron and NIRC2 5.3 micron upper limit"
+  ],
+  "conflicts": [
+   "first_light Keck II: Wikipedia text says 27 April 1996, infobox says 23 October 1996",
+   "wavelength_max_m: Keck page says 1-5 micron NIR, NIRC2 page says up to 5.3 micron",
+   "Strehl: LGS page table uses old controller; page says new controller gives about 10 percent higher",
+   "Nobel press release does not name Keck or VLT; telescope link rests on general knowledge, not a fetched page"
+  ]
+ },
+ {
+  "id": "vlt",
+  "name": "ESO Very Large Telescope (four 8.2 m Unit Telescopes) and VLT Interferometer",
+  "short": "VLT",
+  "operator": "European Southern Observatory (ESO)",
+  "platform": "ground",
+  "site": "Cerro Paranal, Atacama Desert, Antofagasta Region",
+  "country": "Chile",
+  "lat": -24.6275,
+  "lon": -70.4042,
+  "altitude_m": 2635,
+  "first_light": "1998-05-25",
+  "end": null,
+  "status": "operating",
+  "status_note": "All four UTs and VLTI operating; no status change found. ESO site-statistics page covers 2016-2023. Checked 5 Dec 2026.",
+  "aperture_m": 8.2,
+  "aperture_note": "Four 8.2 m Unit Telescopes; also four movable 1.8 m Auxiliary Telescopes. VLTI baseline up to 130 m (UTs), 200 m possible (ATs), 140 m in current operation.",
+  "collecting_area_m2": 211.2,
+  "mirror": "Four monolithic 8.2 m Zerodur meniscus mirrors, 177 mm thick, 22 tonnes each, 150 active-optics supports",
+  "segments": null,
+  "array": null,
+  "wavelength_min_m": 3e-07,
+  "wavelength_max_m": 2.4e-05,
+  "wavelength_note": "About 300 nm to 24 micron across instruments; VLTI instruments operate at near- and mid-infrared.",
+  "seeing_median_arcsec": 0.72,
+  "adaptive_optics": "Adaptive Optics Facility on UT4 (laser guide stars), SPHERE extreme AO, ERIS (NGS or LGS), NACO; SPHERE H-band Strehl: good >75%, median 50-75%; no K-band Strehl published on pages opened",
+  "resolution": [
+   {
+    "arcsec": 0.72,
+    "wavelength_m": null,
+    "basis": "seeing-limited",
+    "instrument": "Paranal median seeing FWHM, 2016-2023",
+    "src": "https://www.eso.org/sci/facilities/paranal/astroclimate/site.html"
+   },
+   {
+    "arcsec": 0.0675,
+    "wavelength_m": 2.2e-06,
+    "basis": "diffraction-limited",
+    "instrument": "Single UT, 1.22 lambda/D at 2.2 micron (ERIS/NACO class AO)",
+    "src": "https://www.eso.org/sci/facilities/paranal/instruments/eris/overview.html"
+   },
+   {
+    "arcsec": 0.00174,
+    "wavelength_m": 2.2e-06,
+    "basis": "diffraction-limited",
+    "instrument": "VLTI, two UTs at 130 m baseline, lambda/(2B) fringe resolution",
+    "src": "https://www.eso.org/public/teles-instr/paranal-observatory/vlt/vlti"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "HAWK-I",
+    "shape": "square, 7.5 x 7.5 arcmin, mosaic of four Hawaii-2RG detectors",
+    "area_deg2": 0.015625,
+    "pixel_scale_arcsec": 0.1064,
+    "megapixels": null,
+    "src": "https://www.eso.org/sci/facilities/paranal/instruments/hawki/overview.html"
+   },
+   {
+    "instrument": "MUSE wide-field mode",
+    "shape": "square, 59.9 x 60.0 arcsec, integral-field",
+    "area_deg2": 0.000277,
+    "pixel_scale_arcsec": 0.2,
+    "megapixels": null,
+    "src": "https://www.eso.org/sci/facilities/paranal/instruments/muse/overview.html"
+   },
+   {
+    "instrument": "ERIS/NIX imaging (AO)",
+    "shape": "square, 26 x 26 arcsec (or 55 x 55 arcsec)",
+    "area_deg2": 5.21e-05,
+    "pixel_scale_arcsec": 0.013,
+    "megapixels": null,
+    "src": "https://www.eso.org/sci/facilities/paranal/instruments/eris/overview.html"
+   }
+  ],
+  "sensitivity": [
+   {
+    "what": "SPHERE AO performance classes, H band Strehl",
+    "value": "good >75%, median 50-75%, poor <50% (depends on guide star magnitude and seeing)",
+    "src": "https://www.eso.org/sci/facilities/paranal/instruments/sphere/overview.html"
+   }
+  ],
+  "cost": null,
+  "famous_for": [
+   "First direct image of an exoplanet (Beta Pictoris b announced 2008, per Wikipedia wording)",
+   "Stars orbiting the Milky Way's central black hole; gravitational redshift test of general relativity (2018)",
+   "First direct detection of exoplanet HR 8799 e with GRAVITY (2019)",
+   "Nobel Prize in Physics 2020 shared by Genzel for Galactic Centre work"
+  ],
+  "different": "Four 8.2 m telescopes that can combine light as an interferometer, in the dry Atacama.",
+  "sources": [
+   "https://www.eso.org/public/teles-instr/paranal-observatory/vlt/",
+   "https://www.eso.org/public/teles-instr/paranal-observatory/vlt/vlti",
+   "https://en.wikipedia.org/wiki/Very_Large_Telescope",
+   "https://www.eso.org/sci/facilities/paranal/astroclimate/site.html",
+   "https://www.eso.org/sci/facilities/paranal/instruments/muse/overview.html",
+   "https://www.eso.org/sci/facilities/paranal/instruments/hawki/overview.html",
+   "https://www.eso.org/sci/facilities/paranal/instruments/eris/overview.html",
+   "https://www.eso.org/sci/facilities/paranal/instruments/sphere/overview.html"
+  ],
+  "derived": [
+   "collecting_area_m2: 4 x pi x 4.1^2 = 211.2 (geometric, no central obstruction removed)",
+   "resolution UT diffraction: 1.22*2.2e-6/8.2 rad in arcsec",
+   "resolution VLTI: 2.2e-6/(2*130) rad in arcsec",
+   "fov areas: arcsec or arcmin dimensions converted to deg2",
+   "lat/lon from 24 37 39 S, 70 24 15 W (Wikipedia)"
+  ],
+  "conflicts": [
+   "VLTI baseline: ESO UT page says 130 m (UTs) and 140 m with ATs; ESO VLTI page says 130 m (UTs), 200 m (ATs), 140 m in current operation",
+   "HAWK-I FOV: ESO page 7.5 x 7.5 arcmin; Wikipedia ~8 x 8 arcmin",
+   "wavelength_max_m: Wikipedia infobox 20 micron, instrumentation text 24 micron",
+   "Seeing at 500 nm not stated explicitly on the ESO page, so wavelength_m is null",
+   "VLT UT first-light dates: ESO page 25 May 1998 (UT1), 1 Mar 1999, 26 Jan 2000, 4 Sep 2000"
+  ]
+ },
+ {
+  "id": "rubin",
+  "name": "Vera C. Rubin Observatory: Simonyi Survey Telescope and LSSTCam",
+  "short": "Rubin",
+  "operator": "NSF NOIRLab and SLAC National Accelerator Laboratory (NSF and DOE)",
+  "platform": "ground",
+  "site": "Cerro Pachon, Coquimbo Region",
+  "country": "Chile",
+  "lat": -30.2446,
+  "lon": -70.7494,
+  "altitude_m": 2673,
+  "first_light": "2025-04-15",
+  "end": null,
+  "status": "operating",
+  "status_note": "10-year LSST began 30 June 2026; first alerts Feb 2026; Data Preview 2 planned Oct-Dec 2026 (Wikipedia). Newest fact opened: 30 Jun 2026 release.",
+  "aperture_m": 8.417,
+  "aperture_note": "M1 outer diameter 8.417 m; effective aperture about 6.42 m after obstruction.",
+  "collecting_area_m2": 35,
+  "mirror": "Three-mirror design: M1 8.417 m, M2 3.420 m, M3 5.016 m",
+  "segments": null,
+  "array": null,
+  "wavelength_min_m": 3.2e-07,
+  "wavelength_max_m": 1.08e-06,
+  "wavelength_note": "Optical to near-infrared, ugrizy filters; range not stated on pages opened (values are typical ugrizy limits).",
+  "seeing_median_arcsec": 0.65,
+  "adaptive_optics": "none",
+  "resolution": [
+   {
+    "arcsec": 0.65,
+    "wavelength_m": null,
+    "basis": "seeing-limited",
+    "instrument": "Design median seeing in r band, LSSTCam",
+    "src": "https://arxiv.org/pdf/0805.2366"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "LSSTCam",
+    "shape": "circular, 3.5 degree diameter; 189 CCDs 4K x 4K",
+    "area_deg2": 9.6,
+    "pixel_scale_arcsec": 0.2,
+    "megapixels": 3200,
+    "src": "https://en.wikipedia.org/wiki/Vera_C._Rubin_Observatory"
+   }
+  ],
+  "sensitivity": [
+   {
+    "what": "Single 30 s visit (2 x 15 s) 5-sigma point-source depth, design, AB mag",
+    "value": "u 23.9, g 25.0, r 24.7, i 24.0, z 23.3, y 22.1 (minimum spec: r 24.3)",
+    "src": "https://arxiv.org/pdf/0805.2366"
+   },
+   {
+    "what": "10-year coadded 5-sigma depth, idealized, AB mag",
+    "value": "u 26.1, g 27.4, r 27.5, i 26.8, z 26.1, y 24.9",
+    "src": "https://arxiv.org/pdf/0805.2366"
+   }
+  ],
+  "cost": {
+   "text": "Construction expected to cost about $680 million.",
+   "src": "https://en.wikipedia.org/wiki/Vera_C._Rubin_Observatory"
+  },
+  "famous_for": [
+   "Engineering first photons 15 April 2025 and first-look images 23 June 2025",
+   "Over 11,000 new asteroids, including 33 near-Earth objects, found in about 6 weeks of early surveys (reported 30 June 2026)",
+   "LSST began 30 June 2026: whole southern sky every few nights for 10 years"
+  ],
+  "different": "Wide-field survey telescope with a 3.2 gigapixel camera that images the whole southern sky repeatedly rather than pointing at single targets.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Vera_C._Rubin_Observatory",
+   "https://rubinobservatory.org/news/action-rubin-lsst-begins",
+   "https://www.lsst.org/about/camera/features",
+   "https://arxiv.org/pdf/0805.2366"
+  ],
+  "derived": [
+   "wavelength_min/max_m: ugrizy filter span, not from an opened source"
+  ],
+  "conflicts": [
+   "10-year r depth: LSST paper 27.5 (design), Wikipedia 27.8",
+   "single-visit r depth: LSST paper 24.7 design, Wikipedia r<24.5",
+   "altitude: Wikipedia infobox 2,672.75 m, body text peak 2,682 m",
+   "effective aperture 6.4 m (paper) vs 6.423 m (Wikipedia)",
+   "wavelength range is not sourced from an opened page"
+  ]
+ },
+ {
+  "id": "elt",
+  "name": "ESO Extremely Large Telescope",
+  "short": "ELT",
+  "operator": "European Southern Observatory (ESO)",
+  "platform": "ground",
+  "site": "Cerro Armazones, Atacama Desert",
+  "country": "Chile",
+  "lat": -24.5893,
+  "lon": -70.1916,
+  "altitude_m": 3046,
+  "first_light": "2029-03",
+  "end": null,
+  "status": "construction",
+  "status_note": "Under construction; ESO (14 Mar 2025) set telescope first light for March 2029 and scientific first light for Dec 2030. Safran (2026) says M1 segment production finishes end of 2026. Newest fact: 2026 (undated Safran release).",
+  "aperture_m": 39.3,
+  "aperture_note": "Primary 39.3 m (39 m on ESO pages); five-mirror design M1 to M5.",
+  "collecting_area_m2": 978,
+  "mirror": "798 hexagonal segments about 1.45 m across and 50 mm thick; M2 4.25 m; M4 adaptive mirror; 133 spare segments planned",
+  "segments": 798,
+  "array": null,
+  "wavelength_min_m": 8e-07,
+  "wavelength_max_m": 2.4e-06,
+  "wavelength_note": "Telescope covers optical to mid-infrared; range given is MICADO, the first-light imager (0.8-2.4 micron).",
+  "seeing_median_arcsec": null,
+  "adaptive_optics": "Built-in adaptive M4 mirror; MORFEO multi-conjugate AO feeds MICADO; no Strehl published on pages opened",
+  "resolution": [
+   {
+    "arcsec": 0.0138,
+    "wavelength_m": 2.2e-06,
+    "basis": "diffraction-limited",
+    "instrument": "1.22 lambda/D for 39.3 m at K band; MICADO samples this with 4 mas pixels",
+    "src": "https://elt.eso.org/instrument/MICADO/"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "MICADO wide mode",
+    "shape": "square, 50.5 x 50.5 arcsec",
+    "area_deg2": 0.000197,
+    "pixel_scale_arcsec": 0.004,
+    "megapixels": null,
+    "src": "https://elt.eso.org/instrument/MICADO/"
+   },
+   {
+    "instrument": "MICADO fine mode",
+    "shape": "square, 19 x 19 arcsec",
+    "area_deg2": 2.79e-05,
+    "pixel_scale_arcsec": 0.0015,
+    "megapixels": null,
+    "src": "https://elt.eso.org/instrument/MICADO/"
+   }
+  ],
+  "sensitivity": [
+   {
+    "what": "MICADO coronagraph contrast requirement",
+    "value": "1e-4 at 100 mas and 1e-5 at 500 mas",
+    "src": "https://elt.eso.org/instrument/MICADO/"
+   }
+  ],
+  "cost": {
+   "text": "2017 construction cost estimate EUR 1.15 billion including first-generation instruments.",
+   "src": "https://en.wikipedia.org/wiki/Extremely_Large_Telescope"
+  },
+  "famous_for": [
+   "Will be the largest optical/infrared telescope; ESO schedule slipped in March 2025 to first light March 2029",
+   "First 18 of 798 M1 segments arrived in Chile in January 2024",
+   "Dome completed by April 2025"
+  ],
+  "different": "A 39 m segmented telescope still being built, about four times the diameter of a VLT unit.",
+  "sources": [
+   "https://elt.eso.org/telescope/",
+   "https://elt.eso.org/about/timeline/",
+   "https://eso.org/public/announcements/ann25001/",
+   "https://en.wikipedia.org/wiki/Extremely_Large_Telescope",
+   "https://elt.eso.org/instrument/MICADO/",
+   "https://elt.eso.org/mirror/",
+   "https://www.safran-group.com/pressroom/safran-builds-industrial-success-extremely-large-telescope-scale-production-space-and-defense-2026-10-06"
+  ],
+  "derived": [
+   "resolution: 1.22*2.2e-6/39.3 rad in arcsec",
+   "fov areas: arcsec dimensions squared / 3600^2",
+   "wavelength range: MICADO range used for the telescope"
+  ],
+  "conflicts": [
+   "aperture: ESO page 39 m, Wikipedia text 39.3 m, infobox 39.5 m",
+   "segment size: ESO mirror page 1.4 m, Wikipedia 1.45 m",
+   "segments: ESO and Wikipedia 798; Safran release says 931 primary segments in production (includes spares)",
+   "first_light: ESO 14 Mar 2025 telescope first light March 2029; Wikipedia says future dates provisional",
+   "timeline page lists '2026: Secondary mirror complete' with M3/dome in 2027, M1 segment install in 2028"
+  ]
+ },
+ {
+  "id": "gmt",
+  "name": "Giant Magellan Telescope",
+  "short": "GMT",
+  "operator": "GMTO Corporation (international consortium of 15-16 institutions)",
+  "platform": "ground",
+  "site": "Las Campanas Observatory, Atacama Desert",
+  "country": "Chile",
+  "lat": -29.0483,
+  "lon": -70.6836,
+  "altitude_m": 2516,
+  "first_light": "2030s (planned, no firm date)",
+  "end": null,
+  "status": "construction",
+  "status_note": "Privately funded construction under way (site says 40% complete); NSF in Final Design Phase since June 2025, FY2027 request has no ELT design funds, Final Design Review expected late 2027, possible NSF construction start 2028 (AAS, Jun 2026). Newest fact: June 2026.",
+  "aperture_m": 25.4,
+  "aperture_note": "Seven 8.417 m primary mirrors (one central, six off-axis) acting as a 25.4 m aperture.",
+  "collecting_area_m2": 368,
+  "mirror": "Seven 8.417 m monolithic primary segments, f/0.71; adaptive secondary; all seven primaries cast as of 2023",
+  "segments": 7,
+  "array": null,
+  "wavelength_min_m": 3.2e-07,
+  "wavelength_max_m": 2.5e-05,
+  "wavelength_note": "320-25,000 nm per Wikipedia.",
+  "seeing_median_arcsec": null,
+  "adaptive_optics": "Natural guide star AO: Strehl over 75% in K band; laser tomography AO: Strehl over 30% in H band (Wikipedia, design figures)",
+  "resolution": [
+   {
+    "arcsec": 0.01,
+    "wavelength_m": 1e-06,
+    "basis": "diffraction-limited",
+    "instrument": "Telescope diffraction limit at 1 micron",
+    "src": "https://en.wikipedia.org/wiki/Giant_Magellan_Telescope"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "Telescope field (not a first-light instrument)",
+    "shape": "circular, 20 arcmin diameter",
+    "area_deg2": 0.0873,
+    "pixel_scale_arcsec": null,
+    "megapixels": null,
+    "src": "https://en.wikipedia.org/wiki/Giant_Magellan_Telescope"
+   }
+  ],
+  "sensitivity": [],
+  "cost": {
+   "text": "Estimated USD 2 billion.",
+   "src": "https://en.wikipedia.org/wiki/Giant_Magellan_Telescope"
+  },
+  "famous_for": [
+   "All seven 8.417 m primary mirrors cast by 2023",
+   "NSF advanced GMT to Final Design Phase in June 2025",
+   "Inaugural Giant Magellan Summit April 2026; new president Daniel Jaffe January 2026"
+  ],
+  "different": "Seven 8.4 m mirrors in a flower arrangement give a 25 m aperture with the largest single mirrors made, but it is not yet fully funded.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Giant_Magellan_Telescope",
+   "https://www.giantmagellan.org/",
+   "https://giantmagellan.org/timeline/",
+   "https://news.utexas.edu/2026/01/13/ut-astronomer-appointed-president-of-organization-building-worlds-most-powerful-telescope/",
+   "https://www.eurekalert.org/news-releases/1124603",
+   "https://nsf-gov-resources.nsf.gov/files/FY-2027-NSF-Budget-Request-to-Congress.pdf",
+   "https://aas.org/posts/news/2026/06/aas-248-updates-nasa-and-nsf"
+  ],
+  "derived": [
+   "lat/lon: 29 02 54 S, 70 41 01 W converted to decimal degrees",
+   "fov area: pi x (10 arcmin)^2 / 3600",
+   "'flower' arrangement and 'largest single mirrors made' are general knowledge, not from an opened page"
+  ],
+  "conflicts": [
+   "aperture: 25.4 m in text, 25.448 m in infobox",
+   "GMT consortium: UT release says 15 institutions, GMT site says 16",
+   "first light: Wikipedia 'early 2030s' (provisional); no firm date on giantmagellan.org pages opened",
+   "first-light instrument fields of view (GMACS, G-CLEF, GMTIFS) not found; fov row is the telescope field",
+   "Wikipedia construction details dated 2023"
+  ]
+ },
+ {
+  "id": "backyard",
+  "name": "Typical backyard 8-inch (203 mm) Dobsonian reflector",
+  "short": "8-inch Dobsonian",
+  "operator": "Amateur owner",
+  "platform": "reference",
+  "site": "Any backyard or dark-sky site",
+  "country": "Any",
+  "lat": null,
+  "lon": null,
+  "altitude_m": null,
+  "first_light": "1965",
+  "end": null,
+  "status": "operating",
+  "status_note": "Reference instrument, not a facility; first light is the year John Dobson popularised the design (Wikipedia). Checked 5 Dec 2026.",
+  "aperture_m": 0.203,
+  "aperture_note": "8 inch = 203 mm primary mirror in a Newtonian reflector on a simple altazimuth (Dobsonian) mount.",
+  "collecting_area_m2": 0.0324,
+  "mirror": "One 203 mm primary mirror (Newtonian reflector)",
+  "segments": null,
+  "array": null,
+  "wavelength_min_m": 3.8e-07,
+  "wavelength_max_m": 7.5e-07,
+  "wavelength_note": "Visual observing; limits are those of the human eye (about 380-750 nm).",
+  "seeing_median_arcsec": 1.0,
+  "adaptive_optics": "none",
+  "resolution": [
+   {
+    "arcsec": 0.57,
+    "wavelength_m": 4.6e-07,
+    "basis": "diffraction-limited",
+    "instrument": "Dawes limit, 4.56/D(inches) for a 203 mm aperture",
+    "src": "https://en.wikipedia.org/wiki/Dawes%27_limit"
+   },
+   {
+    "arcsec": 1.0,
+    "wavelength_m": null,
+    "basis": "seeing-limited",
+    "instrument": "Seeing disc of about 1 arcsec, 'a good one for average astronomical sites'; urban seeing usually worse",
+    "src": "https://en.wikipedia.org/wiki/Astronomical_seeing"
+   }
+  ],
+  "fov": [],
+  "sensitivity": [
+   {
+    "what": "Visual limiting magnitude, 203 mm aperture, 7 mm pupil formula m = 2 + 5 log10(D in mm)",
+    "value": "about 13.5 (formula for 200 mm; 13.54 for 203 mm); ignores light loss and seeing",
+    "src": "https://blog.optics-trade.eu/limiting-magnitude-calculations/"
+   }
+  ],
+  "cost": null,
+  "famous_for": [
+   "Dobsonian mount popularised by John Dobson in 1965",
+   "Large aperture for low cost; suited to nebulae and galaxies"
+  ],
+  "different": "The yardstick: a single 20 cm mirror you can buy and carry, with about 0.03 m2 of collecting area.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Dobsonian_telescope",
+   "https://en.wikipedia.org/wiki/Dawes%27_limit",
+   "https://en.wikipedia.org/wiki/Astronomical_seeing",
+   "https://blog.optics-trade.eu/limiting-magnitude-calculations/",
+   "https://en.wikipedia.org/wiki/Visible_spectrum"
+  ],
+  "derived": [
+   "collecting_area_m2: pi x 0.1015^2 = 0.0324, no obstruction removed",
+   "resolution Dawes: 4.56/8 inch = 0.57 arcsec (203 mm = 7.99 inch)",
+   "sensitivity: 2 + 5 log10(203) = 13.54; source states 13.5 for 200 mm only as the reviewer's calculation"
+  ],
+  "conflicts": [
+   "limiting magnitude formula constants vary (Wikipedia: constant 6.8 to 8.7 depending on source)",
+   "no source for a typical amateur site seeing; 1.0 arcsec is Wikipedia's average-site value"
+  ]
+ },
+ {
+  "id": "eye",
+  "name": "Dark-adapted human eye (7 mm pupil)",
+  "short": "Human eye",
+  "operator": "n/a",
+  "platform": "reference",
+  "site": "n/a",
+  "country": "n/a",
+  "lat": null,
+  "lon": null,
+  "altitude_m": null,
+  "first_light": null,
+  "end": null,
+  "status": "operating",
+  "status_note": "Reference yardstick, not a facility. Checked 5 Dec 2026.",
+  "aperture_m": 0.007,
+  "aperture_note": "7 mm pupil, typical dark-adapted value used by Crumey and the optics-trade limiting magnitude formula; Wikipedia says pupil can reach 8 mm in the dark and only 5-6 mm in older eyes.",
+  "collecting_area_m2": 3.85e-05,
+  "mirror": "Cornea and lens (refractive, no mirror)",
+  "segments": null,
+  "array": null,
+  "wavelength_min_m": 3.8e-07,
+  "wavelength_max_m": 7.5e-07,
+  "wavelength_note": "About 380-750 nm; can extend to 310-1100 nm under optimal conditions.",
+  "seeing_median_arcsec": null,
+  "adaptive_optics": "none",
+  "resolution": [
+   {
+    "arcsec": 60,
+    "wavelength_m": null,
+    "basis": "typical visual acuity (20/20, 1 arcminute)",
+    "instrument": "Normal eye resolves two points 1 arcminute apart",
+    "src": "https://en.wikipedia.org/wiki/Visual_acuity"
+   },
+   {
+    "arcsec": 19.8,
+    "wavelength_m": 5.5e-07,
+    "basis": "diffraction-limited",
+    "instrument": "1.22 lambda/D for 7 mm pupil at 550 nm (derived)",
+    "src": "https://en.wikipedia.org/wiki/Human_eye"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "Human eye, single eye",
+    "shape": "roughly 100 degrees temporal, 45 nasal, 30 up, 70 down; binocular up to 190 degrees horizontal",
+    "area_deg2": null,
+    "pixel_scale_arcsec": null,
+    "megapixels": null,
+    "src": "https://en.wikipedia.org/wiki/Human_eye"
+   }
+  ],
+  "sensitivity": [
+   {
+    "what": "Naked-eye limiting magnitude, 7 mm pupil",
+    "value": "magnitude 6 (clear sky); about 7 at dark rural sites 200 km from major cities",
+    "src": "https://en.wikipedia.org/wiki/Limiting_magnitude"
+   }
+  ],
+  "cost": null,
+  "famous_for": [
+   "Naked-eye limit near magnitude 6 underlies the traditional stellar magnitude scale (Hipparchus, about 130 BC; general knowledge, not from an opened source)"
+  ],
+  "different": "The baseline every other entry is compared against: a 7 mm aperture that resolves about 1 arcminute.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Human_eye",
+   "https://en.wikipedia.org/wiki/Visual_acuity",
+   "https://en.wikipedia.org/wiki/Limiting_magnitude",
+   "https://blog.optics-trade.eu/limiting-magnitude-calculations/",
+   "https://en.wikipedia.org/wiki/Visible_spectrum"
+  ],
+  "derived": [
+   "collecting_area_m2: pi x 0.0035^2 = 3.85e-5",
+   "resolution diffraction: 1.22*5.5e-7/0.007 rad in arcsec = 19.8; 550 nm assumed"
+  ],
+  "conflicts": [
+   "pupil: Wikipedia Human eye says 2-8 mm range; 7 mm used per brief",
+   "resolution basis 'typical visual acuity' is outside the requested enum"
+  ]
+ },
+ {
+  "id": "alma",
+  "name": "Atacama Large Millimeter/submillimeter Array",
+  "short": "ALMA",
+  "operator": "ESO, NRAO/NSF and NAOJ in partnership with Chile (operated by Joint ALMA Observatory)",
+  "platform": "array",
+  "site": "Chajnantor Plateau, Atacama Desert",
+  "country": "Chile",
+  "lat": -23.0192,
+  "lon": -67.7533,
+  "altitude_m": 5059,
+  "first_light": "2011-10-03",
+  "end": null,
+  "status": "operating",
+  "status_note": "Operating; Band 2 (67-116 GHz) offered on the 12 m array from Cycle 13, October 2026; Wideband Sensitivity Upgrade passed preliminary design review July 2025, initial WSU observations early 2030s. Newest fact: WSU page as of Oct 2026.",
+  "aperture_m": 12,
+  "aperture_note": "50 main-array 12 m antennas; Atacama Compact Array adds 12 x 7 m and 4 x 12 m antennas (66 total).",
+  "collecting_area_m2": 5655,
+  "mirror": "Parabolic antennas: 50 x 12 m main array, 12 x 7 m and 4 x 12 m compact array",
+  "segments": null,
+  "array": {
+   "dishes": 50,
+   "dish_m": 12,
+   "max_baseline_km": 16.2
+  },
+  "wavelength_min_m": 0.00032,
+  "wavelength_max_m": 0.0036,
+  "wavelength_note": "0.32 to 3.6 mm (ALMA site); proposer's guide lists 0.32-8.5 mm (35-950 GHz) including bands not yet offered.",
+  "seeing_median_arcsec": null,
+  "adaptive_optics": "none",
+  "resolution": [
+   {
+    "arcsec": 0.0059,
+    "wavelength_m": 0.0003446,
+    "basis": "synthesized beam",
+    "instrument": "Band 10 (870 GHz representative), configuration C-10, 16.2 km baseline, theta_min",
+    "src": "https://almascience.eso.org/proposing/proposers-guide"
+   },
+   {
+    "arcsec": 0.015,
+    "wavelength_m": 0.0008689,
+    "basis": "synthesized beam",
+    "instrument": "Band 7 (345 GHz representative), configuration C-10, theta_min",
+    "src": "https://almascience.eso.org/proposing/proposers-guide"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "12 m antenna primary beam, Band 3 (about 100 GHz)",
+    "shape": "circular beam, about 60 arcsec FWHM; scales with wavelength",
+    "area_deg2": 0.000218,
+    "pixel_scale_arcsec": null,
+    "megapixels": null,
+    "src": "https://almascience.eso.org/proposing/proposers-guide"
+   }
+  ],
+  "sensitivity": [],
+  "cost": {
+   "text": "About US$1.4 billion (some sources 1.4 to 1.5 billion).",
+   "src": "https://en.wikipedia.org/wiki/Atacama_Large_Millimeter_Array"
+  },
+  "famous_for": [
+   "First images released 3 October 2011 (Antennae Galaxies)",
+   "HL Tauri protoplanetary disc with concentric rings, 2014",
+   "Part of the Event Horizon Telescope first black-hole image, 2019",
+   "Inaugurated 13 March 2013"
+  ],
+  "different": "The highest-altitude array here: 66 antennas observing 0.3-3.6 mm light at up to 16 km spacing.",
+  "sources": [
+   "https://almaobservatory.org/en/about-alma/",
+   "https://en.wikipedia.org/wiki/Atacama_Large_Millimeter_Array",
+   "https://almascience.eso.org/proposing/proposers-guide",
+   "https://eso.org/sci/facilities/alma/news/announcements/alma-ann261201d1.html",
+   "https://www.almaobservatory.org/en/scientists/alma-2030-wsu/wsu-program"
+  ],
+  "derived": [
+   "collecting_area_m2: 50 x pi x 6^2 = 5655 (main array only); all 66 antennas = 5655 + 4 x 113.1 + 12 x 38.5 = 6569",
+   "resolution wavelength_m: 299792458/870e9 = 3.446e-4; 299792458/345e9 = 8.689e-4",
+   "fov area: pi x (30 arcsec)^2 / 3600^2",
+   "lat/lon from 23 01 09 S, 67 45 12 W",
+   "Band 3 primary beam of 60 arcsec read from a side remark in the proposer's guide; no dedicated primary beam table found"
+  ],
+  "conflicts": [
+   "max baseline: ALMA site 16 km; proposer's guide 16.2 km (C-10); Wikipedia 16 km and 'about 150 m to 14 km'",
+   "altitude: ALMA site about 5,000 m; Wikipedia 5,058.7 m",
+   "wavelength range: ALMA site 0.32-3.6 mm; proposer's guide 0.32-8.5 mm",
+   "exact time of ALMA first light is Wikipedia's first-images date; science observations began later"
+  ]
+ },
+ {
+  "id": "vla",
+  "name": "Karl G. Jansky Very Large Array",
+  "short": "VLA",
+  "operator": "National Radio Astronomy Observatory (NSF)",
+  "platform": "array",
+  "site": "Plains of San Agustin, New Mexico",
+  "country": "United States",
+  "lat": 34.0787,
+  "lon": -107.6177,
+  "altitude_m": 2124,
+  "first_light": "1980",
+  "end": null,
+  "status": "operating",
+  "status_note": "Operating; Wikipedia (read 5 Dec 2026) reports June 2023 NRAO plan to replace it with ngVLA, upgrade work from late 2028, early science mid-2031. No 2026 change found.",
+  "aperture_m": 25,
+  "aperture_note": "28 dishes of 25 m on three 21 km arms in a Y shape; 27 operational, one in maintenance.",
+  "collecting_area_m2": 13253,
+  "mirror": "Parabolic Cassegrain dishes, 25 m, 209 tonnes each",
+  "segments": null,
+  "array": {
+   "dishes": 27,
+   "dish_m": 25,
+   "max_baseline_km": 36.4
+  },
+  "wavelength_min_m": 0.006,
+  "wavelength_max_m": 4.1,
+  "wavelength_note": "Wikipedia: infobox 0.6 cm (50 GHz) to 410 cm (73 MHz); body 74 MHz to 50 GHz.",
+  "seeing_median_arcsec": null,
+  "adaptive_optics": "none",
+  "resolution": [
+   {
+    "arcsec": 1.3,
+    "wavelength_m": 0.2,
+    "basis": "synthesized beam",
+    "instrument": "A configuration, L band 1.5 GHz",
+    "src": "https://science.nrao.edu/facilities/vla/docs/manuals/oss/performance/resolution"
+   },
+   {
+    "arcsec": 0.043,
+    "wavelength_m": 0.00666,
+    "basis": "synthesized beam",
+    "instrument": "A configuration, Q band 45 GHz",
+    "src": "https://science.nrao.edu/facilities/vla/docs/manuals/oss/performance/resolution"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "25 m antenna primary beam at L band 1.5 GHz",
+    "shape": "circular, about 28 arcmin FWHM (42/frequency in GHz arcmin)",
+    "area_deg2": 0.171,
+    "pixel_scale_arcsec": null,
+    "megapixels": null,
+    "src": "https://science.nrao.edu/facilities/vla/docs/manuals/oss/performance/fov"
+   }
+  ],
+  "sensitivity": [
+   {
+    "what": "L band 1.5 GHz system equivalent flux density and D-configuration confusion rms",
+    "value": "SEFD 420 Jy; confusion 74 microJy/beam (robust weighting)",
+    "src": "https://science.nrao.edu/facilities/vla/docs/manuals/oss/performance/sensitivity"
+   }
+  ],
+  "cost": {
+   "text": "$78.5 million originally (about $250 million in 2024 dollars).",
+   "src": "https://en.wikipedia.org/wiki/Very_Large_Array"
+  },
+  "famous_for": [
+   "Formally inaugurated 1980; first antenna raised September 1975",
+   "Received Voyager 2 signals during Neptune flyby, 1989",
+   "EVLA upgrade finished 2012; renamed for Karl G. Jansky in 2012"
+  ],
+  "different": "Twenty-seven movable 25 m dishes on rails whose Y layout trades resolution and sensitivity to large structures.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Very_Large_Array",
+   "https://science.nrao.edu/facilities/vla/docs/manuals/oss/performance/resolution",
+   "https://science.nrao.edu/facilities/vla/docs/manuals/oss/performance/sensitivity",
+   "https://science.nrao.edu/facilities/vla/docs/manuals/oss/performance/fov"
+  ],
+  "derived": [
+   "collecting_area_m2: 27 x pi x 12.5^2 = 13,253 (28 dishes would be 13,744)",
+   "wavelength_m: 299792458/1.5e9 = 0.1999; 299792458/45e9 = 0.00666",
+   "fov area: pi x (14 arcmin)^2 / 3600; 28 arcmin = 42/1.5",
+   "rms in 1 hour could not be sourced (NRAO page lacks the table)"
+  ],
+  "conflicts": [
+   "altitude: Wikipedia infobox 2,124 m, body 2,120 m",
+   "wavelength range: infobox 0.6-410 cm; body 0.7-400 cm (50 GHz to 74 MHz)",
+   "dishes: 28 total, 27 operational",
+   "requested 1.4 GHz beam: NRAO table lists 1.5 GHz (L band) only"
+  ]
+ },
+ {
+  "id": "fast",
+  "name": "Five-hundred-meter Aperture Spherical Radio Telescope (FAST)",
+  "short": "FAST",
+  "operator": "National Astronomical Observatories, Chinese Academy of Sciences",
+  "platform": "ground",
+  "site": "Karst depression, Pingtang County, Guizhou",
+  "country": "China",
+  "lat": 25.6531,
+  "lon": 106.8567,
+  "altitude_m": null,
+  "first_light": "2016-09-25",
+  "end": null,
+  "status": "operating",
+  "status_note": "Operating; 10th anniversary 25 Sep 2026 with more than 1,300 pulsars found (The Star, 24 Sep 2026). Wikipedia notes work on about 24 extra 40 m dishes (not confirmed by a primary source).",
+  "aperture_m": 500,
+  "aperture_note": "500 m reflector, of which about 300 m is illuminated at any time; focal length 140 m.",
+  "collecting_area_m2": 70686,
+  "mirror": "About 4,450 triangular panels of 11 m per side, moved by 2,225 winches to form a 300 m paraboloid in a spherical bowl",
+  "segments": 4450,
+  "array": null,
+  "wavelength_min_m": 0.1,
+  "wavelength_max_m": 4.3,
+  "wavelength_note": "70 MHz to 3 GHz (Wikipedia); 19-beam receiver covers 1.05-1.45 GHz.",
+  "seeing_median_arcsec": null,
+  "adaptive_optics": "none",
+  "resolution": [
+   {
+    "arcsec": 169.2,
+    "wavelength_m": 0.2141,
+    "basis": "beam FWHM",
+    "instrument": "19-beam receiver central beam, 1.4 GHz, HPBW 2.82 arcmin",
+    "src": "https://arxiv.org/pdf/2002.01786"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "19-beam receiver, bounding circle of beam centres",
+    "shape": "hexagonal pattern of 19 beams, outermost about 11.6 arcmin from centre",
+    "area_deg2": 0.117,
+    "pixel_scale_arcsec": null,
+    "megapixels": null,
+    "src": "https://arxiv.org/pdf/2002.01786"
+   },
+   {
+    "instrument": "Single beam, 1.4 GHz",
+    "shape": "circular, 2.82 arcmin FWHM",
+    "area_deg2": 0.00174,
+    "pixel_scale_arcsec": null,
+    "megapixels": null,
+    "src": "https://arxiv.org/pdf/2002.01786"
+   }
+  ],
+  "sensitivity": [
+   {
+    "what": "19-beam receiver central beam near 1.4 GHz",
+    "value": "gain 16.02 +/- 0.26 K/Jy; system temperature below 24 K (zenith angle under 26.4 deg); aperture efficiency about 0.63",
+    "src": "https://arxiv.org/pdf/2002.01786"
+   }
+  ],
+  "cost": {
+   "text": "About CN 1.2 billion yuan (US$180 million), up from an original CN 700 million budget.",
+   "src": "https://en.wikipedia.org/wiki/Five-hundred-meter_Aperture_Spherical_Telescope"
+  },
+  "famous_for": [
+   "First two new pulsars detected 22 and 25 August 2017",
+   "Declared fully operational 11 January 2020",
+   "More than 1,300 pulsars found in its first decade (reported 24 September 2026)"
+  ],
+  "different": "Largest single-dish radio telescope here, built in a natural karst bowl with a reshapeable surface.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Five-hundred-meter_Aperture_Spherical_Telescope",
+   "https://arxiv.org/abs/2002.01786",
+   "https://arxiv.org/pdf/2002.01786",
+   "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/09/24/china039s-fast-telescope-discovers-over-1300-pulsars-in-decade-of-operation"
+  ],
+  "derived": [
+   "collecting_area_m2: pi x 150^2 = 70,686 (illuminated 300 m; full 500 m disc would be 196,350)",
+   "lat/lon: 25 39 11 N, 106 51 24 E to decimal",
+   "resolution: 2.82 arcmin x 60; wavelength 299792458/1.4e9",
+   "fov bounding circle: pi x (11.6 arcmin)^2 / 3600 (not a published field of view)",
+   "single beam area: pi x (1.41 arcmin)^2 / 3600"
+  ],
+  "conflicts": [
+   "first_light: Wikipedia body 25 Sep 2016, infobox 3 Jul 2016 (last panel installed)",
+   "panels: about 4,450 in body, 4,500 in intro",
+   "altitude not stated in any opened source"
+  ]
+ },
+ {
+  "id": "eht",
+  "name": "Event Horizon Telescope",
+  "short": "EHT",
+  "operator": "EHT Collaboration (13 stakeholder institutes; Wikipedia count)",
+  "platform": "array",
+  "site": "Global VLBI network: ALMA, APEX, IRAM 30 m, JCMT, LMT, SMA, SMT, SPT, Greenland Telescope, NOEMA, Kitt Peak 12 m",
+  "country": "Multiple (Chile, Mexico, Spain, France, Hawaii, Arizona, Antarctica, Greenland)",
+  "lat": null,
+  "lon": null,
+  "altitude_m": null,
+  "first_light": "2017-04",
+  "end": null,
+  "status": "operating",
+  "status_note": "Operating as annual observing campaigns; newest EHT news 9 Mar 2026 (Africa Millimetre Telescope contract, Namibia); results 7 Jan 2026 (OJ287 magnetic fields) and 28 Jan 2026 (M87 jet base).",
+  "aperture_m": 12742000,
+  "aperture_note": "Earth-sized virtual dish; value is Earth's diameter as an upper bound, the longest real baseline is not given in the sources opened.",
+  "collecting_area_m2": null,
+  "mirror": "No single mirror: VLBI network of existing dishes and arrays, correlated after the fact",
+  "segments": null,
+  "array": {
+   "dishes": 11,
+   "dish_m": null,
+   "max_baseline_km": null
+  },
+  "wavelength_min_m": 0.00087,
+  "wavelength_max_m": 0.0013,
+  "wavelength_note": "Images at 1.3 mm (230 GHz); 870 micron (345 GHz) imaging since 2018; Wikipedia says the EHT works across 230-450 GHz.",
+  "seeing_median_arcsec": null,
+  "adaptive_optics": "none",
+  "resolution": [
+   {
+    "arcsec": 2e-05,
+    "wavelength_m": 0.0013,
+    "basis": "synthesized beam",
+    "instrument": "230 GHz (1.3 mm), 2017 campaign, about 20 microarcseconds",
+    "src": "https://www.eso.org/public/news/eso1907/"
+   },
+   {
+    "arcsec": 1.9e-05,
+    "wavelength_m": 0.000869,
+    "basis": "synthesized beam",
+    "instrument": "345 GHz (870 micron) imaging, 19 microarcseconds",
+    "src": "https://en.wikipedia.org/wiki/Event_Horizon_Telescope"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "EHT VLBI image",
+    "shape": "one compact target per image; no wide field; image size not stated in sources opened",
+    "area_deg2": null,
+    "pixel_scale_arcsec": null,
+    "megapixels": null,
+    "src": "https://en.wikipedia.org/wiki/Event_Horizon_Telescope"
+   }
+  ],
+  "sensitivity": [],
+  "cost": null,
+  "famous_for": [
+   "First image of a black hole, M87*, 10 April 2019",
+   "Image of Sgr A*, 12 May 2022",
+   "Polarized image of Sgr A*, 22 March 2024",
+   "OJ287 jet magnetic field map, January 2026"
+  ],
+  "different": "Not one telescope but a network of dishes across Earth combined into a virtual Earth-sized dish, with the sharpest resolution here.",
+  "sources": [
+   "https://eventhorizontelescope.org/",
+   "https://eventhorizontelescope.org/array",
+   "https://en.wikipedia.org/wiki/Event_Horizon_Telescope",
+   "https://www.eso.org/public/news/eso1907/"
+  ],
+  "derived": [
+   "aperture_m: Earth diameter 12,742 km (general knowledge, not opened source); lambda/D at 1.3 mm gives about 21 microarcsec, consistent with the 20 published",
+   "resolution arcsec: 20 microarcsec = 2.0e-5 arcsec",
+   "wavelength_m: 299792458/345e9 = 8.69e-4; 299792458/230e9 = 1.30e-3"
+  ],
+  "conflicts": [
+   "stations: ESO 2019 release lists 8 sites (2017); Wikipedia lists 11 active (2021) with 4 planned",
+   "resolution: M87* theoretical 25 microarcsec (Wikipedia) vs about 20 microarcsec (ESO)",
+   "dish_m and max_baseline_km are null: stations range from 10 m to 50 m and longest baseline not sourced"
+  ]
+ },
+ {
+  "id": "ska",
+  "name": "SKA Observatory: SKA-Low (Australia) and SKA-Mid (South Africa, incl. MeerKAT)",
+  "short": "SKA",
+  "operator": "SKA Observatory (SKAO), intergovernmental organisation, 14 member states",
+  "platform": "array",
+  "site": "SKA-Low: Murchison Radio-astronomy Observatory, Western Australia (26.8243 S, 116.7644 E). SKA-Mid: Karoo, Northern Cape (30.7211 S, 21.4111 E), includes the 64 existing MeerKAT dishes",
+  "country": "Australia and South Africa",
+  "lat": -30.7211,
+  "lon": 21.4111,
+  "altitude_m": 1000,
+  "first_light": "2025-03",
+  "end": null,
+  "status": "construction",
+  "status_note": "Under construction. SKA-Low first image Mar 2025 (1,024 antennas); about 18,000 SKA-Low antennas and 9 SKA-Mid dishes assembled by Mar 2026; SKA-Mid first fringes Dec 2025; SKA-Low science verification data from 2027. Newest fact: Dec 2026 first MeerKAT Extension images.",
+  "aperture_m": 15,
+  "aperture_note": "SKA-Mid: 133 SKA dishes of 15 m plus 64 MeerKAT dishes of 13.5 m (197 total), 150 km max. SKA-Low: 512 stations of 256 dipole antennas (131,072) about 40 m wide, 74 km max.",
+  "collecting_area_m2": 32660,
+  "mirror": "SKA-Mid: offset-Gregorian steel dishes; SKA-Low: log-periodic dipole antennas grouped in stations (no dish)",
+  "segments": null,
+  "array": {
+   "dishes": 197,
+   "dish_m": 15,
+   "max_baseline_km": 150
+  },
+  "wavelength_min_m": 0.0195,
+  "wavelength_max_m": 6.0,
+  "wavelength_note": "SKA-Low 50-350 MHz (0.86-6.0 m); SKA-Mid 350 MHz-15.4 GHz (goal 24 GHz), 0.0195-0.86 m.",
+  "seeing_median_arcsec": null,
+  "adaptive_optics": "none",
+  "resolution": [
+   {
+    "arcsec": 4,
+    "wavelength_m": 1.0,
+    "basis": "synthesized beam",
+    "instrument": "SKA-Low, 300 MHz, maximum resolution, 512 stations to about 74 km",
+    "src": "https://arxiv.org/pdf/1912.12699"
+   },
+   {
+    "arcsec": 11,
+    "wavelength_m": 2.725,
+    "basis": "synthesized beam",
+    "instrument": "SKA-Low, 110 MHz, maximum resolution",
+    "src": "https://arxiv.org/pdf/1912.12699"
+   },
+   {
+    "arcsec": 0.04,
+    "wavelength_m": 0.024,
+    "basis": "synthesized beam",
+    "instrument": "SKA-Mid, 12.5 GHz, maximum resolution, 150 km baseline",
+    "src": "https://arxiv.org/pdf/1912.12699"
+   },
+   {
+    "arcsec": 0.4,
+    "wavelength_m": 0.214,
+    "basis": "synthesized beam",
+    "instrument": "SKA-Mid, 1.4 GHz, maximum resolution",
+    "src": "https://arxiv.org/pdf/1912.12699"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "SKA-Low station beam, 110 MHz",
+    "shape": "roughly circular, quoted as 5.45 degrees",
+    "area_deg2": 23.3,
+    "pixel_scale_arcsec": null,
+    "megapixels": null,
+    "src": "https://arxiv.org/pdf/1912.12699"
+   },
+   {
+    "instrument": "SKA-Mid dish beam, 1.4 GHz",
+    "shape": "roughly circular, quoted as 1.0 degree",
+    "area_deg2": 0.785,
+    "pixel_scale_arcsec": null,
+    "megapixels": null,
+    "src": "https://arxiv.org/pdf/1912.12699"
+   }
+  ],
+  "sensitivity": [
+   {
+    "what": "SKA-Low continuum rms, 1 hour, 110 MHz and 300 MHz",
+    "value": "26 and 14 microJy/beam; Aeff/Tsys of full array 453 and 660 m2/K",
+    "src": "https://arxiv.org/pdf/1912.12699"
+   },
+   {
+    "what": "SKA-Mid continuum rms, 1 hour, 1.4 GHz and 12.5 GHz",
+    "value": "2 and 1.2 microJy/beam; Aeff/Tsys of full array about 1751 and 950 m2/K",
+    "src": "https://arxiv.org/pdf/1912.12699"
+   }
+  ],
+  "cost": {
+   "text": "About EUR 1.8 billion in 2014 (EUR 650 million for Phase 1); around A$3 billion as of December 2022.",
+   "src": "https://en.wikipedia.org/wiki/Square_Kilometre_Array"
+  },
+  "famous_for": [
+   "Construction began 5 December 2022",
+   "First SKA-Low image 17 March 2025: 1,024 antennas, 85 bright galaxies",
+   "SKA-Mid first fringes, two dishes, December 2025",
+   "First MeerKAT Extension images, December 2026"
+  ],
+  "different": "Two radio arrays, one of 131,072 dipoles and one of 197 dishes, each built to be far more sensitive than any radio array here.",
+  "sources": [
+   "https://www.skao.int/en/science-users/118/ska-telescope-specifications",
+   "https://www.skao.int/en/explore/telescopes/ska-low",
+   "https://www.skao.int/en/explore/telescopes/ska-mid",
+   "https://arxiv.org/pdf/1912.12699",
+   "https://en.wikipedia.org/wiki/Square_Kilometre_Array",
+   "https://www.skao.int/en/news/693/ska-mid-milestone",
+   "https://www.skao.int/sites/default/files/documents/CONTACT_19_V6_12.03.26_PAGES.pdf",
+   "https://physicsworld.com/a/milestone-as-square-kilometre-array-observatory-releases-its-first-low-frequency-image-of-the-cosmos/",
+   "https://www.skao.int/en/news"
+  ],
+  "derived": [
+   "collecting_area_m2: SKA-Mid only, 133 x pi x 7.5^2 + 64 x pi x 6.75^2 = 23,508 + 9,162 = 32,670 (rounded 32,660); SKA-Low is a dipole array, 512 stations x pi x 20^2 = 643,000 m2 of station footprint, not effective area",
+   "wavelength_m: 299792458/300e6 = 1.0; /110e6 = 2.725; /12.5e9 = 0.024; /1.4e9 = 0.214; min 299792458/15.4e9, max 299792458/50e6",
+   "fov areas: pi x (5.45/2)^2 = 23.3 and pi x (1.0/2)^2 = 0.785, treating the quoted FoV as a circle diameter",
+   "altitude 1000 m: Wikipedia says Meerkat core about 1,000 m; SKA-Low altitude not sourced"
+  ],
+  "conflicts": [
+   "SKA-Low max baseline: SKAO telescope page 74 km (furthest stations) and 65 km (antennas); specifications page about 70 km",
+   "SKA-Mid max frequency: SKAO page 15.4 GHz (goal 24 GHz); specifications page 15.3 GHz; Wikipedia 14 GHz",
+   "SKA-Mid dish count: CONTACT 19 mentions 'all 133 SKA-Mid dishes' while elsewhere 197 total",
+   "station diameter: Wikipedia 40 m (SKAO spec table via 1912.12699 also 40 m); station diameter not stated on SKAO telescope page",
+   "science operations date: Wikipedia 2032 (as of 2025); SKAO says SKA-Low science verification data from 2027",
+   "FoV values from the 2019 performance paper are design predictions, not measured"
+  ]
+ }
+]

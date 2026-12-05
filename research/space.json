@@ -1,0 +1,921 @@
+[
+ {
+  "id": "hubble",
+  "name": "Hubble Space Telescope",
+  "short": "Hubble",
+  "operator": "NASA, ESA",
+  "platform": "space",
+  "orbit": "Low Earth orbit, 28.5 deg inclination",
+  "orbit_altitude_km": 480,
+  "first_light": "1990-04-24",
+  "end": null,
+  "status": "operating",
+  "status_note": "Operating in reduced (two-gyro) mode since June 2024, about 50-55% scheduling efficiency; four instruments (ACS, COS, STIS, WFC3) working; Cycle 34 call released 2025-12-12, cycle starts 2026-11-01; re-entry median prediction mid-2033 (STScI HST status page and STUC report published Feb 2026). No newer fact opened.",
+  "aperture_m": 2.4,
+  "aperture_note": "Primary mirror diameter 2.4 m (94.5 in).",
+  "collecting_area_m2": 4.0,
+  "mirror": "Single monolithic Cassegrain primary of Corning ultra-low-expansion glass, aluminium coated",
+  "segments": 1,
+  "wavelength_min_m": 8.15e-08,
+  "wavelength_max_m": 1.7e-06,
+  "wavelength_note": "UV to near-IR: COS 81.5-320 nm spectroscopy, STIS 115-1030 nm, ACS/WFC 350-1100 nm, WFC3 200-1700 nm; NICMOS (to 2.5 um) is hibernating.",
+  "resolution": [
+   {
+    "arcsec": 0.1,
+    "wavelength_m": null,
+    "basis": "Design specification: PSF concentrated within a circle 0.1 arcsec in diameter",
+    "instrument": "Optical telescope assembly (design spec)",
+    "src": "https://en.wikipedia.org/wiki/Hubble_Space_Telescope"
+   },
+   {
+    "arcsec": 0.0524,
+    "wavelength_m": 5e-07,
+    "basis": "Computed diffraction limit 1.22 lambda/D for D=2.4 m (not a published measured FWHM)",
+    "instrument": "Telescope, visible",
+    "src": "https://science.nasa.gov/mission/hubble/observatory/design/"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "ACS/WFC",
+    "shape": "Two 2048x4096 CCDs butted into a 202 x 202 arcsec field",
+    "area_deg2": 0.00315,
+    "pixel_scale_arcsec": 0.05,
+    "megapixels": 16.8,
+    "src": "https://hst-docs.stsci.edu/acsihb/chapter-3-acs-capabilities-design-and-operations/3-5-acs-quick-reference-guide"
+   },
+   {
+    "instrument": "WFC3/IR",
+    "shape": "Single 1014x1014 HgCdTe detector, 136 x 123 arcsec field",
+    "area_deg2": 0.00129,
+    "pixel_scale_arcsec": 0.128,
+    "megapixels": 1.03,
+    "src": "https://hst-docs.stsci.edu/wfc3ihb/chapter-2-wfc3-instrument-description/2-1-optical-design-and-detectors"
+   },
+   {
+    "instrument": "WFC3/UVIS",
+    "shape": "Two 2051x4096 CCDs butted, 162 x 162 arcsec field",
+    "area_deg2": 0.002025,
+    "pixel_scale_arcsec": 0.0395,
+    "megapixels": 16.8,
+    "src": "https://hst-docs.stsci.edu/wfc3ihb/chapter-2-wfc3-instrument-description/2-1-optical-design-and-detectors"
+   }
+  ],
+  "sensitivity": [
+   {
+    "what": "Hubble Ultra Deep Field: ~1,000,000 s total exposure in four ACS filters",
+    "value": "Limiting magnitude mAB ~29 for point sources, roughly uniform across F435W, F606W, F775W, F850LP",
+    "src": "https://arxiv.org/abs/astro-ph/0607632"
+   },
+   {
+    "what": "UDF ACS limits (extended source, S/N=10 in 0.2 arcsec^2 aperture)",
+    "value": "AB limits F435W 28.7, F606W 29.0, F775W 29.0, F850LP 28.4; exposure 56/56/150/150 orbits",
+    "src": "https://outerspace.stsci.edu/x/RweNAg"
+   }
+  ],
+  "cost": {
+   "text": "About $4.7 billion at launch (2010 dollars); about $11.3 billion cumulative in 2015 dollars including servicing, excluding operations",
+   "src": "https://en.wikipedia.org/wiki/Hubble_Space_Telescope"
+  },
+  "famous_for": [
+   "Servicing Mission 1 corrected the mirror's spherical aberration (1993)",
+   "Hubble Deep Field (1995) and Ultra Deep Field (2004 observations, 2006 release)",
+   "Servicing Mission 4 left it fully functional (2009)"
+  ],
+  "different": "The only one of these telescopes ever serviced by astronauts, and the one with the longest record (since 1990), covering UV to near-IR.",
+  "sources": [
+   "https://science.nasa.gov/mission/hubble/observatory/design/",
+   "https://science.nasa.gov/missions/hubble/nasa-to-change-how-it-points-hubble-space-telescope/",
+   "https://en.wikipedia.org/wiki/Hubble_Space_Telescope",
+   "https://hst-docs.stsci.edu/hstos",
+   "https://www.stsci.edu/contents/newsletters/2026-volume-43-issue-01/fall-2025-meeting-of-hubble-space-telescope-users-committee-stuc",
+   "https://hst-docs.stsci.edu/acsihb/chapter-3-acs-capabilities-design-and-operations/3-5-acs-quick-reference-guide",
+   "https://hst-docs.stsci.edu/acsihb/chapter-3-acs-capabilities-design-and-operations/3-3-instrument-design",
+   "https://hst-docs.stsci.edu/wfc3ihb/chapter-2-wfc3-instrument-description/2-1-optical-design-and-detectors",
+   "https://www.stsci.edu/hst/instrumentation/cos",
+   "https://www.stsci.edu/hst/instrumentation/stis",
+   "https://arxiv.org/abs/astro-ph/0607632",
+   "https://outerspace.stsci.edu/x/RweNAg"
+  ],
+  "derived": [
+   "fov area_deg2: width x height in arcsec / 3600^2 (ACS 202x202, WFC3-IR 136x123, UVIS 162x162)",
+   "ACS/WFC megapixels: 2 x 2048 x 4096 = 16.8",
+   "WFC3/IR megapixels: 1014^2 = 1.03 (Table 2.1)",
+   "WFC3/IR pixel_scale: mean of 0.135 and 0.121",
+   "resolution 0.0524: 1.22*500nm/2.4m in arcsec",
+   "wavelength_min 8.15e-8: 815 A from COS page",
+   "Hubble altitude: STScI lists 480 km"
+  ],
+  "conflicts": [
+   "orbit_altitude_km: STScI HST status page says 480 km; Wikipedia text says ~540 km (launch-era value) while its infobox gives 472-475 km as of 2026",
+   "WFC3 IR format: handbook text says 1024x1024, Table 2.1 says 1014x1014 (active area)",
+   "mirror material: NASA design page does not name it; Wikipedia says Corning ultra-low-expansion glass"
+  ]
+ },
+ {
+  "id": "jwst",
+  "name": "James Webb Space Telescope",
+  "short": "Webb",
+  "operator": "NASA, ESA, CSA",
+  "platform": "space",
+  "orbit": "Halo orbit around Sun-Earth L2, about 1.5 million km from Earth",
+  "orbit_altitude_km": 1500000,
+  "first_light": "2021-12-25",
+  "end": null,
+  "status": "operating",
+  "status_note": "Operating; science operations since July 2022 (Wikipedia); JSTUC met 2025-12-02/03 (report announced 2026-02-27, no operational problems stated on the page); FY2026 appropriations bill (passed Senate 2026-01-15) funds Webb at $208.0M vs $140.0M requested. Newest fact opened: 2026-02-27.",
+  "aperture_m": 6.5,
+  "aperture_note": "Primary mirror 6.5 m across (tip to tip of hexagonal array).",
+  "collecting_area_m2": 25.4,
+  "mirror": "18 hexagonal gold-coated beryllium segments, 6.5 m primary",
+  "segments": 18,
+  "wavelength_min_m": 6e-07,
+  "wavelength_max_m": 2.85e-05,
+  "wavelength_note": "0.6-28.5 um, orange/red visible through mid-IR; collecting area is net of secondary-support obstruction (effective, per Wikipedia).",
+  "resolution": [
+   {
+    "arcsec": 0.02,
+    "wavelength_m": null,
+    "basis": "Predicted NIRCam PSF FWHM lower end of 0.02-0.16 arcsec across all filters (nominal wavefront error)",
+    "instrument": "NIRCam",
+    "src": "https://jwst-docs.stsci.edu/jwst-near-infrared-camera/nircam-performance/nircam-point-spread-functions"
+   },
+   {
+    "arcsec": 0.16,
+    "wavelength_m": null,
+    "basis": "Predicted NIRCam PSF FWHM upper end of 0.02-0.16 arcsec across all filters",
+    "instrument": "NIRCam",
+    "src": "https://jwst-docs.stsci.edu/jwst-near-infrared-camera/nircam-performance/nircam-point-spread-functions"
+   },
+   {
+    "arcsec": 0.207,
+    "wavelength_m": 5.6e-06,
+    "basis": "Measured PSF FWHM, F560W (Table 1)",
+    "instrument": "MIRI imager",
+    "src": "https://arxiv.org/pdf/2403.16686"
+   },
+   {
+    "arcsec": 0.803,
+    "wavelength_m": 2.55e-05,
+    "basis": "Measured PSF FWHM, F2550W (Table 1)",
+    "instrument": "MIRI imager",
+    "src": "https://arxiv.org/pdf/2403.16686"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "NIRCam",
+    "shape": "Two 2.2' x 2.2' modules side by side, about 44\" gap between them; each module has 4 short-wavelength detectors in a 2x2 mosaic plus one long-wavelength detector",
+    "area_deg2": 0.002694,
+    "pixel_scale_arcsec": 0.031,
+    "megapixels": 41.9,
+    "src": "https://jwst-docs.stsci.edu/jwst-near-infrared-camera/nircam-instrumentation/nircam-field-of-view"
+   },
+   {
+    "instrument": "MIRI imager",
+    "shape": "Single 74\" x 113\" rectangular unobstructed field on a 1024x1024 detector",
+    "area_deg2": 0.000645,
+    "pixel_scale_arcsec": 0.11,
+    "megapixels": 1.05,
+    "src": "https://arxiv.org/pdf/2403.16686"
+   }
+  ],
+  "sensitivity": [
+   {
+    "what": "NIRCam imaging, S/N=10, 10 ks exposure, F200W (measured in commissioning)",
+    "value": "6.2 nJy actual vs 10 nJy ETC prediction and 11.4 nJy requirement",
+    "src": "https://arxiv.org/pdf/2207.05632"
+   },
+   {
+    "what": "NIRCam imaging, S/N=10, 10 ks exposure, F356W (measured in commissioning)",
+    "value": "8.9 nJy actual vs 14.1 nJy ETC prediction and 13.8 nJy requirement",
+    "src": "https://arxiv.org/pdf/2207.05632"
+   },
+   {
+    "what": "MIRI imaging sensitivity from commissioning",
+    "value": "About 10% better than pre-launch estimates (+/-14%); far better than Spitzer at 5.6 um, about an order of magnitude better at 25.5 um",
+    "src": "https://arxiv.org/pdf/2403.16686"
+   }
+  ],
+  "cost": {
+   "text": "NASA lifetime cost about $9.7 billion, of which about $8.8 billion for design and development",
+   "src": "https://en.wikipedia.org/wiki/James_Webb_Space_Telescope"
+  },
+  "famous_for": [
+   "Launched on Ariane 5 (2021)",
+   "First photons on NIRCam announced (2022)",
+   "Webb's First Deep Field released (2022)",
+   "Fuel for about 20 years of operation after a precise launch (2021)"
+  ],
+  "different": "The largest and only cold, segmented, deployable mirror here, built for infrared and sitting at L2 behind a five-layer sunshield.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/James_Webb_Space_Telescope",
+   "https://jwst-docs.stsci.edu/jwst-near-infrared-camera/nircam-instrumentation/nircam-detector-overview",
+   "https://jwst-docs.stsci.edu/jwst-near-infrared-camera/nircam-instrumentation/nircam-field-of-view",
+   "https://jwst-docs.stsci.edu/jwst-near-infrared-camera/nircam-performance/nircam-point-spread-functions",
+   "https://en.wikipedia.org/wiki/Mid-Infrared_Instrument",
+   "https://arxiv.org/pdf/2403.16686",
+   "https://arxiv.org/pdf/2207.05632",
+   "https://www.stsci.edu/contents/news/jwst/2026/the-report-from-the-19th-jstuc-meeting-is-now-available",
+   "https://www.planetary.org/articles/advocacy-success-fy2026-nasa-budget"
+  ],
+  "derived": [
+   "NIRCam area_deg2: 9.7 arcmin^2 total FOV (jwst-docs) / 3600",
+   "NIRCam megapixels: 10 detectors x 2048^2 = 41.9",
+   "MIRI area_deg2: 74 x 113 arcsec / 3600^2",
+   "MIRI megapixels: 1024^2 full detector (imager field covers about 2/3 of it)",
+   "NIRCam pixel_scale: 0.031 is short-wavelength channel (0.6-2.3 um); long-wavelength channel is 0.063",
+   "wavelength_min/max: 0.6 and 28.5 um converted to metres"
+  ],
+  "conflicts": [
+   "MIRI detector format: 1024x1024 (array) vs 1024x1032 (FULL subarray) in the same paper",
+   "NASA observatory page could not be fetched; aperture, segment count, area and cost come from Wikipedia"
+  ]
+ },
+ {
+  "id": "chandra",
+  "name": "Chandra X-ray Observatory",
+  "short": "Chandra",
+  "operator": "NASA (Marshall Space Flight Center); operated by Smithsonian Astrophysical Observatory",
+  "platform": "space",
+  "orbit": "Highly elliptical Earth orbit, 28.5 deg inclination, about 63.5 h period; mid-2025 apogee about 142,000 km, perigee about 6,680 km",
+  "orbit_altitude_km": null,
+  "first_light": "1999-07-23",
+  "end": null,
+  "status": "operating",
+  "status_note": "Operating, functioning nominally except HRC-S (high-voltage supply trip first on 2025-10-24; repeat trip 2026-03-06). FY2026 budget $63M, below full-mission cost; transition to a minimum-cost mission with HRC expected in 2027 depending on FY27 funding; FY27 President's request does not mention Chandra (CXC slides, 2026-05-06). The FY2026 White House request had proposed cancellation; the enacted bill (Senate vote 2026-01-15) funds $63.0M.",
+  "aperture_m": 1.23,
+  "aperture_note": "Outer (largest) of four nested mirror shells, 1.23 m diameter; shells are 0.65, 0.87, 0.99, 1.23 m.",
+  "collecting_area_m2": 0.04,
+  "mirror": "Four nested paraboloid-hyperboloid pairs of Zerodur glass shells, iridium coated, 10.07 m focal length",
+  "segments": null,
+  "wavelength_min_m": 1.24e-10,
+  "wavelength_max_m": 1.38e-08,
+  "wavelength_note": "0.09-10 keV across all instruments (about 13.8 nm to 0.124 nm); ACIS 0.2-10 keV, HETG 0.4-10 keV, LETG 0.09-3 keV. Collecting area is effective area at 1 keV (about 400 cm^2); geometric unobscured aperture 1145 cm^2.",
+  "resolution": [
+   {
+    "arcsec": 0.5,
+    "wavelength_m": null,
+    "basis": "On-axis HRMA PSF FWHM including detector less than 0.5 arcsec; about 90% encircled energy within 2 arcsec at 1.49 keV",
+    "instrument": "HRMA with ACIS/HRC",
+    "src": "https://cxc.harvard.edu/proposer/POG/html/chap4.html"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "ACIS-I",
+    "shape": "Four 1024x1024 CCDs in a 2x2 array, 16.9' x 16.9'",
+    "area_deg2": 0.0793,
+    "pixel_scale_arcsec": 0.492,
+    "megapixels": 4.19,
+    "src": "https://cxc.harvard.edu/proposer/POG/html/chap6.html"
+   }
+  ],
+  "sensitivity": [
+   {
+    "what": "Chandra Deep Field-South, about 7 Ms exposure over 484.2 arcmin^2, average flux limit in central ~1 arcmin^2",
+    "value": "6.4e-18 erg/cm^2/s (0.5-2 keV); 1.9e-17 (0.5-7 keV); 2.7e-17 (2-7 keV)",
+    "src": "https://arxiv.org/abs/1611.03501"
+   }
+  ],
+  "cost": null,
+  "famous_for": [
+   "Launched on Space Shuttle Columbia, STS-93 (1999)",
+   "0.5 arcsec X-ray imaging, about 25x sharper than earlier X-ray telescopes (1999)",
+   "Chandra Deep Field-South 7 Ms survey catalogue (2017)"
+  ],
+  "different": "The only X-ray imager here with sub-arcsecond resolution, using grazing-incidence nested mirrors on a high elliptical orbit.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Chandra_X-ray_Observatory",
+   "https://cxc.harvard.edu/proposer/POG/html/chap1.html",
+   "https://cxc.harvard.edu/proposer/POG/html/chap3.html",
+   "https://cxc.harvard.edu/proposer/POG/html/chap4.html",
+   "https://cxc.harvard.edu/proposer/POG/html/chap6.html",
+   "https://chandra.harvard.edu/about/specs.html",
+   "https://chandra.harvard.edu/about/telescope_system.html",
+   "https://chandra.harvard.edu/press/fl/quickfact.html",
+   "https://cxc.cfa.harvard.edu/cdo/cuc/cuc_file26/may6/Slane_CUC_May2026.pdf",
+   "https://cxc.cfa.harvard.edu/cdo/cuc/cuc_file25/nov10/Chandra_Status_Weber_CUC_20251110.pdf",
+   "https://www.planetary.org/articles/advocacy-success-fy2026-nasa-budget",
+   "https://arxiv.org/abs/1611.03501"
+  ],
+  "derived": [
+   "wavelength_min_m: 1.2398/10 keV = 0.124 nm",
+   "wavelength_max_m: 1.2398/0.09 keV = 13.78 nm",
+   "collecting_area_m2: 400 cm^2 at 1 keV converted to 0.04 m^2",
+   "ACIS-I area_deg2: (16.9/60)^2",
+   "ACIS-I megapixels: 4 x 1024^2"
+  ],
+  "conflicts": [
+   "orbit: Chandra specs page gives about 10,000 x 140,161 km; POG chap1 gives mid-2025 apogee ~142,000 km, perigee ~6,680 km; 1999 fact sheet gives 86,487 x 5,999 statute miles (about 139,200 x 9,650 km)",
+   "aperture: specs page lists telescope outer diameter 1.2 m; POG lists outer shell 1.23 m",
+   "FOV: POG chap1 rounds ACIS-I to 16x16 arcmin; chap6 gives 16.9x16.9",
+   "cost: no source opened gave a total mission cost, left null",
+   "effective area at 1 keV: ~400 cm^2 from specs page; POG HRMA page lists only other energies"
+  ]
+ },
+ {
+  "id": "fermi",
+  "name": "Fermi Gamma-ray Space Telescope (Large Area Telescope)",
+  "short": "Fermi LAT",
+  "operator": "NASA, DOE, with agencies in France, Italy, Japan, Sweden",
+  "platform": "space",
+  "orbit": "Near-circular low Earth orbit, about 526-544 km; inclination 25.6 deg (infobox) or 28.5 deg (Wikipedia text)",
+  "orbit_altitude_km": 535,
+  "first_light": "2008-06-11",
+  "end": null,
+  "status": "operating",
+  "status_note": "Operating, mostly in survey mode since the 2018 solar-array drive failure. FY2026 request proposed cancellation but it was funded; the FY2027 request again zeroes it (Wikipedia, which states the FY27 request zeroed the program); Planetary Society list of missions at risk in the FY2027 request names Fermi (SciAm). Newest fact opened: FY2027 request, April 2026.",
+  "aperture_m": null,
+  "aperture_note": "Null: the LAT is a pair-conversion detector (silicon tracker plus CsI calorimeter) with no focusing mirror, so it has no aperture diameter.",
+  "collecting_area_m2": 0.8,
+  "mirror": "No mirror; 4x4 towers of silicon-strip tracker with tungsten converters and CsI(Tl) calorimeter, under a segmented anti-coincidence detector",
+  "segments": null,
+  "wavelength_min_m": 4.13e-18,
+  "wavelength_max_m": 6.2e-14,
+  "wavelength_note": "About 20 MeV to above 300 GeV (6.2e-14 m to 4.1e-18 m). Collecting area is effective area, peak above 8,000 cm^2 at normal incidence.",
+  "resolution": [
+   {
+    "arcsec": 12600,
+    "wavelength_m": 1.24e-14,
+    "basis": "Single-photon 68% containment under 3.5 deg at 100 MeV",
+    "instrument": "LAT",
+    "src": "https://fermi.gsfc.nasa.gov/science/instruments/lat.html"
+   },
+   {
+    "arcsec": 540,
+    "wavelength_m": 1.24e-16,
+    "basis": "Single-photon 68% containment under 0.15 deg on-axis above 10 GeV",
+    "instrument": "LAT",
+    "src": "https://fermi.gsfc.nasa.gov/science/instruments/lat.html"
+   },
+   {
+    "arcsec": 30,
+    "wavelength_m": null,
+    "basis": "Source localization under 0.5 arcmin for high-latitude sources",
+    "instrument": "LAT",
+    "src": "https://fermi.gsfc.nasa.gov/science/instruments/lat.html"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "LAT",
+    "shape": "Single wide-angle field, 4x4 array of 16 tower modules, about 20% of the sky at once",
+    "area_deg2": 7879,
+    "pixel_scale_arcsec": null,
+    "megapixels": null,
+    "src": "https://fermi.gsfc.nasa.gov/science/instruments/lat.html"
+   }
+  ],
+  "sensitivity": [
+   {
+    "what": "LAT point-source sensitivity requirement: above 100 MeV, high Galactic latitude, one-year all-sky survey, photon index -2",
+    "value": "Less than 6e-9 photons/cm^2/s (page text lost the exponent sign; exponent -9 inferred)",
+    "src": "https://fermi.gsfc.nasa.gov/science/instruments/table1-1.html"
+   },
+   {
+    "what": "4FGL-DR3 catalogue, 12 years of data, 50 MeV-1 TeV",
+    "value": "6658 sources; many new ones just above detection threshold (no numeric flux limit in abstract)",
+    "src": "https://arxiv.org/abs/2201.11184"
+   }
+  ],
+  "cost": null,
+  "famous_for": [
+   "Gamma-ray-only pulsar in CTA 1 (2008)",
+   "Fermi bubbles found about 25,000 light-years across (2010)",
+   "GRB 170817A, first joint gravitational-wave and electromagnetic detection (2017)",
+   "GRB 130427A with a photon above 94 GeV (2013)"
+  ],
+  "different": "The only one here that detects individual gamma rays by pair production, with no mirror, a very wide field and the shortest wavelengths.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Fermi_Gamma-ray_Space_Telescope",
+   "https://fermi.gsfc.nasa.gov/science/instruments/lat.html",
+   "https://fermi.gsfc.nasa.gov/science/instruments/table1-1.html",
+   "https://arxiv.org/abs/0902.1089",
+   "https://arxiv.org/abs/2201.11184",
+   "https://www.scientificamerican.com/article/white-house-budget-puts-54-nasa-science-missions-on-the-chopping-block/",
+   "https://www.planetary.org/articles/analyzing-the-fy-2027-nasa-budget-request"
+  ],
+  "derived": [
+   "wavelength: 1.2398/E, 20 MeV -> 6.2e-14 m, 300 GeV -> 4.13e-18 m, 100 MeV -> 1.24e-14 m, 10 GeV -> 1.24e-16 m",
+   "collecting_area_m2: 8000 cm^2 -> 0.8 m^2",
+   "fov area_deg2: 2.4 sr x (180/pi)^2 = 7879",
+   "orbit_altitude_km: mean of 525.9 and 543.6 km (Wikipedia infobox)",
+   "resolution arcsec: degrees x 3600 (3.5 deg = 12600; 0.15 deg = 540; 0.5 arcmin = 30)"
+  ],
+  "conflicts": [
+   "orbit: Wikipedia infobox 525.9 x 543.6 km, 25.58 deg vs Wikipedia text ~550 km, 28.5 deg",
+   "fov: Wikipedia says about 20% of the sky; instrument sources say 2.4 sr (2.4/4pi = 19%), consistent",
+   "Wikipedia says FY2026 request proposed cancelling Fermi and FY2027 request zeroed it; the Planetary Society FY2027 article opened did not itemise Fermi, SciAm lists it as at risk",
+   "cost: no source opened gave a cost, left null"
+  ]
+ },
+ {
+  "id": "euclid",
+  "name": "Euclid",
+  "short": "Euclid",
+  "operator": "ESA with the Euclid Consortium; NASA contributes detectors",
+  "platform": "space",
+  "orbit": "Large-amplitude halo orbit around Sun-Earth L2, period about half a year",
+  "orbit_altitude_km": 1500000,
+  "first_light": "2023-07-01",
+  "end": null,
+  "status": "operating",
+  "status_note": "Operating; Wide Survey running since 2024-02-14; Q1 released 2025-03-19; DR1-Foundation (about 1,900 deg^2) released 2026-11-12; full DR1 planned mid-2027. The FY2027 US budget request could remove US operational participation (SciAm, 2026). Newest fact: 2026-11-12.",
+  "aperture_m": 1.2,
+  "aperture_note": "Primary mirror diameter 1.2 m; collecting area 1.006 m^2 (geometric, Wikipedia).",
+  "collecting_area_m2": 1.006,
+  "mirror": "Korsch three-mirror anastigmat, 1.2 m primary, 24.5 m focal length",
+  "segments": 1,
+  "wavelength_min_m": 5.3e-07,
+  "wavelength_max_m": 2.02e-06,
+  "wavelength_note": "VIS 530-920 nm; NISP 920-2020 nm (Y 950-1212, J 1168-1567, H 1522-2021 nm; slitless grisms 926-1892 nm).",
+  "resolution": [
+   {
+    "arcsec": 0.13,
+    "wavelength_m": 8e-07,
+    "basis": "Measured PSF FWHM typically 0.13 arcsec (requirement below 0.18 arcsec at 800 nm)",
+    "instrument": "VIS",
+    "src": "https://arxiv.org/pdf/2405.13491"
+   },
+   {
+    "arcsec": 0.34,
+    "wavelength_m": null,
+    "basis": "PSF FWHM 1.10-1.19 pixels in Y, J, H, about 0.33-0.35 arcsec",
+    "instrument": "NISP",
+    "src": "https://arxiv.org/pdf/2405.13491"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "VIS",
+    "shape": "6x6 mosaic of 36 CCDs (144 readout quadrants), nearly square",
+    "area_deg2": 0.54,
+    "pixel_scale_arcsec": 0.1,
+    "megapixels": 609,
+    "src": "https://arxiv.org/pdf/2405.13491"
+   },
+   {
+    "instrument": "NISP",
+    "shape": "4x4 mosaic of 16 H2RG detectors, nearly square, observing the same sky as VIS",
+    "area_deg2": 0.57,
+    "pixel_scale_arcsec": 0.298,
+    "megapixels": 67,
+    "src": "https://arxiv.org/pdf/2405.13491"
+   }
+  ],
+  "sensitivity": [
+   {
+    "what": "Euclid Wide Survey VIS requirement: S/N 10, extended source (1.2x PSF FWHM)",
+    "value": "I_E = 24.5 AB mag; limiting sensitivity m_AB = 26.7 (5 sigma point source)",
+    "src": "https://arxiv.org/pdf/2405.13491"
+   },
+   {
+    "what": "Wide Survey NISP photometry (Y, J, H), 5 sigma point source",
+    "value": "24.0 AB mag design, exceeded by about 0.4 mag",
+    "src": "https://arxiv.org/pdf/2405.13491"
+   },
+   {
+    "what": "Euclid Deep Fields",
+    "value": "About 2 mag deeper than Wide Survey, 53 deg^2 total; self-calibration field expected 5 sigma point-source 29.4 AB (I_E), 27.7 AB (Y, J, H)",
+    "src": "https://arxiv.org/pdf/2405.13491"
+   },
+   {
+    "what": "Wide Survey NISP spectroscopy, 3.5 sigma, 0.5 arcsec source",
+    "value": "Emission line 2e-16 erg/s/cm^2 (2e-19 W/m^2) at 1600 nm; survey about 14,000 deg^2",
+    "src": "https://euclid.caltech.edu/page/euclid-wide-survey"
+   }
+  ],
+  "cost": null,
+  "famous_for": [
+   "Launched on a Falcon 9 (2023)",
+   "Early Release Observations (2024)",
+   "Q1 quick data release (2025)",
+   "DR1-Foundation: over 900 million galaxies in about 1,900 deg^2 (2026)"
+  ],
+  "different": "A survey-first telescope that images a huge area at once and measures galaxy shapes in visible light to map dark matter and dark energy.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Euclid_(spacecraft)",
+   "https://arxiv.org/pdf/2405.13491",
+   "https://euclid.caltech.edu/page/euclid-wide-survey",
+   "https://www.aanda.org/articles/aa/full_html/2025/05/aa50996-24/T1.html",
+   "https://www.cosmos.esa.int/web/euclid/euclid-dr1",
+   "https://www.cosmos.esa.int/web/euclid/dr1-timeline",
+   "https://www.cosmos.esa.int/web/euclid/mission-status",
+   "https://www.scientificamerican.com/article/white-house-budget-puts-54-nasa-science-missions-on-the-chopping-block/"
+  ],
+  "derived": [
+   "NISP resolution 0.34: mean of 0.33-0.35 arcsec quoted",
+   "orbit_altitude_km: about 1.5 million km from Earth (Wikipedia); infobox 1.15-1.78 million km"
+  ],
+  "conflicts": [
+   "fov: arXiv overview VIS 0.54 / NISP 0.57 deg^2; Caltech Euclid page 0.53 deg^2 for both; A&A Red Book table 0.787x0.709 (0.558) VIS and 0.763x0.722 (0.551) NISP",
+   "survey area: ESA and Euclid pages 14,000 deg^2; Wikipedia 15,000 deg^2",
+   "NISP spectroscopic line limit: Red Book table 3e-16, Caltech page 2e-16 erg/cm^2/s",
+   "wavelength range: Wikipedia 550 nm-2 um telescope-wide; overview paper VIS 530 nm start",
+   "cost: not found in sources opened, left null",
+   "mirror segments: set to 1 (single mirror)"
+  ]
+ },
+ {
+  "id": "roman",
+  "name": "Nancy Grace Roman Space Telescope",
+  "short": "Roman",
+  "operator": "NASA (Goddard); NASA JPL; STScI",
+  "platform": "space",
+  "orbit": "Halo orbit around Sun-Earth L2, about 1 million miles (1.5 million km) from Earth",
+  "orbit_altitude_km": 1500000,
+  "first_light": "2026-08-30",
+  "end": null,
+  "status": "commissioning",
+  "status_note": "Launched 2026-08-30 on Falcon Heavy; Wide Field Instrument powered up 2026-09-11 and returned first (out-of-focus) test image; entered science commissioning 2026-10-22; instruments aligned 2026-11-13. Science operations were scheduled to start January 2027; first science images expected early 2027 (NASA 2026-09-15). Newest fact opened: 2026-11-13.",
+  "aperture_m": 2.4,
+  "aperture_note": "Primary mirror 2.4 m (Hubble-size), f/7.9.",
+  "collecting_area_m2": null,
+  "mirror": "2.4 m primary in a three-mirror anastigmat; telescope is Hubble-size",
+  "segments": 1,
+  "wavelength_min_m": 4.8e-07,
+  "wavelength_max_m": 2.3e-06,
+  "wavelength_note": "WFI imaging 0.48-2.3 um; grism 1.0-1.93 um, prism 0.75-1.80 um; Coronagraph 575-825 nm. Collecting area null: no published obstructed/effective figure found (an unobstructed 2.4 m circle would be 4.5 m^2).",
+  "resolution": [
+   {
+    "arcsec": 0.058,
+    "wavelength_m": 6.2e-07,
+    "basis": "Predicted PSF FWHM, filter F062, SCA 1 near centre",
+    "instrument": "WFI",
+    "src": "https://science.nasa.gov/mission/roman-space-telescope/wfi-technical"
+   },
+   {
+    "arcsec": 0.128,
+    "wavelength_m": 1.58e-06,
+    "basis": "Predicted PSF FWHM, filter F158",
+    "instrument": "WFI",
+    "src": "https://science.nasa.gov/mission/roman-space-telescope/wfi-technical"
+   },
+   {
+    "arcsec": 0.169,
+    "wavelength_m": 2.13e-06,
+    "basis": "Predicted PSF FWHM, filter F213",
+    "instrument": "WFI",
+    "src": "https://science.nasa.gov/mission/roman-space-telescope/wfi-technical"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "WFI",
+    "shape": "18 H4RG-10 detectors of 4096x4096 pixels in a 6x3 arc, 0.8 x 0.4 deg excluding gaps",
+    "area_deg2": 0.281,
+    "pixel_scale_arcsec": 0.11,
+    "megapixels": 300.8,
+    "src": "https://science.nasa.gov/mission/roman-space-telescope/wfi-technical"
+   }
+  ],
+  "sensitivity": [
+   {
+    "what": "WFI point source, 5 sigma, 1 hour exposure, AB mag (2x minimum zodiacal background)",
+    "value": "F062 27.97; F087 27.63; F106 27.60; F129 27.60; F158 27.52; F184 26.95; F213 25.64; F146 28.01",
+    "src": "https://science.nasa.gov/mission/roman-space-telescope/wfi-technical"
+   },
+   {
+    "what": "WFI point source, 5 sigma, 57 s exposure, AB mag",
+    "value": "F158 24.36; F106 24.46; F129 24.43",
+    "src": "https://science.nasa.gov/mission/roman-space-telescope/wfi-technical"
+   },
+   {
+    "what": "High Latitude Wide Area Survey Wide tier (about 2,200 deg^2, 107 s per dither, 2 passes), 5 sigma point source",
+    "value": "F158 = 26.2 AB mag; Medium tier (about 2,300 deg^2) F158 = 26.4; Deep (about 19 deg^2) F158 = 27.5; Ultra-Deep (about 5.5 deg^2) F158 = 28.1; total about 4,500 deg^2",
+    "src": "https://roman-docs.stsci.edu/roman-community-defined-surveys/high-latitude-wide-area-survey"
+   }
+  ],
+  "cost": {
+   "text": "March 2020: development cost $3.2 billion; maximum total cost $3.934 billion including coronagraph and five years of operations",
+   "src": "https://en.wikipedia.org/wiki/Nancy_Grace_Roman_Space_Telescope"
+  },
+  "famous_for": [
+   "Launched on Falcon Heavy from Kennedy LC-39A (2026)",
+   "First starlight test image from the Wide Field Instrument (2026)",
+   "Delivered ahead of schedule and on budget per NASA (2026)"
+  ],
+  "different": "Hubble-sized mirror with a field about 200 times larger than a Hubble WFC3 image, built for large infrared surveys, and the newest of these telescopes.",
+  "sources": [
+   "https://www.nasa.gov/news-release/nasas-dark-universe-seeking-nancy-grace-roman-space-telescope-launches/",
+   "https://science.nasa.gov/mission/roman-space-telescope/roman-launch/",
+   "https://www.scientificamerican.com/article/nasas-nancy-grace-roman-telescope-glimpses-its-first-cosmic-light/",
+   "https://science.nasa.gov/blogs/roman/2026/09/15/nasa-activates-romans-primary-instrument-checks-out-coronagraph/",
+   "https://science.nasa.gov/blogs/roman/2026/10/22/nasas-roman-space-telescope-enters-final-commissioning-phase/",
+   "https://science.nasa.gov/blogs/roman/2026/11/13/instruments-on-nasas-roman-space-telescope-get-in-sync-for-science/",
+   "https://science.nasa.gov/mission/roman-space-telescope/wide-field-instrument/",
+   "https://roman-docs.stsci.edu/roman-instruments-home/wfi-imaging-mode-user-guide/wfi-design",
+   "https://science.nasa.gov/mission/roman-space-telescope/wfi-technical",
+   "https://roman-docs.stsci.edu/roman-community-defined-surveys/high-latitude-wide-area-survey",
+   "https://en.wikipedia.org/wiki/Nancy_Grace_Roman_Space_Telescope",
+   "https://www.jpl.nasa.gov/news/nasa-completes-nancy-grace-roman-space-telescope-construction/"
+  ],
+  "derived": [
+   "megapixels: 18 x 4088^2 active pixels = 300.8 (matches Wikipedia 300.8)",
+   "orbit_altitude_km: 'about 1 million miles' treated as ~1.5 million km (L2 convention)",
+   "first_light: launch date used; WFI first starlight test image 2026-09-11"
+  ],
+  "conflicts": [
+   "megapixels: Wikipedia 300.8, NASA WFI page '300-megapixel', JPL construction page 288",
+   "WFI field: 0.281 deg^2 (STScI/NASA tech page) vs 0.28 (Wikipedia)",
+   "cost: Wikipedia 2020 figure $3.934B max; a PetaPixel headline (2026-09-17, page not opened) cites $4.3 billion",
+   "NASA launch page meta description still says 'set to launch' though body says launched"
+  ]
+ },
+ {
+  "id": "gaia",
+  "name": "Gaia",
+  "short": "Gaia",
+  "operator": "ESA",
+  "platform": "space",
+  "orbit": "Lissajous orbit around Sun-Earth L2, about 1.5 million km from Earth",
+  "orbit_altitude_km": 1500000,
+  "first_light": "2013-12-19",
+  "end": "2025-03-27",
+  "status": "retired",
+  "status_note": "Science observations ran 2014-07-27 to 2025-01-15 (ESA); spacecraft passivated 2025-03-27 (Wikipedia). Data Release 4 (66 months of data) was scheduled for 2026-12-02 per ESA (announced 2026-05-07); the ESA pages opened (latest dated 2026-10-14) do not confirm the release has happened. DR5 not before end of 2030.",
+  "aperture_m": 1.45,
+  "aperture_note": "Two identical rectangular entrance pupils of 1.45 m x 0.50 m (longer side given); no single circular aperture.",
+  "collecting_area_m2": 0.725,
+  "mirror": "Two identical three-mirror anastigmat telescopes, rectangular 1.45 x 0.50 m primary, 35 m folded focal length, silicon carbide, sharing one focal plane",
+  "segments": null,
+  "wavelength_min_m": 3.3e-07,
+  "wavelength_max_m": 1.05e-06,
+  "wavelength_note": "G band 330-1050 nm; BP 330-680 nm, RP 640-1050 nm, RVS 845-872 nm. Collecting area is geometric per telescope (1.45 x 0.50 m), computed.",
+  "resolution": [
+   {
+    "arcsec": 0.104,
+    "wavelength_m": 6e-07,
+    "basis": "Computed along-scan diffraction limit 1.22 lambda/D for D=1.45 m; the mission paper says along-scan resolution is comparable to Hubble's, no measured FWHM found",
+    "instrument": "Astrometric field (computed)",
+    "src": "https://arxiv.org/pdf/1609.04153"
+   },
+   {
+    "arcsec": 0.0589,
+    "wavelength_m": null,
+    "basis": "Sky pixel scale along scan (176.8 mas across scan)",
+    "instrument": "Astrometric CCDs",
+    "src": "https://gea.esac.esa.int/archive/documentation/GDR2/Introduction/chap_cu0int/cu0int_sec_mission/cu0int_ssec_spacecraft_intro.html"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "Astrometric field (AF)",
+    "shape": "62 CCDs of 4500x1966 pixels in 7 rows and 9 along-scan strips, sky-scanning strip about 0.7 deg wide; two telescopes 106.5 deg apart on the sky share the focal plane",
+    "area_deg2": 0.44,
+    "pixel_scale_arcsec": 0.0589,
+    "megapixels": 548.5,
+    "src": "https://gea.esac.esa.int/archive/documentation/GDR2/Introduction/chap_cu0int/cu0int_sec_mission/cu0int_ssec_spacecraft_intro.html"
+   },
+   {
+    "instrument": "Whole focal plane",
+    "shape": "106 CCDs: 14 sky mapper, 62 astrometric, 14 photometer, 12 spectrometer, 2 basic-angle, 2 wavefront",
+    "area_deg2": null,
+    "pixel_scale_arcsec": 0.0589,
+    "megapixels": 937.8,
+    "src": "https://arxiv.org/pdf/1609.04153"
+   }
+  ],
+  "sensitivity": [
+   {
+    "what": "Limiting magnitude, point-like sources",
+    "value": "Completeness to G = 20.7 mag; DR4-predicted parallax error 22 uas at G=15, 59 at G=17, 462 at G=20, 835 at G=20.7 (5-year data)",
+    "src": "https://www.cosmos.esa.int/web/gaia/science-performance"
+   },
+   {
+    "what": "End-of-nominal-mission parallax precision (2016 mission paper, incl. 20% margin)",
+    "value": "About 30 uas at G=15; about 600 uas at G=20",
+    "src": "https://arxiv.org/pdf/1609.04153"
+   },
+   {
+    "what": "Best precision",
+    "value": "Parallax standard deviation 6.7 uas or better for G = 3-12 (Wikipedia); ESA factsheet: positions to 24 uas for objects about 4,000 times fainter than naked-eye limit",
+    "src": "https://en.wikipedia.org/wiki/Gaia_(spacecraft)"
+   }
+  ],
+  "cost": {
+   "text": "About EUR 740 million (about $1 billion) including manufacture, launch and ground operations",
+   "src": "https://en.wikipedia.org/wiki/Gaia_(spacecraft)"
+  },
+  "famous_for": [
+   "Gaia DR3 catalogue release (2022)",
+   "Observed for over 10 years, 2014-2025",
+   "Retired and passivated (2025)",
+   "DR4 scheduled 2026-12-02"
+  ],
+  "different": "Not an imager: it scans the whole sky repeatedly to measure star positions and motions, and is now retired.",
+  "sources": [
+   "https://www.esa.int/Science_Exploration/Space_Science/Gaia/Gaia_factsheet",
+   "https://en.wikipedia.org/wiki/Gaia_(spacecraft)",
+   "https://www.cosmos.esa.int/web/gaia/release",
+   "https://www.cosmos.esa.int/web/gaia/science-performance",
+   "https://www.cosmos.esa.int/web/gaia/news-2026",
+   "https://www.cosmos.esa.int/web/gaia/news",
+   "https://www.cosmos.esa.int/web/gaia/data-release-4",
+   "https://www.cosmos.esa.int/web/gaia/mission-extension",
+   "https://www.cosmos.esa.int/web/gaia/spacecraft-instruments",
+   "https://www.cosmos.esa.int/web/gaia/instruments",
+   "https://arxiv.org/pdf/1609.04153",
+   "https://gea.esac.esa.int/archive/documentation/GDR2/Introduction/chap_cu0int/cu0int_sec_mission/cu0int_ssec_spacecraft_intro.html"
+  ],
+  "derived": [
+   "collecting_area_m2: 1.45 x 0.50 = 0.725 (geometric, per telescope)",
+   "astrometric fov area_deg2: 62 CCDs x (4500 x 0.0589\") x (1966 x 0.1768\") / 3600^2 = 0.44 active area",
+   "astrometric megapixels: 62 x 4500 x 1966 = 548.5 (field is 62 of 106 CCDs); value 559 above is wrong if read as exact: use 548.5",
+   "astrometric megapixels: 62 x 4500 x 1966 = 548.5 (62 of 106 CCDs)",
+   "end: passivation date used; last science observations 2025-01-15"
+  ],
+  "conflicts": [
+   "last observation: ESA factsheet 2025-01-15; Wikipedia last targeted observation 2025-01-10",
+   "DR4 data span: ESA release page says 66 months; ESA news says first 5.5 years (consistent)",
+   "FOV per telescope in degrees not found in ESA pages opened; area computed from CCD layout"
+  ]
+ },
+ {
+  "id": "tess",
+  "name": "Transiting Exoplanet Survey Satellite",
+  "short": "TESS",
+  "operator": "NASA (MIT lead science, Goddard)",
+  "platform": "space",
+  "orbit": "Highly elliptical Earth orbit in 2:1 resonance with the Moon, perigee 108,000 km, apogee 375,000 km, period about 13.7 days",
+  "orbit_altitude_km": null,
+  "first_light": "2018-04-18",
+  "end": null,
+  "status": "operating",
+  "status_note": "Operating in extended mission: second extended mission ended Sept 2025 (NASA); MIT page shows Year 9 observing, Sector 109 in progress and Sector 110 starting 2026-10-31. Wikipedia counts 8,148 candidates and 1,008 confirmed planets as of 2026-10-14. 2025 Senior Review rated all reviewed missions highest for FY26-FY28 (NASA letter, 2025-06-04). Newest fact: 2026-10-31 schedule.",
+  "aperture_m": 0.1,
+  "aperture_note": "Effective aperture about 10 cm per camera (MIT); Wikipedia lists both 100 mm and 10.5 cm; f/1.4 lenses.",
+  "collecting_area_m2": 0.00785,
+  "mirror": "No mirror: four refractive lens cameras, f/1.4, each with four 2x2 CCDs",
+  "segments": null,
+  "wavelength_min_m": 6e-07,
+  "wavelength_max_m": 1e-06,
+  "wavelength_note": "Red-optical to near-IR bandpass, about 600-1000 nm. Collecting area is geometric per camera from 10 cm effective aperture (computed); four cameras total 0.031 m^2.",
+  "resolution": [
+   {
+    "arcsec": 21,
+    "wavelength_m": null,
+    "basis": "Pixel scale 21 arcsec per pixel; no PSF FWHM figure found in sources opened",
+    "instrument": "TESS cameras",
+    "src": "https://heasarc.gsfc.nasa.gov/docs/tess/observing-technical.html"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "Four wide-field cameras",
+    "shape": "Four 24 x 24 deg cameras stacked in a 24 x 96 deg strip (MIT page says 24 x 90 deg); each camera has four CCDs in a 2x2 array",
+    "area_deg2": 2304,
+    "pixel_scale_arcsec": 21,
+    "megapixels": 64,
+    "src": "https://en.wikipedia.org/wiki/Transiting_Exoplanet_Survey_Satellite"
+   }
+  ],
+  "sensitivity": [
+   {
+    "what": "One-hour photometric precision (CDPP), mission requirement",
+    "value": "230 ppm at Tmag 10; systematic floor 60 ppm on hourly timescales; about 1% at Tmag 16",
+    "src": "https://heasarc.gsfc.nasa.gov/docs/tess/observing-technical.html"
+   },
+   {
+    "what": "Target magnitude range for planet search",
+    "value": "Stars with I = 4-13",
+    "src": "https://arxiv.org/abs/1406.0151"
+   }
+  ],
+  "cost": {
+   "text": "About $200 million plus $87 million for launch",
+   "src": "https://en.wikipedia.org/wiki/Transiting_Exoplanet_Survey_Satellite"
+  },
+  "famous_for": [
+   "Launched on Falcon 9 (2018)",
+   "Primary two-year mission completed (2020)",
+   "All-sky planet map showing nearly 6,000 confirmed or candidate exoplanets at the end of the second extended mission (2025)",
+   "1,008 confirmed planets (as of October 2026)"
+  ],
+  "different": "Four small lens cameras (not mirrors) that watch huge sky strips for months to catch planets crossing bright nearby stars.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Transiting_Exoplanet_Survey_Satellite",
+   "https://tess.mit.edu/science/",
+   "https://tess.mit.edu/observations/",
+   "https://heasarc.gsfc.nasa.gov/docs/tess/observing-technical.html",
+   "https://arxiv.org/abs/1406.0151",
+   "https://science.nasa.gov/mission/tess/",
+   "https://assets.science.nasa.gov/content/dam/science/astro/documents/senior-review-of-operating-missions/2025/2025-06-04%20NASA_Response_SR2025_Signed.pdf"
+  ],
+  "derived": [
+   "collecting_area_m2: pi x (0.05 m)^2 = 0.00785 per camera",
+   "fov area_deg2: 4 x 24 x 24 = 2304",
+   "megapixels: 4 cameras x 16 MP (four 4-megapixel CCDs) = 64; 16 x 2048^2 would be 67",
+   "orbit_altitude_km null: elliptical, perigee/apogee in orbit line"
+  ],
+  "conflicts": [
+   "launch date: Wikipedia and NASA 2018-04-18 (UTC); MIT TESS page says April 20, 2018",
+   "aperture: MIT 10 cm effective; Wikipedia 100 mm and 10.5 cm",
+   "strip size: Wikipedia 24x96 deg; MIT 24x90 deg",
+   "orbital period: Wikipedia 13.70 days mostly, 13.65 once",
+   "extended mission end: Wikipedia says second extended mission to Nov 2025; NASA page says ended Sept 2025",
+   "pixel scale and CDPP come from HEASARC; pixel scale not on Wikipedia page"
+  ]
+ },
+ {
+  "id": "planck",
+  "name": "Planck",
+  "short": "Planck",
+  "operator": "ESA (with NASA contributions)",
+  "platform": "space",
+  "orbit": "Lissajous orbit around Sun-Earth L2, about 1.5 million km from Earth, 400,000 km radius",
+  "orbit_altitude_km": 1500000,
+  "first_light": "2009-05-14",
+  "end": "2013-10-23",
+  "status": "retired",
+  "status_note": "Retired: LFI science ended 2013-10-03, final deactivation command sent 2013-10-23. Final data-release papers July 2018. No 2025-2026 status change found in the sources opened. Newest fact opened: 2018-07 final papers (arXiv 1807.06205).",
+  "aperture_m": 1.5,
+  "aperture_note": "Gregorian primary mirror 1.9 m x 1.5 m (elliptical, as listed by Wikipedia); the 1.5 m projected aperture is not stated on an opened page, treat as 1.5 m minor axis.",
+  "collecting_area_m2": null,
+  "mirror": "Off-axis Gregorian telescope, 1.9 x 1.5 m primary, ESA-supplied reflectors built by a Danish-led consortium",
+  "segments": 1,
+  "wavelength_min_m": 0.00035,
+  "wavelength_max_m": 0.01,
+  "wavelength_note": "Nine bands, 30-857 GHz (about 10 mm to 0.35 mm): LFI 30, 44, 70 GHz; HFI 100, 143, 217, 353, 545, 857 GHz. Collecting area null: no published figure found.",
+  "resolution": [
+   {
+    "arcsec": 1937.4,
+    "wavelength_m": 0.00999,
+    "basis": "Effective beam FWHM 32.29 arcmin at 30 GHz",
+    "instrument": "LFI 30 GHz",
+    "src": "https://arxiv.org/pdf/1807.06205"
+   },
+   {
+    "arcsec": 786,
+    "wavelength_m": 0.00429,
+    "basis": "Effective beam FWHM 13.08 arcmin at 70 GHz",
+    "instrument": "LFI 70 GHz",
+    "src": "https://arxiv.org/pdf/1807.06205"
+   },
+   {
+    "arcsec": 433.2,
+    "wavelength_m": 0.00208,
+    "basis": "Effective beam FWHM 7.22 arcmin at 143 GHz",
+    "instrument": "HFI 143 GHz",
+    "src": "https://arxiv.org/pdf/1807.06205"
+   },
+   {
+    "arcsec": 253.2,
+    "wavelength_m": 0.00035,
+    "basis": "Effective beam FWHM 4.22 arcmin at 857 GHz",
+    "instrument": "HFI 857 GHz",
+    "src": "https://arxiv.org/pdf/1807.06205"
+   }
+  ],
+  "fov": [
+   {
+    "instrument": "All-sky survey (LFI + HFI)",
+    "shape": "No fixed imaging field: the spinning satellite scans the full sky; 52 HFI bolometers in six bands and 3 LFI bands; beam FWHM from 4.2 to 32.3 arcmin",
+    "area_deg2": 41253,
+    "pixel_scale_arcsec": null,
+    "megapixels": null,
+    "src": "https://arxiv.org/abs/1807.06205"
+   }
+  ],
+  "sensitivity": [
+   {
+    "what": "Map temperature noise scaled to 1 deg, white noise assumed (2018 release, uK_CMB deg)",
+    "value": "30 GHz 2.5; 44 GHz 2.7; 70 GHz 3.5; 100 GHz 1.29; 143 GHz 0.55; 217 GHz 0.78; 353 GHz 2.56 (column alignment of the text extraction is my reading)",
+    "src": "https://arxiv.org/pdf/1807.06205"
+   },
+   {
+    "what": "Original 14-month sensitivity, total intensity (delta T/T x 1e-6), as listed by Wikipedia",
+    "value": "LFI 30/44/70 GHz: 2.0/2.7/4.7; HFI 100/143/217/353 GHz: 2.5/2.2/4.8/14.7",
+    "src": "https://en.wikipedia.org/wiki/Planck_(spacecraft)"
+   }
+  ],
+  "cost": {
+   "text": "About EUR 700 million including spacecraft, payload, shared launch and mission costs, and science operations",
+   "src": "https://en.wikipedia.org/wiki/Planck_(spacecraft)"
+  },
+  "famous_for": [
+   "First all-sky image (2010)",
+   "All-sky cosmic microwave background temperature map (2013)",
+   "Full-mission results with polarization (2014-2015)",
+   "Final papers (2018)"
+  ],
+  "different": "Maps the whole sky in microwave and sub-millimetre light with coarse beams of 4 to 32 arcminutes to measure the cosmic microwave background.",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Planck_(spacecraft)",
+   "https://arxiv.org/abs/1807.06205",
+   "https://arxiv.org/pdf/1807.06205",
+   "https://arxiv.org/abs/1303.5062"
+  ],
+  "derived": [
+   "wavelength: c/f with c = 299,792,458 m/s; 30 GHz -> 9.99 mm; 857 GHz -> 0.350 mm",
+   "resolution arcsec: arcmin x 60",
+   "fov area_deg2: 4 pi (180/pi)^2 = 41253 deg^2 (full sphere)"
+  ],
+  "conflicts": [
+   "telescope size: Wikipedia lists 1.9 m x 1.5 m (physical ellipse); effective aperture not confirmed from an official page",
+   "beam sizes: Wikipedia lists nominal 33, 24, 14 (LFI) and 10, 7.1, 5.0 arcmin; 2018 release gives effective FWHM 32.29, 27.94, 13.08, 9.66, 7.22, 4.90, 4.92, 4.67, 4.22 arcmin",
+   "ESA overview and factsheet pages were not reachable; Wikipedia (summarising ESA) used for launch, orbit, cost"
+  ]
+ }
+]
