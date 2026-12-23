@@ -10,12 +10,12 @@ Figures are as of 5 December 2026.
 
 | View | Question it answers |
 | --- | --- |
-| Lineup | How big is each mirror or dish? All drawn face-on to one scale, with a datasheet for each telescope. |
+| Lineup | How big is each mirror or dish? Large mirrors, small mirrors and radio dishes, each group standing on the ground at one scale, with every telescope's rank. |
+| Compare | Two to four telescopes side by side, and every telescope on one sharpness-versus-field chart. |
 | Sharpness | How fine a detail can it see? The same target through two telescopes, with wavelength, air and adaptive optics controls. |
 | Field | How much sky does one shot cover? Camera footprints at true size against the full Moon, plus the pixel-budget trade-off. |
 | Depth | How faint can it see, and how long does it take? A simulated deep exposure, limiting magnitude against time, and the magnitude ladder. |
 | Light | Which light does it catch, and why go to space? Atmospheric absorption by wavelength, plus temperature and redshift sliders. |
-| Compare | Two to four telescopes side by side, and every telescope on one sharpness-versus-field chart. |
 | Challenges | Thirteen real observing jobs: pick the telescope that can do each one. |
 
 Twelve guided lessons step through the views in order.
@@ -48,7 +48,8 @@ Twelve guided lessons step through the views in order.
 ```
 index.html          the built page (this is what gets published)
 src/page.html       page template
-src/style.css       styles (follows the Dean Penner style guide, azure #0d6abb)
+src/atlas.css       layout and parts shared with Rocket Atlas (keep both copies identical)
+src/style.css       this page's colours, and the parts only it uses
 src/data.js         telescopes, sky objects, calibration figures
 src/optics.js       the optics model, no drawing
 src/app/*.js        one file per view, joined in order
@@ -66,6 +67,7 @@ node tests/test_sharpness.js      # model sharpness against published figures
 node tests/calibrate.js           # model depth against published limits
 python3 tests/check_challenges.py # each challenge is solved by the intended telescopes
 python3 tests/interact.py         # clicks through every view, control and lesson
+python3 tests/overflow.py         # phone-width overflow check
 python3 tests/shoot.py all both   # screenshots, desktop and phone, into shots/
 ```
 

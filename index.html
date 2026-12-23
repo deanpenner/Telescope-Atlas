@@ -4,423 +4,564 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Telescope Atlas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23fff'/%3E%3Cpath d='M20 5 12 27' stroke='%23c99532' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE   calm field guide: plain words first, the real term second, numbers you can trust.
-   IDEA    an observatory's instrument datasheet that you can play with.
-   PICTURE mirrors to scale, the same sky through different telescopes, light against the air.
-   COLOUR  white page, ink, hairlines; azure #0d6abb as the one accent; night blue for the arrival band;
-           gold for small marks; five wavelength colours reserved for data.
-   TYPE    Geist, thin at large sizes; Geist Mono for metadata only. Flat, no shadows, no cards. */
-:root{
-  color-scheme:light dark;
-  --bg:#ffffff; --ink:#15171c; --muted:#5b5f68; --faint:#8a8f99; --line:#e0e0e1; --rule:#15171c;
-  --acc:#0d6abb; --acc-ink:#ffffff; --acc-text:#0b5ea8; --deep:#0c2447; --wash:#eaf1fb; --tab:#eef1f5;
-  --gold:#c99532; --orange:#e2541c; --sky:#0b1019; --sky-ink:#dfe6f2; --wash-hero:#d6e6f3;
-  --b-radio:#9a2b22; --b-ir:#e0661f; --b-vis:#d6a800; --b-xray:#5b47d6; --b-gamma:#b25bc0;
-  --ok:#1f7a3a; --no:#b23a2e;
+/* atlas.css: the look shared by Rocket Atlas and Telescope Atlas. The two repositories hold identical copies; change both together.
+   A project's own style.css adds its accent, support and data colours, and anything only it draws. */
+:root {
+  color-scheme: only light !important; /* light only, whatever the device or a page viewer asks for */
+  --paper: #ffffff; --panel: var(--paper);
+  --ink: #15171c; --ink2: #5b5f68; --ink3: #9a9ea6;
+  --line: #e0e0e1; --soft: #f3f4f6; --edge: #c9ccd1;
+  --good: #2f7a4f; --warn: #b23d0f;
+  --font: "Geist", system-ui, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --sp-block: 64px; --sp-section: 48px; --sp-group: 24px; --sp-head: 12px;
+  --colw: 1120px; --pad: 24px;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --bg:#12151b; --ink:#e9ebef; --muted:#a3a9b4; --faint:#7d8491; --line:#2a2f38; --rule:#e9ebef;
-  --acc:#2f86d6; --acc-ink:#ffffff; --acc-text:#6eb0f0; --deep:#0a1d3a; --wash:#16233a; --tab:#1b2029;
-  --b-radio:#e5756e; --b-ir:#a14206; --b-vis:#bb9725; --b-xray:#5c54af; --b-gamma:#c17dd1;
-  --ok:#5cc97a; --no:#ef7a6c; --wash-hero:#16314f;
-}}
-:root[data-theme=dark]{
-  color-scheme:dark;
-  --bg:#12151b; --ink:#e9ebef; --muted:#a3a9b4; --faint:#7d8491; --line:#2a2f38; --rule:#e9ebef;
-  --acc:#2f86d6; --acc-ink:#ffffff; --acc-text:#6eb0f0; --deep:#0a1d3a; --wash:#16233a; --tab:#1b2029;
-  --b-radio:#e5756e; --b-ir:#a14206; --b-vis:#bb9725; --b-xray:#5c54af; --b-gamma:#c17dd1;
-  --ok:#5cc97a; --no:#ef7a6c; --wash-hero:#16314f;
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 16px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 300 16px/1.55 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+button, input, select { font: inherit; color: inherit; }
+h1, h2, h3, p { margin: 0; }
+b, strong { font-weight: 500; }
+a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--ink); }
+.num, .tab { font-variant-numeric: tabular-nums; }
+
+/* Header: the dp/ logo and quiet text navigation in the content column; a short accent line under the logo */
+.bar { display: flex; align-items: center; gap: 12px 32px; padding: 24px max(var(--pad), calc((100% - var(--colw)) / 2)) 16px; flex-wrap: wrap; position: relative; z-index: 20; }
+.accent-line { width: 33.333%; height: 3px; background: var(--accent); }
+.brand { margin-right: auto; text-decoration: none; color: var(--ink); font-weight: 200; font-size: 22px; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; }
+.brand .slash { color: var(--support); }
+.brand .nm { color: var(--ink2); }
+.views { display: flex; gap: 4px 26px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.views::-webkit-scrollbar { display: none; }
+.views a { flex: none; padding: 10px 0 8px; font-weight: 400; font-size: 15px; color: var(--ink2); text-decoration: none; white-space: nowrap; }
+.views a:hover { color: var(--ink); }
+.views a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 8px; }
+.tools { display: flex; gap: 8px; align-items: center; }
+
+/* Controls: small corners, hairline outlines, no shadows, no pills */
+button, .btn { border: 1px solid var(--edge); background: var(--paper); border-radius: 0; padding: 7px 13px; cursor: pointer; font-weight: 400; font-size: 14.5px; min-height: 40px; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+button:hover, .btn:hover { border-color: var(--ink3); }
+button:disabled { opacity: .4; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 500; font-size: 15px; }
+button.primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+button.quiet { border-color: transparent; background: none; color: var(--ink); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 6px; padding-left: 2px; padding-right: 2px; }
+button.quiet:hover { text-decoration-color: var(--ink); }
+button.icon { border: 0; background: none; padding: 6px; min-height: 36px; color: var(--ink2); }
+button.icon:hover { color: var(--ink); background: var(--soft); }
+/* text options: plain words, the chosen one in ink with a thin accent underline */
+.seg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; }
+.seg button { border: 0; border-radius: 0; background: none; min-height: 40px; padding: 6px 0; color: var(--ink2); font-size: 15px; font-weight: 400; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 8px; }
+/* folder tabs: switch the whole picture; the chosen tab joins the 3px rule beneath */
+.tabs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px; border-bottom: 3px solid var(--ink); }
+.tabbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 20px; border-bottom: 3px solid var(--ink); }
+.tabbar .tabs { border-bottom: 0; }
+.tabbar > .field { padding-bottom: 8px; }
+.tabs button { border: 0; border-radius: 0; padding: 9px 16px 7px; min-height: 42px; background: var(--soft); color: var(--ink2); font-size: 15px; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); padding-top: 12px; min-height: 46px; text-decoration: none; }
+.tabs button .ct { font-family: var(--mono); font-size: 12.5px; opacity: .8; margin-left: 4px; }
+select { border: 1px solid var(--edge); background: var(--paper); border-radius: 0; min-height: 40px; padding: 0 8px; font-weight: 400; font-size: 15px; max-width: 100%; }
+input[type=number] { border: 1px solid var(--edge); background: var(--paper); border-radius: 0; height: 40px; padding: 0 9px; font-family: var(--mono); font-weight: 400; font-size: 15px; width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
+input[type=number]:focus { outline: none; border-color: var(--ink); }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: none; margin: 0; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(var(--ink), var(--ink)) 0 0 / var(--fill, 50%) 100% no-repeat, var(--line); }
+input[type=range]::-moz-range-track { height: 2px; background: var(--line); }
+input[type=range]::-moz-range-progress { height: 2px; background: var(--ink); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -7px; border-radius: 50%; background: var(--ink); border: 0; }
+input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--ink); border: 0; }
+.slider { display: flex; align-items: center; gap: 14px; }
+.slider b { white-space: nowrap; font: 400 14px var(--mono); min-width: 3.5em; text-align: right; color: var(--ink); }
+.stepper { display: inline-flex; align-items: center; gap: 8px; }
+.stepper button { min-width: 42px; justify-content: center; font-size: 18px; padding: 4px 10px; }
+.stepper span { min-width: 30px; text-align: center; font: 400 18px var(--mono); }
+/* compact, square menus */
+.menu { position: relative; }
+.menu summary { list-style: none; cursor: pointer; font-weight: 400; font-size: 15px; min-height: 40px; display: flex; align-items: center; color: var(--ink2); padding: 0 4px; }
+.menu summary:hover { color: var(--ink); }
+.menu summary::-webkit-details-marker { display: none; }
+.menu[open] summary { color: var(--ink); }
+.menu-body { position: absolute; right: 0; top: calc(100% + 4px); width: 250px; background: var(--paper); border: 1px solid var(--line); border-radius: 0; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; z-index: 30; }
+.menu-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14.5px; }
+
+/* Lesson brief: one outlined box, set apart from the page */
+.brief { margin: 18px max(var(--pad), calc((100% - var(--colw)) / 2)) 0; border: 1px solid var(--line); border-radius: 4px; padding: 14px 20px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 24px; align-items: start; }
+.brief-nav { display: flex; align-items: center; gap: 2px; margin-left: -8px; color: var(--ink2); font: 400 13px var(--mono); grid-column: 1 / -1; }
+.brief h2 { font-size: clamp(24px, 2.8vw, 32px); line-height: 1.1; letter-spacing: -0.025em; font-weight: 200; }
+.brief p { color: var(--ink2); max-width: 75ch; grid-column: 1; }
+.brief p b { color: var(--ink); font-weight: 500; }
+.brief .acts { grid-column: 2; grid-row: 2 / span 2; display: flex; gap: 8px; align-self: center; }
+
+/* Page sections: content straight on the page, spacing makes the hierarchy */
+main { padding: 0 max(var(--pad), calc((100% - var(--colw)) / 2)); }
+.view { padding-top: 30px; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px 28px; flex-wrap: wrap; margin-bottom: 18px; min-height: 52px; }
+.head h1 { font-size: clamp(36px, 4.4vw, 48px); line-height: 1.03; letter-spacing: -0.035em; font-weight: 200; text-wrap: balance; max-width: 20ch; }
+.head p { color: var(--ink2); max-width: 62ch; margin-top: 12px; font-size: 18px; }
+.head p.small { font-size: 14.5px; margin-top: 4px; }
+.view h2 { font-weight: 200; letter-spacing: -0.025em; }
+.view h3 { font-size: 24px; font-weight: 300; letter-spacing: -0.015em; line-height: 1.2; margin: var(--sp-section) 0 var(--sp-head); }
+.view h3:first-child, .head h3 { margin-top: 0; }
+/* Spacing does the grouping: a block of the page starts after --sp-block of white space, a section inside it after
+   --sp-section and its heading, and parts of one group sit --sp-group apart. Rules only inside lists and tables. */
+.sec { margin-top: var(--sp-block) !important; }
+p.note { margin-top: 10px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-end; }
+.label { font-size: 14px; font-weight: 400; color: var(--ink2); }
+.panel { background: none; border: 0; border-radius: 0; padding: 0; }
+.small { font-size: 14.5px; color: var(--ink2); }
+.note { font-size: 14px; color: var(--ink2); }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 32px 48px; margin-top: 28px; }
+@media (max-width: 860px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+
+/* Legend */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--ink2); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.legend i { width: 11px; height: 11px; border-radius: 1px; display: inline-block; }
+
+/* The lineup picture: no frame, just the ground line it stands on */
+.stage-wrap { margin-top: 14px; position: relative; overflow: hidden; }
+.figfoot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; margin-top: 12px; }
+.figfoot p.note { margin: 0; }
+.scroller { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.lineup svg { display: block; }
+svg text { font-family: var(--font); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--paper); border-radius: 0; padding: 8px 11px; font-size: 13.5px; line-height: 1.4; max-width: 260px; z-index: 5; }
+.tip b { display: block; font-size: 14.5px; font-weight: 500; }
+.scrollhint { position: absolute; right: 0; top: 4px; font: 400 12px var(--mono); color: var(--ink2); background: var(--paper); padding: 2px 0 2px 8px; }
+
+/* Detail: a data sheet */
+.detail h2 { font-size: clamp(34px, 4.4vw, 52px); letter-spacing: -0.035em; line-height: 1.04; font-weight: 200; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; margin: 10px 0 14px; color: var(--ink2); font: 400 13px var(--mono); }
+.status { display: inline-flex; align-items: baseline; gap: 7px; font: 400 14px/1.4 var(--font); color: var(--ink); }
+.status i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--st, var(--ink3)); transform: translateY(-1px); }
+.st-active { --st: var(--good); } .st-paused, .st-retiring { --st: var(--support); } .st-retired { --st: var(--ink3); } .st-dev { --st: var(--accent); }
+.meta .status { color: var(--ink2); font-size: 14.5px; }
+.meta .mk { font: 400 13px var(--mono); }
+.blurb { font-size: 17px; max-width: 64ch; }
+.facts { display: grid; grid-template-columns: minmax(0, auto) auto minmax(60px, 1fr) auto; column-gap: 18px; border-top: 2px solid var(--ink); }
+.fact { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.fact span { font-size: 15px; font-weight: 400; }
+.fact b { font: 400 15px var(--mono); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fact small { font: 400 12.5px var(--mono); color: var(--ink2); text-align: right; white-space: nowrap; }
+/* text spanning the number columns must not widen them: contain its width */
+.fact b.na { grid-column: 2 / -1; font: 300 14px/1.35 var(--font); color: var(--ink2); white-space: normal; contain: inline-size; }
+.fact.wide { align-items: baseline; }
+.fact.wide b { grid-column: 2 / -1; font: 300 15px/1.45 var(--font); text-align: right; white-space: normal; contain: inline-size; }
+.facts.text { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+/* one tick per rocket or telescope, this one in ink */
+.strip { position: relative; height: 16px; }
+.strip::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line); }
+.strip i { position: absolute; top: 4px; bottom: 4px; width: 1px; background: var(--ink3); }
+.strip b { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5px; border-radius: 50%; background: var(--ink); }
+.meter { height: 4px; background: var(--soft); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--ink2); }
+.chips { display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.group { margin-top: 32px; }
+/* a heading for a group of choices: larger, lighter and in full ink, so it reads apart from the options under it */
+.subhead { font: 300 20px/1.2 var(--font); letter-spacing: -0.01em; color: var(--ink); margin: 0 0 6px; }
+.group p.note { margin-top: 4px; max-width: 60ch; }
+.chip { border: 0; border-radius: 0; background: none; padding: 6px 0; font-size: 15px; font-weight: 400; min-height: 38px; color: var(--ink2); cursor: pointer; }
+.chip:hover { color: var(--ink); }
+.chip[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 8px; }
+.row-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--sp-group); }
+
+.ctable { display: grid; gap: 0; min-width: calc(170px + var(--n, 4) * 140px); }
+.crow { display: grid; grid-template-columns: 170px repeat(var(--n), minmax(0, 1fr)); gap: 10px 16px; padding: 10px 0; border-top: 1px solid var(--line); align-items: start; }
+.crow:first-child { border-top: 0; padding-top: 0; padding-bottom: 12px; align-items: end; }
+.crow:nth-child(2) { border-top: 2px solid var(--ink); }
+.crow > span:first-child { font-size: 14.5px; font-weight: 400; color: var(--ink); }
+.crow > span:first-child small { color: var(--ink2); }
+.cell b { font: 400 14.5px var(--mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cell.top b { color: var(--ink); font-weight: 600; }
+.cell b.na { font: 300 14px/1.3 var(--font); display: block; color: var(--ink2); white-space: nowrap; }
+.cell small { font-size: 12.5px; color: var(--ink2); display: block; }
+.cell .meter i { background: var(--ink3); }
+.cell.top .meter i { background: var(--ink); }
+.chead { font-weight: 500; font-size: 15.5px; }
+.chead small { display: block; font-weight: 300; font-size: 14px; color: var(--ink2); }
+@media (max-width: 640px) {
+  .ctable { min-width: calc(var(--n, 4) * 128px); }
+  .crow { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .crow > span:first-child { grid-column: 1 / -1; margin-bottom: -4px; }
 }
-:root[data-theme=light]{color-scheme:light}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:110px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;font-feature-settings:"tnum" 0}
-a{color:var(--acc-text);text-underline-offset:3px}
-button,select,input{font:inherit;color:inherit}
-.mono,th{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
-.label{font-family:Geist,system-ui,sans-serif}
-.num{font-variant-numeric:tabular-nums;white-space:nowrap}
-h1,h2,h3{margin:0;font-weight:200;letter-spacing:-.03em;line-height:1.05;text-wrap:balance}
-h1{font-size:clamp(38px,5.6vw,64px)}
-h2{font-size:clamp(30px,3.6vw,44px);font-weight:200}
-h3{font-size:clamp(21px,2vw,26px);font-weight:300;letter-spacing:-.015em;line-height:1.15}
-h4{margin:0;font-size:16px;font-weight:500;letter-spacing:0}
-p{margin:0}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
-.lead{color:var(--muted);max-width:68ch;margin-top:10px}
-.small{font-size:14.5px;color:var(--muted)}
-.label{font-size:12.5px;color:var(--muted);letter-spacing:0}
-.note{font-size:14px;color:var(--muted);margin-top:8px;max-width:75ch}
-.bar-top{height:4px;background:var(--acc)}
+.bars { display: grid; gap: 0; border-top: 2px solid var(--ink); }
+.small + .bars { margin-top: 12px; }
+.brow { display: grid; grid-template-columns: minmax(120px, 0.9fr) minmax(0, 2fr) 84px; gap: 12px; align-items: center; font-size: 15px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.brow .track { height: 6px; background: var(--soft); position: relative; }
+.brow .track i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink2); }
+.brow.hot .track i { background: var(--ink); }
+.brow b { text-align: right; font: 400 14.5px var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.brow small { color: var(--ink2); font-size: 12.5px; display: block; line-height: 1.25; }
+.brow > span > b { display: block; font: 500 1em/1.3 var(--font); text-align: left; }
+.fig { position: relative; min-height: 300px; }
+.fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-/* header */
-header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 0 10px}
-.dp-mark{font-family:"Geist",system-ui,sans-serif;font-weight:200;font-size:22px;letter-spacing:-0.01em;line-height:1;text-decoration:none;color:var(--ink);white-space:nowrap;display:inline-block;margin-bottom:12px}.dp-mark .dp-s{color:var(--acc)}.dp-mark .dp-n{color:var(--muted)}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
-.brand svg{width:38px;height:38px;flex:none}
-.brand b{display:block;font-weight:500;font-size:18px;letter-spacing:-.01em;line-height:1.1}
-.brand small{display:block;color:var(--muted);font-size:13.5px}
-.tools{display:flex;gap:8px;align-items:center}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:4px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500;font-size:15px;text-decoration:none;color:var(--ink)}
-.btn:hover{border-color:var(--faint)}
-.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
-.btn.primary:hover{filter:brightness(1.08)}
-.btn.quiet{border-color:transparent;color:var(--muted)}
-.btn:disabled{opacity:.4;cursor:default}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-details.menu{position:relative}
-details.menu>summary{list-style:none}
-details.menu>summary::-webkit-details-marker{display:none}
-.menu-body{position:absolute;right:0;top:calc(100% + 4px);z-index:30;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:4px;min-width:200px}
-.menu-body button{display:block;width:100%;text-align:left;padding:7px 12px;border:0;background:none;border-radius:2px;cursor:pointer;font-size:15px}
-.menu-body button:hover,.menu-body button[aria-pressed=true]{background:var(--tab)}
-.menu-body button[aria-pressed=true]::after{content:"  ✓";color:var(--acc-text)}
+table.data td.na { color: var(--ink2); white-space: normal; text-align: right; font-size: 14px; }
+.why { margin-bottom: 8px; font-size: 16px; max-width: 70ch; }
+.why b { font-weight: 500; }
 
-/* folder tabs */
-nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);padding-top:6px}
-.tabrow{display:flex;gap:4px;align-items:flex-end;overflow-x:auto;scrollbar-width:none;border-bottom:3px solid var(--acc);padding:0 2px}
-.tabrow::-webkit-scrollbar{display:none}
-.tabrow a{flex:none;text-decoration:none;color:var(--muted);background:var(--tab);padding:8px 16px 7px;border-radius:10px 10px 0 0;font-size:15.5px;font-weight:500;min-height:40px;display:flex;align-items:center}
-.tabrow a:hover{color:var(--ink)}
-.tabrow a[aria-current=page]{background:var(--acc);color:var(--acc-ink);padding-top:12px;min-height:46px}
+/* Physics lab: quiet controls on the left, the result in the bold status style on the right */
+.lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 32px 48px; margin-top: 18px; }
+@media (max-width: 980px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field > span { font-size: 14px; font-weight: 400; color: var(--ink2); }
+.keyblock { background: var(--accent); color: var(--on-accent); padding: 18px 22px 20px; }
+.keyblock .label, .keyblock .small { color: inherit; opacity: .88; }
+.keyblock .kl { font: 400 14px/1.4 var(--font); opacity: .9; }
+.big { font-size: clamp(44px, 5vw, 64px); font-weight: 200; letter-spacing: -0.035em; line-height: 1.05; margin: 6px 0 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.busy { opacity: .55; transition: opacity .15s; }
+.warn { color: var(--warn); font-weight: 400; }
+details.more { margin-top: 26px; }
+details.more summary { cursor: pointer; font-weight: 400; font-size: 16px; }
+details.legend-more { margin-top: 6px; }
+details.legend-more summary { font-size: 14px; color: var(--ink2); }
+details.more summary:hover { text-decoration: underline; text-decoration-color: var(--ink); text-underline-offset: 6px; }
+details.more p, details.more li { color: var(--ink2); font-size: 15px; max-width: 80ch; }
+.table-wrap { overflow-x: auto; }
+table.data { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+table.data th { font: 400 12.5px var(--mono); color: var(--ink2); text-align: left; padding: 6px 10px 8px; border-bottom: 2px solid var(--ink); white-space: nowrap; }
+table.data td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.data th:first-child, table.data td:first-child { padding-left: 0; }
+table.data th:last-child, table.data td:last-child { padding-right: 0; }
+table.data td.n, table.data th.n { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+table.data th.n { font-family: var(--mono); }
+.notes p { font-size: 15px; color: var(--ink2); max-width: 70ch; }
+.notes details.more { margin-top: 12px; }
+footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding: 32px max(var(--pad), calc((100% - var(--colw)) / 2)) 48px; color: var(--ink2); font: 400 13px/1.6 var(--mono); }
+@media (max-width: 600px) {
+  :root { --pad: 20px; }
+  .tabbar .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; }
+  .tabbar > .field { order: -1; padding-bottom: 12px; }
+  .tabbar .tabs button { padding-left: 12px; padding-right: 12px; }
+  .tabbar .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: none; }
+  button, .btn, select, input[type=number], .seg button, .chip, .views a, .menu summary { min-height: 44px; }
+  .views a { display: inline-flex; align-items: center; }
+  .bar { gap: 6px 16px; padding-top: 16px; }
+  .views { order: 3; width: 100%; gap: 4px 15px; }
+  .views a { font-size: 14.5px; }
+  .brief { grid-template-columns: minmax(0, 1fr); }
+  .brief .acts { grid-column: 1; grid-row: auto; }
+  .brow { grid-template-columns: minmax(96px, 0.9fr) minmax(0, 1.4fr) 74px; font-size: 14px; }
+  .head p { font-size: 16.5px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-/* lesson brief */
-.brief{border:1px solid var(--line);border-radius:8px;padding:18px 22px;margin:18px 0 4px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:end}
-.brief[hidden]{display:none}
-.brief .count{display:flex;align-items:center;gap:6px}
-.brief .count button{width:32px;height:32px;border:0;background:none;cursor:pointer;color:var(--muted);border-radius:3px}
-.brief .count button:hover{background:var(--tab)}
-.brief h3{margin:4px 0 6px}
-.brief p{max-width:78ch}
-.brief .acts{display:flex;gap:6px}
-@media(max-width:700px){.brief{grid-template-columns:1fr}}
+/* Sections below the first screen: heading, one-line takeaway, a control bar right above the figure, then the figure
+   across the column. 64px of space above the heading is the only break between sections. */
+.view h3.sh { margin: var(--sp-block) 0 8px; }
+.sec > h3.sh:first-child { margin-top: 0; }
+.take { font-size: 17px; max-width: 62ch; margin: 0 0 4px; }
+.take b { font-weight: 500; }
+.cbar2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; margin: 18px 0 14px; }
+.cbar2 .field { flex-direction: row; align-items: center; gap: 10px; }
+.cbar2 .cl { font-size: 14px; font-weight: 400; color: var(--ink2); }
+.cbar2.group { margin-top: var(--sp-group); }
+/* Choices read as a control: options share one hairline, the chosen one in ink with a 2px ink rule */
+.seg { gap: 0 22px; border-bottom: 1px solid var(--line); }
+.seg button { border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 6px 0 7px; }
+.seg button[aria-pressed="true"] { color: var(--ink); font-weight: 500; text-decoration: none; border-bottom-color: var(--ink); }
+.notes.sec { margin-top: 96px !important; }
 
-/* arrival band */
-.band{background:linear-gradient(180deg,var(--wash-hero) 0%,var(--bg) 100%);margin:0 calc(-1*max(4vw,16px));padding:clamp(30px,4.5vw,60px) max(4vw,16px) clamp(20px,3vw,34px)}
-.band h1{max-width:16ch}
-.band .lead{font-size:18.5px;color:var(--muted)}
-.doors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:28px}
-.door{display:block;text-decoration:none;color:var(--ink);padding:12px 12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
-.door:hover{border-color:var(--acc)}
-.door svg{width:100%;height:58px;display:block;margin-bottom:8px}
-.door b{font-weight:500;display:block}
-.door span{font-size:14px;color:var(--muted);display:block;line-height:1.35;margin-top:2px}
-@media(max-width:980px){.doors{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:520px){.doors{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Interface in ink: cobalt is also hydrogen here, so only the primary button, the key-number block and the accent line
+   keep it. Header holds text only: views, Lessons and units. */
+.tools .hlink { border: 0; background: none; min-height: 40px; padding: 10px 0 8px; font-weight: 400; font-size: 15px; color: var(--ink2); }
+.tools .hlink:hover { color: var(--ink); }
+.tools { gap: 22px; }
+/* Fold-out sections: a thin plus at the right end that turns into a minus; the whole row is the tap target */
+details.more summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; }
+details.more summary::-webkit-details-marker { display: none; }
+details.more summary::after { content: ""; flex: none; width: 12px; height: 12px; background: linear-gradient(var(--ink), var(--ink)) center / 12px 1px no-repeat, linear-gradient(var(--ink), var(--ink)) center / 1px 12px no-repeat; }
+details.more[open] > summary::after { background: linear-gradient(var(--ink), var(--ink)) center / 12px 1px no-repeat; }
+/* Phones: every control keeps a 44px tap area */
+@media (pointer: coarse) { button, .btn, select, input[type=number] { min-height: 44px; } }
 
-/* views */
-main{padding-bottom:40px}
-.view{padding-top:26px}
-.view[hidden]{display:none}
-.vhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
-.controls{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;margin:14px 0}
-.opts{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}
-.opts .label{margin-right:2px}
-.opts button{border:0;background:none;padding:8px 0 5px;min-height:40px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;font-size:15.5px}
-.opts button:hover{color:var(--ink)}
-.opts button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--acc)}
-select{min-height:40px;padding:6px 30px 6px 10px;border:1px solid var(--line);border-radius:3px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238a8f99' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none;font-size:15.5px;max-width:100%}
-input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
-.field{display:grid;gap:2px}
-.field>span{font-size:14.5px;color:var(--muted)}
-.field>span b{color:var(--ink);font-weight:500}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:22px 36px;align-items:start}
-.outline{border:1px solid var(--line);border-radius:8px;padding:18px}
-.fig{position:relative}
-.fig>svg{display:block;width:100%;height:auto;overflow:visible}
-.scroll-x{overflow-x:auto;scroll-snap-type:x proximity}
-.hint{font-size:13px;color:var(--faint)}
+/* Selects share one plain caret */
+select { appearance: none; padding-right: 28px; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%237d838e' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 10px center; text-overflow: ellipsis; }
+.field.row { flex-direction: row; align-items: center; gap: 10px; }
+.field.row > span { white-space: nowrap; }
+.field > span b { font: 400 14px var(--mono); color: var(--ink); }
+/* Compare: one column per item, its controls, its picture and its figures lined up */
+.ctable { --lab: 150px; }
+.crow { grid-template-columns: var(--lab) repeat(var(--n), minmax(0, 1fr)); }
+.crow.chosen { border: 0 !important; padding: 0 0 12px !important; align-items: start; }
+.crow.pic { border: 0 !important; padding: 0 0 20px; }
+.crow.pic + .crow { border-top: 2px solid var(--ink); }
+.crow:nth-child(2):not(.pic) { border-top: 0; }
+.crow.pic .cmp-fig { grid-column: 2 / -1; height: 360px; position: relative; min-height: 0; }
+.crow.pic .cmp-fig > svg { position: absolute; inset: 0; }
+.pick { display: grid; grid-template-columns: minmax(0, 1fr) 28px; align-items: center; }
+.pick select { width: 100%; border: 0; padding-left: 0; background-color: transparent; background-position: right 4px center; padding-right: 18px; }
+.pick select:first-child { font-size: 17px; font-weight: 500; }
+.pick select.ver { grid-column: 1; color: var(--ink2); font-size: 14px; min-height: 32px; }
+.pick .icon { padding: 0; justify-content: center; }
+.pick .icon:disabled { visibility: hidden; }
+@media (max-width: 640px) {
+  .crow { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .crow.chosen > span:first-child, .crow.pic > span:first-child { display: none; }
+  .crow.pic .cmp-fig { grid-column: 1 / -1; height: 280px; }
+}
+footer a { color: var(--ink2); }
+#cmp-rows .crow:first-child { border-top: 2px solid var(--ink); padding: 10px 0; align-items: start; }
+#cmp-rows .crow:nth-child(2) { border-top: 1px solid var(--line); }
+/* phone header: one row at 390px. Last, so it wins over the header rules above */
+@media (max-width: 600px) {
+  .bar { gap: 6px 12px; }
+  .bar .tools { gap: 12px; }
+  .bar .tools .hlink, .bar .menu summary { font-size: 14px; padding-left: 0; padding-right: 0; }
+}
 
-/* datasheet table */
-table{border-collapse:collapse;width:100%}
-.sheet th{font-weight:400;font-size:12.5px;color:var(--muted);text-align:left;padding:8px 12px 8px 0;border-bottom:2px solid var(--rule);vertical-align:bottom}
-.sheet td{padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:15.5px}
-.sheet td.r,.sheet th.r{text-align:right}
-.sheet tr.hi td{background:linear-gradient(90deg,var(--wash),transparent 70%)}
-.sheet td:first-child{color:var(--muted)}
-.sheet.items td:first-child{color:var(--ink)}
-.est{color:var(--gold);font-weight:600;cursor:help}
-.why{color:var(--faint);font-size:13.5px}
-.chip-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
-.table-wrap{overflow-x:auto}
+/* Telescope Atlas: its colours and the parts only it draws. The shared look is in atlas.css.
+   Azure is the main colour and gold the support; five more colours are kept for the light a telescope catches. */
+:root {
+  --accent: #0d6abb; --accent-ink: #0b5ea8; --on-accent: #ffffff;
+  --support: #c99532;
+  --b-radio: #9a2b22; --b-ir: #e0661f; --b-vis: #d6a800; --b-xray: #5b47d6; --b-gamma: #b25bc0;
+  --sky: #0b1019; --mark: #6eb0f0;
+  --ok: var(--good); --no: var(--warn);
+  /* names the drawing code uses */
+  --bg: var(--paper); --muted: var(--ink2); --faint: var(--ink3); --rule: var(--ink); --acc: var(--accent); --acc-text: var(--accent-ink); --gold: var(--support); --wash: var(--soft);
+}
+.fig { min-height: 0; }
+.fig > svg { position: static; display: block; height: auto; overflow: visible; }
+canvas { display: block; width: 100%; background: var(--sky); }
+.legend i { border-radius: 50%; }
+.dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.num { white-space: nowrap; }
+.why { color: var(--ink2); font-size: 13.5px; }
+.est { cursor: help; }
 
-/* lineup */
-.lu-fig{margin-top:6px}
-.lu-fig svg text{font-family:Geist,system-ui,sans-serif}
-.lu-item{cursor:pointer}
-.lu-item:focus{outline:none}
-.lu-item:focus-visible .lu-hit{stroke:var(--acc);stroke-width:2}
-.detail{margin-top:22px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 40px}
-.detail .meta{font-size:15px;color:var(--muted);margin:6px 0 12px;font-family:Geist,system-ui,sans-serif}
-.detail .diff{font-size:18.5px;line-height:1.45;font-weight:300;max-width:52ch;margin-bottom:12px}
-.minis{display:grid;gap:22px;align-content:start}
-.mini h4{font-size:14.5px;margin-bottom:6px}
-.mini .cap{font-size:14px;color:var(--muted);margin-top:6px}
-.jump{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px}
-.jump a{font-size:15px}
-@media(max-width:860px){.detail{grid-template-columns:1fr}}
-.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--muted)}
-.legend span{display:inline-flex;align-items:center}
+/* Lineup */
+#lu-scroll { flex: 1; height: clamp(360px, 52vh, 500px); }
+.lu-item { cursor: pointer; }
+.lu-item:focus { outline: none; }
+.lu-item:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
+.minis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 28px; }
+.minis svg { display: block; width: 100%; height: auto; }
+.minis p { font-size: 13.5px; color: var(--ink2); margin-top: 8px; }
 
-/* sky panels */
-.panes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.pane canvas{display:block;width:100%;aspect-ratio:1;background:var(--sky);border-radius:3px}
-.pane .cap{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:14.5px}
-.pane .cap b{font-weight:500}
-.pane select{width:100%;margin-bottom:8px}
-.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px;margin-top:10px}
-.readout div{border-top:1px solid var(--line);padding-top:6px}
-.readout .v{font-size:22px;font-weight:300;letter-spacing:-.01em;display:block}
-.readout .k{font-size:13px;color:var(--muted)}
-@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)!important}}
-@media(max-width:600px){.panes{gap:10px}.pane .cap{flex-direction:column;gap:0}.readout .v{font-size:19px}}
-.formula{font-family:"Geist Mono",ui-monospace,monospace;font-size:14.5px;background:var(--wash);padding:12px 14px;border-radius:3px;margin-top:14px;line-height:1.7;overflow-x:auto}
-.big{font-size:clamp(40px,5vw,58px);font-weight:200;letter-spacing:-.03em;line-height:1}
-.tick-ok{color:var(--ok)}.tick-no{color:var(--no)}
+/* Sharpness, field and depth: a picture of the sky beside its controls */
+.duo { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px 48px; margin-top: 28px; align-items: start; }
+.duo.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.duo .field + .field, .duo .field + .seg, .duo .seg + .field { margin-top: 18px; }
+.panes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.pane canvas { aspect-ratio: 1; }
+.pane select { width: 100%; border: 0; padding-left: 0; font-size: 17px; font-weight: 500; }
+.pane .cap { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0 8px; margin-top: 10px; font-size: 14px; color: var(--ink2); }
+.pane .cap b { font: 200 28px/1.2 var(--font); letter-spacing: -.02em; color: var(--ink); }
+.seg.wrap { gap: 0 16px; }
+.seg.wrap button { font-size: 14.5px; min-height: 34px; padding: 4px 0 5px; }
+.sheet { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+.sheet th { font: 400 12.5px var(--mono); color: var(--ink2); text-align: left; padding: 6px 12px 8px 0; border-bottom: 2px solid var(--ink); }
+.sheet td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.sheet .r { text-align: right; } .sheet td.r { font-family: var(--mono); }
+.sheet th:last-child, .sheet td:last-child { padding-right: 0; }
+.checks-row { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 12px; }
+.checks-row label { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 400; min-height: 40px; cursor: pointer; }
+input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--ink); margin: 0; }
 
-/* challenges */
-.ch-list{display:grid;gap:0}
-.ch-list button{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:11px 4px;cursor:pointer;font-size:15.5px;align-items:start}
-.ch-list button:hover{background:var(--tab)}
-.ch-list button[aria-pressed=true]{background:var(--wash)}
-.ch-list .mark{font-family:"Geist Mono",monospace;font-size:13px;color:var(--faint);padding-top:2px}
-.ch-list .done .mark{color:var(--ok)}
-.picker{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.picker button{border:1px solid var(--line);background:var(--bg);border-radius:3px;padding:6px 10px;min-height:38px;cursor:pointer;font-size:14.5px;display:inline-flex;align-items:center}
-.picker button:hover{border-color:var(--faint)}
-.picker button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
-.picker button.won{border-color:var(--ok)}
-.checks{display:grid;gap:6px;margin:12px 0}
-.checks div{display:grid;grid-template-columns:22px 110px minmax(0,1fr);gap:8px;font-size:15px;align-items:baseline}
-.checks .k{color:var(--muted)}
-.insight{border-left:3px solid var(--gold);padding:6px 0 6px 14px;margin-top:12px}
-.ch-layout{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:28px}
-@media(max-width:820px){.ch-layout{grid-template-columns:1fr}}
+/* Field: the list is also the switch for each outline */
+.flist { border-top: 2px solid var(--ink); }
+.flist button { display: grid; grid-template-columns: 16px 10px minmax(0, 1fr) auto 62px; gap: 10px; align-items: center; width: 100%; min-height: 31px; padding: 3px 0; border: 0; border-bottom: 1px solid var(--line); text-align: left; font-size: 14.5px; color: var(--ink2); }
+.flist button:hover { color: var(--ink); }
+.flist button span:nth-last-child(-n+2) { font: 400 13px var(--mono); text-align: right; white-space: nowrap; }
+.flist .box { width: 13px; height: 13px; border: 1px solid var(--ink3); }
+.flist [aria-pressed="true"] { color: var(--ink); font-weight: 500; }
+.flist [aria-pressed="true"] .box { background: var(--ink); border-color: var(--ink); }
+.flist .fhead { display: grid; grid-template-columns: minmax(0, 1fr) 62px; font: 400 12.5px var(--mono); color: var(--ink2); text-align: right; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.stick { position: sticky; top: 16px; }
 
-details.more{margin-top:22px;border-top:1px solid var(--line);padding-top:10px}
-details.more>summary{cursor:pointer;font-weight:500;padding:6px 0;min-height:36px}
-footer{border-top:1px solid var(--line);margin-top:36px;padding:20px 0 40px;font-size:14.5px;color:var(--muted)}
-footer ul{columns:2 320px;padding-left:18px;margin:8px 0 0}
-footer li{margin:2px 0;break-inside:avoid}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media(max-width:600px){
-  body{font-size:16px}
-  .sheet td{font-size:14.5px}
-  .stack thead{display:none}
-  .stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}
-  .stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:9em;text-align:start!important}
-  .stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;color:var(--muted);font-size:13px;font-family:"Geist Mono",monospace}
+/* Challenges */
+.ch { display: grid; grid-template-columns: minmax(230px, 300px) minmax(0, 1fr); gap: 32px 48px; }
+.ch-list { border-top: 2px solid var(--ink); align-self: start; }
+.ch-list button { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); padding: 9px 0; font-size: 15px; color: var(--ink2); }
+.ch-list button:hover, .ch-list [aria-pressed="true"] { color: var(--ink); }
+.ch-list [aria-pressed="true"] { font-weight: 500; box-shadow: none; border-bottom: 1px solid var(--ink); }
+.ch-list .mark { font: 400 13px var(--mono); }
+.ch-list .done .mark { color: var(--ok); }
+.ch-main h2 { font-size: clamp(28px, 3.2vw, 36px); line-height: 1.1; }
+.ch-need { font-size: 17px; color: var(--ink2); margin-top: 8px; max-width: 60ch; }
+.picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 0 18px; margin: 22px 0; border-top: 1px solid var(--line); }
+.picker button { border: 0; border-bottom: 1px solid var(--line); padding: 6px 0; min-height: 40px; gap: 9px; font-size: 14.5px; color: var(--ink2); white-space: nowrap; }
+.picker button:hover { color: var(--ink); }
+.picker [aria-pressed="true"] { color: var(--ink); font-weight: 500; border-bottom: 2px solid var(--ink); }
+.picker em { margin-left: auto; font-style: normal; }
+.checks { display: grid; grid-template-columns: 18px auto minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; border-top: 2px solid var(--ink); margin-top: 14px; font-size: 15px; }
+.checks > div { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding: 9px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.checks .hd { font: 400 12.5px var(--mono); color: var(--ink2); padding: 0 0 7px; border-bottom: 0; }
+.tick-ok { color: var(--ok); } .tick-no { color: var(--no); }
+.insight { font-size: 17px; margin-top: 18px; max-width: 60ch; }
+#ch-canvas { width: min(100%, 260px); aspect-ratio: 1; margin-top: 18px; }
+
+@media (max-width: 860px) { .duo, .duo.even, .ch { grid-template-columns: minmax(0, 1fr); } .stick { position: static; } .ch-main { order: -1; } }
+@media (max-width: 600px) {
+  .panes { gap: 12px; } .pane select { font-size: 15.5px; }
+  .minis { gap: 14px; }
+  .flist button { min-height: 44px; }
+  .checks { gap: 0 12px; font-size: 14px; }
+  .bands td:nth-child(3), .bands th:nth-child(3) { display: none; }
 }
 
 </style>
 </head>
 <body>
-<div class="bar-top"></div>
-<div class="wrap">
-<header class="top">
-  <div>
-  <a class="dp-mark" href="https://deanpenner.com/" aria-label="deanpenner.com home">dp<span class="dp-s">/</span><span class="dp-n">telescope-atlas</span></a>
-  <a class="brand" href="#lineup" aria-label="Telescope Atlas, start">
-    <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="var(--acc)" stroke-width="1.6"><path d="M20 4 33.86 12v16L20 36 6.14 28V12Z"/><path d="M20 12l6.93 4v8L20 28l-6.93-4v-8Z"/><path d="M20 4v8M33.86 12l-6.93 4M33.86 28l-6.93-4M20 36v-8M6.14 28l6.93-4M6.14 12l6.93 4"/></g><circle cx="20" cy="20" r="2.4" fill="var(--gold)"/></svg>
-    <span><b>Telescope Atlas</b><small>What makes telescopes different</small></span>
-  </a>
-  </div>
+
+<header class="bar">
+  <a class="brand" href="https://deanpenner.com/" aria-label="deanpenner.com home">dp<span class="slash">/</span><span class="nm">telescope-atlas</span></a>
+  <nav class="views" aria-label="Views">
+    <a href="#lineup">Lineup</a><a href="#compare">Compare</a><a href="#sharpness">Sharpness</a><a href="#field">Field</a><a href="#depth">Depth</a><a href="#light">Light</a><a href="#challenges">Challenges</a>
+  </nav>
   <div class="tools">
-    <button class="btn primary" id="start-lessons">Lessons</button>
-    <details class="menu" id="units-menu"><summary class="btn">Units</summary>
-      <div class="menu-body" role="group" aria-label="Units"><button data-u="metric">Metric</button><button data-u="us">US</button></div>
+    <button id="start-lessons" class="hlink">Lessons</button>
+    <details class="menu"><summary>Units</summary>
+      <div class="menu-body"><div class="menu-row"><span>Show</span><div class="seg" id="units" role="group" aria-label="Units"><button data-v="metric">Metric</button><button data-v="us">US</button></div></div></div>
     </details>
   </div>
 </header>
-</div>
+<div class="accent-line" aria-hidden="true"></div>
 
-<nav class="tabs" aria-label="Views"><div class="wrap"><div class="tabrow" id="tabs">
-  <a href="#lineup">Lineup</a><a href="#sharpness">Sharpness</a><a href="#field">Field</a><a href="#depth">Depth</a><a href="#light">Light</a><a href="#compare">Compare</a><a href="#challenges">Challenges</a>
-</div></div></nav>
-
-<div class="wrap">
 <section class="brief" id="brief" hidden aria-live="polite">
-  <div>
-    <div class="count"><button id="brief-prev" aria-label="Previous lesson">‹</button><span class="label" id="brief-count"></span><button id="brief-next" aria-label="Next lesson">›</button></div>
-    <h3 id="brief-title"></h3>
-    <p id="brief-text"></p>
-  </div>
-  <div class="acts"><button class="btn primary" id="brief-onward">Next lesson</button><button class="btn quiet" id="brief-close">Close</button></div>
+  <div class="brief-nav"><button class="icon" id="brief-prev" aria-label="Previous lesson"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="brief-count"></span><button class="icon" id="brief-next" aria-label="Next lesson"><svg viewBox="0 0 16 16" width="16" height="16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  <h2 id="brief-title"></h2>
+  <p id="brief-text"></p>
+  <div class="acts"><button class="primary" id="brief-onward">Next lesson</button><button class="quiet" id="brief-close">Close</button></div>
 </section>
 
 <main>
-<!-- LINEUP -->
 <section class="view" id="v-lineup">
-  <div class="band">
-    <h1>What makes telescopes different</h1>
-    <p class="lead">Every telescope trades the same few things against each other. Play with each one here, then compare twenty real telescopes and match them to real jobs.</p>
-    <div class="doors" id="doors"></div>
+  <div class="head"><h1>Telescopes to scale</h1></div>
+  <div class="tabbar">
+    <div class="tabs" id="lu-kind" role="group" aria-label="Which telescopes"><button data-v="large">Large mirrors<span class="ct"></span></button><button data-v="small">Small mirrors<span class="ct"></span></button><button data-v="radio">Radio dishes<span class="ct"></span></button></div>
+    <label class="field row"><span>Sort</span><select id="lu-sort"><option value="size">Size</option><option value="year">First light</option></select></label>
   </div>
-  <div class="vhead" style="margin-top:30px">
-    <div><h2>Every mirror and dish, drawn to one scale</h2>
-    <p class="lead" id="lu-lead"></p></div>
+  <div class="stage-wrap lineup">
+    <div style="display:flex"><div id="lu-axis" style="flex:none"></div><div class="scroller" id="lu-scroll" tabindex="0" aria-label="Telescope lineup, scrolls sideways"></div></div>
   </div>
-  <div class="controls">
-    <div class="opts" id="lu-kind" role="group" aria-label="Which telescopes"><span class="label">Show</span><button data-v="mirror">Mirrors</button><button data-v="radio">Radio dishes</button></div>
-    <div class="opts" id="lu-sort" role="group" aria-label="Order"><span class="label">Order</span><button data-v="size">By size</button><button data-v="year">By year</button></div>
-    <div class="legend" id="lu-legend"></div>
-  </div>
-  <div class="scroll-x lu-fig" id="lu-scroll" tabindex="0" aria-label="Telescope lineup"><div class="fig" id="lu-fig"></div></div>
-  <p class="hint" id="lu-hint"></p>
-  <div class="detail" id="lu-detail"></div>
+  <div class="figfoot"><div class="legend" id="lu-legend"></div></div>
+  <div class="grid2 sec" id="lu-detail"></div>
 </section>
 
-<!-- SHARPNESS -->
+<section class="view" id="v-compare" hidden>
+  <div class="head"><h1>Side by side</h1><select id="cmp-add" aria-label="Add a telescope"></select></div>
+  <div class="table-wrap"><div class="ctable" id="cmp-table"><div class="crow chosen" id="cmp-picks"></div><div class="crow pic"><span></span><div class="cmp-fig" id="cmp-fig"></div></div><div id="cmp-rows"></div></div></div>
+  <div class="sec"><h3>Sharp or wide, never both</h3><div class="fig" id="cp-scatter"></div><div class="legend lkey" style="margin-top:10px"></div></div>
+</section>
+
 <section class="view" id="v-sharpness" hidden>
-  <div class="vhead"><div><h2>How fine a detail can it see?</h2>
-  <p class="lead">Light spreads out a little as it passes through any opening, so every telescope blurs a point of light into a small spot. Bigger mirrors and shorter wavelengths make a smaller spot. On the ground, the air blurs it again.</p></div></div>
-  <div class="controls">
-    <div class="opts" id="sh-target" role="group" aria-label="Target"><span class="label">Look at</span><button data-v="double">A double star</button><button data-v="moon">The Moon up close</button><button data-v="galaxy">A distant galaxy</button><button data-v="bh">A black hole</button></div>
-  </div>
-  <div class="grid2" style="grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)">
+  <div class="head"><h1>Sharpness</h1></div>
+  <div class="tabbar"><div class="tabs" id="sh-target" role="group" aria-label="Target"><button data-v="double">Double star</button><button data-v="moon">Moon</button><button data-v="galaxy">Galaxy</button><button data-v="bh">Black hole</button></div></div>
+  <div class="duo">
     <div>
       <div class="panes">
-        <div class="pane"><select id="sh-a" aria-label="First telescope"></select><canvas id="sh-ca" width="360" height="360" role="img" aria-label="Simulated view through the first telescope"></canvas><div class="cap" id="sh-capa"></div></div>
-        <div class="pane"><select id="sh-b" aria-label="Second telescope"></select><canvas id="sh-cb" width="360" height="360" role="img" aria-label="Simulated view through the second telescope"></canvas><div class="cap" id="sh-capb"></div></div>
+        <div class="pane"><select id="sh-a" aria-label="First telescope"></select><canvas id="sh-ca" width="300" height="300" role="img" aria-label="Simulated view through the first telescope"></canvas><div class="cap" id="sh-capa"></div></div>
+        <div class="pane"><select id="sh-b" aria-label="Second telescope"></select><canvas id="sh-cb" width="300" height="300" role="img" aria-label="Simulated view through the second telescope"></canvas><div class="cap" id="sh-capb"></div></div>
       </div>
-      <p class="note" id="sh-scale"></p>
-      <div class="formula" id="sh-formula"></div>
     </div>
     <div>
-      <label class="field"><span>Wavelength: <b id="sh-lam-v"></b></span><input type="range" id="sh-lam" min="0" max="1000" step="1"></label>
-      <label class="field" id="sh-sep-row"><span>Gap between the two stars: <b id="sh-sep-v"></b></span><input type="range" id="sh-sep" min="0" max="1000" step="1"></label>
-      <div class="controls" style="margin:6px 0">
-        <div class="opts" id="sh-air" role="group" aria-label="Atmosphere"><span class="label">Air above ground telescopes</span><button data-v="on">On</button><button data-v="off">Off</button></div>
-        <div class="opts" id="sh-ao" role="group" aria-label="Adaptive optics"><span class="label">Adaptive optics</span><button data-v="on">On</button><button data-v="off">Off</button></div>
-      </div>
-      <div id="sh-read"></div>
+      <label class="field"><span>Wavelength</span><span class="slider"><input type="range" id="sh-lam" min="0" max="1000" step="1"><b id="sh-lam-v"></b></span></label>
+      <div class="seg wrap" id="sh-lamp" role="group" aria-label="Wavelength presets"></div>
+      <label class="field" id="sh-sep-row"><span>Gap between the stars</span><span class="slider"><input type="range" id="sh-sep" min="0" max="1000" step="1"><b id="sh-sep-v"></b></span></label>
+      <div class="checks-row"><label><input type="checkbox" id="sh-air">Air</label><label><input type="checkbox" id="sh-ao">Adaptive optics</label></div>
+      <div id="sh-read" style="margin-top:14px"></div>
     </div>
   </div>
-  <h3 style="margin-top:34px">Sharpest detail, all twenty telescopes</h3>
-  <p class="small" style="margin-top:6px">Each dot is a telescope at its usual wavelength, coloured by the light it catches. Dashed lines mark the size of familiar things in the sky: a telescope can make out detail in anything far to the right of its dot.</p>
-  <div class="legend" id="sh-legend" style="margin-top:8px"></div>
-  <div class="fig" id="sh-ladder" style="margin-top:10px"></div>
-  <details class="more" id="sh-trust"><summary>How the sharpness numbers are worked out, and how far to trust them</summary><div id="sh-trust-body"></div></details>
+  <div class="sec"><h3>Sharpest detail</h3><div class="fig" id="sh-ladder"></div><div class="legend lkey" style="margin-top:10px"></div></div>
+  <details class="more" id="sh-trust"><summary>How sharpness is worked out</summary><div id="sh-formula"></div><div id="sh-trust-body"></div></details>
 </section>
 
-<!-- FIELD -->
 <section class="view" id="v-field" hidden>
-  <div class="vhead"><div><h2>How much sky does one shot cover?</h2>
-  <p class="lead">Field of view is how much sky lands on the camera at once. It is drawn here at true size against the full Moon and the Andromeda Galaxy. Tap telescopes to add their footprints, and zoom to find the small ones.</p></div></div>
-  <div class="picker" id="fd-picks" role="group" aria-label="Footprints to show"></div>
-  <div class="grid2" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
-    <div>
-      <div class="fig"><canvas id="fd-sky" width="720" height="520" role="img" aria-label="Telescope fields of view drawn against the full Moon" style="width:100%;aspect-ratio:72/52;background:var(--sky);border-radius:3px;display:block"></canvas></div>
-      <label class="field" style="margin-top:8px"><span>Zoom: picture is <b id="fd-zoom-v"></b> wide</span><input type="range" id="fd-zoom" min="0" max="1000" step="1"></label>
+  <div class="head"><h1>Field of view</h1></div>
+  <div class="duo">
+    <div class="stick">
+      <canvas id="fd-sky" width="720" height="520" role="img" aria-label="Telescope fields of view drawn against the full Moon" style="aspect-ratio:72/52"></canvas>
+      <label class="field" style="margin-top:14px"><span>Zoom</span><span class="slider"><input type="range" id="fd-zoom" min="0" max="1000" step="1"><b id="fd-zoom-v"></b></span></label>
+      <div class="legend lkey" style="margin-top:10px"></div>
     </div>
-    <div>
-      <div class="table-wrap"><table class="sheet items stack" id="fd-table"></table></div>
-    </div>
+    <div class="flist" id="fd-picks" role="group" aria-label="Outlines to show"></div>
   </div>
-  <div class="outline" style="margin-top:28px">
-    <h3>Wide or sharp: the pixel budget</h3>
-    <p class="small" style="margin-top:6px;max-width:72ch">A camera has a fixed number of pixels. Make each pixel cover less sky and you record finer detail, but the whole picture shrinks. Pick a camera, then slide.</p>
-    <div class="grid2" style="margin-top:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
-      <div>
-        <div class="opts" id="px-cam" role="group" aria-label="Camera"></div>
-        <label class="field" style="margin-top:8px"><span>Sky per pixel: <b id="px-scale-v"></b></span><input type="range" id="px-scale" min="0" max="1000" step="1"></label>
-        <div class="readout" id="px-read" style="grid-template-columns:1fr 1fr"></div>
-      </div>
+  <div class="sec">
+    <div class="head"><h3>Wide or sharp: one camera, bigger or smaller pixels</h3><label class="field row"><span>Camera</span><select id="px-cam"></select></label></div>
+    <div class="duo even" style="margin-top:0">
       <div class="fig" id="px-fig"></div>
+      <div>
+        <label class="field"><span>Sky per pixel</span><span class="slider"><input type="range" id="px-scale" min="0" max="1000" step="1"><b id="px-scale-v"></b></span></label>
+        <div class="facts text" id="px-read" style="margin-top:18px"></div>
+        <p class="note" id="px-note"></p>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- DEPTH -->
 <section class="view" id="v-depth" hidden>
-  <div class="vhead"><div><h2>How faint can it see, and how long does it take?</h2>
-  <p class="lead">In astronomy, deep means faint: the faintest things are usually the farthest, and so the oldest. A telescope goes deeper by collecting more light, waiting longer, and having less sky glow mixed in. Add exposure time and watch faint galaxies appear.</p></div></div>
-  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)">
+  <div class="head"><h1>Depth</h1><div class="controls"><label class="field row"><span>Telescope</span><select id="dp-tel"></select></label><div class="seg" id="dp-band" role="group" aria-label="Light"><button data-v="vis">Visible</button><button data-v="nir">Near infrared</button><button data-v="mir">Infrared</button></div></div></div>
+  <div class="duo even">
     <div>
-      <div class="controls" style="margin-top:0">
-        <select id="dp-tel" aria-label="Telescope"></select>
-        <div class="opts" id="dp-band" role="group" aria-label="Light"><button data-v="vis">Visible</button><button data-v="nir">Near infrared</button><button data-v="mir">Infrared, 4.4 µm</button></div>
-      </div>
-      <canvas id="dp-canvas" width="420" height="420" role="img" aria-label="Simulated deep exposure of a patch of sky" style="width:100%;max-width:520px;aspect-ratio:1;background:var(--sky);border-radius:3px;display:block"></canvas>
-      <label class="field" style="margin-top:10px;max-width:520px"><span>Exposure time: <b id="dp-t-v"></b></span><input type="range" id="dp-t" min="0" max="1000" step="1"></label>
-      <p class="note" id="dp-cap"></p>
+      <canvas id="dp-canvas" width="300" height="300" role="img" aria-label="Simulated deep exposure of a patch of sky" style="aspect-ratio:1"></canvas>
+      <label class="field" style="margin-top:14px"><span>Exposure</span><span class="slider"><input type="range" id="dp-t" min="0" max="1000" step="1"><b id="dp-t-v" style="min-width:5.5em"></b></span></label>
     </div>
     <div>
-      <div class="readout" id="dp-read"></div>
-      <h3 style="margin-top:24px">Faintest star reached, as exposure grows</h3>
-      <p class="small" style="margin-top:4px" id="dp-chart-note"></p>
-      <div class="fig" id="dp-chart" style="margin-top:6px"></div>
+      <div class="keyblock"><div class="kl">Faintest star, in magnitudes</div><div class="big" id="dp-lim"></div><div class="small">Higher is fainter</div></div>
+      <div class="facts text" id="dp-read" style="margin-top:24px"></div>
+      <h3 style="margin-top:32px">Longer exposure, fainter stars</h3>
+      <div class="fig" id="dp-chart"></div>
     </div>
   </div>
-  <div class="grid2" style="margin-top:30px">
-    <div>
-      <h3>The magnitude ladder</h3>
-      <p class="small" style="margin-top:6px">Astronomers measure brightness in magnitudes, which run backwards: bigger numbers are fainter, and every 5 steps is 100 times fainter.</p>
-      <div class="fig" id="dp-ladder" style="margin-top:10px"></div>
-    </div>
+  <div class="duo even sec">
+    <div><h3>How faint is that?</h3><div class="fig" id="dp-ladder"></div></div>
     <div id="dp-why"></div>
   </div>
-  <details class="more" id="dp-trust"><summary>How the depth model works, and how far to trust it</summary><div id="dp-trust-body"></div></details>
+  <details class="more" id="dp-trust"><summary>How depth is worked out</summary><div id="dp-trust-body"></div></details>
 </section>
 
-<!-- LIGHT -->
 <section class="view" id="v-light" hidden>
-  <div class="vhead"><div><h2>Which light does it catch, and why go to space?</h2>
-  <p class="lead">Visible light is a sliver of what the universe sends. The air lets through visible light and radio, but swallows most of the rest high above our heads. So a telescope's light decides where it has to live.</p></div></div>
+  <div class="head"><h1>Light, and the air in its way</h1></div>
   <div class="fig" id="lt-fig"></div>
-  <p class="note">The grey shape is where the air stops light. Each bar is a telescope, placed at the height where it works and stretched across the light it catches. The absorption heights are approximate.</p>
-  <div class="grid2" style="margin-top:22px">
-    <div class="outline">
-      <h3>Hotter things glow in shorter light</h3>
-      <label class="field" style="margin-top:10px"><span>Temperature: <b id="lt-temp-v"></b></span><input type="range" id="lt-temp" min="0" max="1000" step="1"></label>
-      <div class="opts" id="lt-temp-p" role="group" aria-label="Examples"></div>
-      <p id="lt-temp-out" style="margin-top:10px"></p>
+  <div class="duo even sec">
+    <div>
+      <h3>Hotter is shorter</h3>
+      <label class="field"><span>Temperature</span><span class="slider"><input type="range" id="lt-temp" min="0" max="1000" step="1"><b id="lt-temp-v" style="min-width:7em"></b></span></label>
+      <div class="seg wrap" id="lt-temp-p" role="group" aria-label="Examples"></div>
+      <div class="facts text" id="lt-temp-out" style="margin-top:18px"></div>
     </div>
-    <div class="outline">
-      <h3>Far away means stretched light</h3>
-      <label class="field" style="margin-top:10px"><span>Redshift: <b id="lt-z-v"></b></span><input type="range" id="lt-z" min="0" max="1000" step="1"></label>
-      <div class="opts" id="lt-z-p" role="group" aria-label="Examples"></div>
-      <p id="lt-z-out" style="margin-top:10px"></p>
+    <div>
+      <h3>Farther is redder</h3>
+      <label class="field"><span>Redshift</span><span class="slider"><input type="range" id="lt-z" min="0" max="1000" step="1"><b id="lt-z-v"></b></span></label>
+      <div class="seg wrap" id="lt-z-p" role="group" aria-label="Examples"></div>
+      <div class="facts text" id="lt-z-out" style="margin-top:18px"></div>
     </div>
   </div>
-  <h3 style="margin-top:30px">What each kind of light shows</h3>
-  <div class="table-wrap" style="margin-top:8px"><table class="sheet items stack" id="lt-bands"></table></div>
+  <div class="sec"><h3>What each light shows</h3><table class="sheet bands" id="lt-bands"></table></div>
 </section>
 
-<!-- COMPARE -->
-<section class="view" id="v-compare" hidden>
-  <div class="vhead"><div><h2>Side by side</h2>
-  <p class="lead">Pick two to four telescopes. The best figure in each row is marked in gold.</p></div></div>
-  <div class="picker" id="cp-picks" role="group" aria-label="Telescopes to compare"></div>
-  <div class="table-wrap"><table class="sheet" id="cp-table"></table></div>
-  <h3 style="margin-top:34px">Sharp or wide: every telescope on one chart</h3>
-  <p class="small" style="margin-top:6px;max-width:74ch">No telescope is both very sharp and very wide. Sharp telescopes sit to the left, wide ones near the top. Survey telescopes and zoom telescopes do different jobs.</p>
-  <div class="fig" id="cp-scatter" style="margin-top:8px"></div>
-</section>
-
-<!-- CHALLENGES -->
 <section class="view" id="v-challenges" hidden>
-  <div class="vhead"><div><h2>Pick the right telescope</h2>
-  <p class="lead">Each job needs a different mix of light, sharpness, field and depth. Pick a telescope and see what it would get. When you find one that works, the reason appears.</p></div>
-  <span class="label" id="ch-score"></span></div>
-  <div class="ch-layout">
+  <div class="head"><h1>Pick the right telescope</h1><span class="small" id="ch-score"></span></div>
+  <div class="ch">
     <div class="ch-list" id="ch-list"></div>
-    <div id="ch-main"></div>
+    <div class="ch-main" id="ch-main"></div>
   </div>
+</section>
+
+<section class="notes sec">
+  <details class="more"><summary>Notes and sources</summary>
+    <p>Figures as of 5 December 2026, published unless marked ≈, which means worked out from published parts. Views through the telescopes are simulated, not real images.</p>
+    <ul style="columns:2 300px;padding-left:18px;margin:8px 0 0"><li>Eye: <a href="https://en.wikipedia.org/wiki/Visual_acuity" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Eye: <a href="https://en.wikipedia.org/wiki/Limiting_magnitude" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Backyard: <a href="https://en.wikipedia.org/wiki/Dobsonian_telescope" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Backyard: <a href="https://en.wikipedia.org/wiki/Dawes%27_limit" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Hubble: <a href="https://science.nasa.gov/mission/hubble/" target="_blank" rel="noopener">science.nasa.gov</a></li><li>Hubble: <a href="https://www.stsci.edu/hst" target="_blank" rel="noopener">stsci.edu</a></li><li>Hubble: <a href="https://hst-docs.stsci.edu/acsihb" target="_blank" rel="noopener">hst-docs.stsci.edu</a></li><li>Hubble: <a href="https://hst-docs.stsci.edu/wfc3ihb" target="_blank" rel="noopener">hst-docs.stsci.edu</a></li><li>Hubble: <a href="https://en.wikipedia.org/wiki/Hubble_Space_Telescope" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Webb: <a href="https://science.nasa.gov/mission/webb/" target="_blank" rel="noopener">science.nasa.gov</a></li><li>Webb: <a href="https://jwst-docs.stsci.edu/" target="_blank" rel="noopener">jwst-docs.stsci.edu</a></li><li>Webb: <a href="https://en.wikipedia.org/wiki/James_Webb_Space_Telescope" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Chandra: <a href="https://chandra.harvard.edu/about/specs.html" target="_blank" rel="noopener">chandra.harvard.edu</a></li><li>Chandra: <a href="https://cxc.harvard.edu/proposer/POG/" target="_blank" rel="noopener">cxc.harvard.edu</a></li><li>Chandra: <a href="https://en.wikipedia.org/wiki/Chandra_X-ray_Observatory" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Fermi: <a href="https://fermi.gsfc.nasa.gov/science/instruments/table1-1.html" target="_blank" rel="noopener">fermi.gsfc.nasa.gov</a></li><li>Fermi: <a href="https://en.wikipedia.org/wiki/Fermi_Gamma-ray_Space_Telescope" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Euclid: <a href="https://www.esa.int/Science_Exploration/Space_Science/Euclid" target="_blank" rel="noopener">esa.int</a></li><li>Euclid: <a href="https://www.euclid-ec.org/" target="_blank" rel="noopener">euclid-ec.org</a></li><li>Euclid: <a href="https://en.wikipedia.org/wiki/Euclid_(spacecraft)" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Roman: <a href="https://www.nasa.gov/news-release/nasas-dark-universe-seeking-nancy-grace-roman-space-telescope-launches/" target="_blank" rel="noopener">nasa.gov</a></li><li>Roman: <a href="https://science.nasa.gov/blogs/roman/2026/09/15/nasa-activates-romans-primary-instrument-checks-out-coronagraph/" target="_blank" rel="noopener">science.nasa.gov</a></li><li>Roman: <a href="https://roman.gsfc.nasa.gov/science/WFI_technical.html" target="_blank" rel="noopener">roman.gsfc.nasa.gov</a></li><li>Roman: <a href="https://roman-docs.stsci.edu/" target="_blank" rel="noopener">roman-docs.stsci.edu</a></li><li>Gaia: <a href="https://www.esa.int/Science_Exploration/Space_Science/Gaia/Gaia_factsheet" target="_blank" rel="noopener">esa.int</a></li><li>Gaia: <a href="https://www.cosmos.esa.int/web/gaia/science-performance" target="_blank" rel="noopener">cosmos.esa.int</a></li><li>Gaia: <a href="https://www.cosmos.esa.int/web/gaia/release" target="_blank" rel="noopener">cosmos.esa.int</a></li><li>Gaia: <a href="https://en.wikipedia.org/wiki/Gaia_(spacecraft)" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>TESS: <a href="https://tess.mit.edu/science/" target="_blank" rel="noopener">tess.mit.edu</a></li><li>TESS: <a href="https://heasarc.gsfc.nasa.gov/docs/tess/observing-technical.html" target="_blank" rel="noopener">heasarc.gsfc.nasa.gov</a></li><li>TESS: <a href="https://en.wikipedia.org/wiki/Transiting_Exoplanet_Survey_Satellite" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Planck: <a href="https://arxiv.org/abs/1807.06205" target="_blank" rel="noopener">arxiv.org</a></li><li>Planck: <a href="https://en.wikipedia.org/wiki/Planck_(spacecraft)" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Keck: <a href="https://keckobservatory.org/about/telescopes-instrumentation/" target="_blank" rel="noopener">keckobservatory.org</a></li><li>Keck: <a href="https://www2.keck.hawaii.edu/optics/lgsao/" target="_blank" rel="noopener">www2.keck.hawaii.edu</a></li><li>Keck: <a href="https://en.wikipedia.org/wiki/W._M._Keck_Observatory" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>VLT: <a href="https://www.eso.org/public/teles-instr/paranal-observatory/vlt/" target="_blank" rel="noopener">eso.org</a></li><li>VLT: <a href="https://www.eso.org/sci/facilities/paranal/astroclimate/site.html" target="_blank" rel="noopener">eso.org</a></li><li>VLT: <a href="https://en.wikipedia.org/wiki/Very_Large_Telescope" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Rubin: <a href="https://rubinobservatory.org/" target="_blank" rel="noopener">rubinobservatory.org</a></li><li>Rubin: <a href="https://arxiv.org/abs/0805.2366" target="_blank" rel="noopener">arxiv.org</a></li><li>Rubin: <a href="https://en.wikipedia.org/wiki/Vera_C._Rubin_Observatory" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>ELT: <a href="https://elt.eso.org/" target="_blank" rel="noopener">elt.eso.org</a></li><li>ELT: <a href="https://www.eso.org/public/news/eso2504/" target="_blank" rel="noopener">eso.org</a></li><li>ELT: <a href="https://en.wikipedia.org/wiki/Extremely_Large_Telescope" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>GMT: <a href="https://giantmagellan.org/" target="_blank" rel="noopener">giantmagellan.org</a></li><li>GMT: <a href="https://en.wikipedia.org/wiki/Giant_Magellan_Telescope" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>ALMA: <a href="https://www.almaobservatory.org/en/about-alma/" target="_blank" rel="noopener">almaobservatory.org</a></li><li>ALMA: <a href="https://almascience.org/" target="_blank" rel="noopener">almascience.org</a></li><li>ALMA: <a href="https://en.wikipedia.org/wiki/Atacama_Large_Millimeter_Array" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>VLA: <a href="https://science.nrao.edu/facilities/vla/docs/manuals/oss/performance/resolution" target="_blank" rel="noopener">science.nrao.edu</a></li><li>VLA: <a href="https://science.nrao.edu/facilities/vla/docs/manuals/oss/performance/fov" target="_blank" rel="noopener">science.nrao.edu</a></li><li>VLA: <a href="https://en.wikipedia.org/wiki/Very_Large_Array" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>FAST: <a href="https://arxiv.org/abs/2002.01786" target="_blank" rel="noopener">arxiv.org</a></li><li>FAST: <a href="https://en.wikipedia.org/wiki/Five-hundred-meter_Aperture_Spherical_Telescope" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>FAST: <a href="https://www.thestar.com.my/aseanplus/aseanplus-news/2026/09/24/china039s-fast-telescope-discovers-over-1300-pulsars-in-decade-of-operation" target="_blank" rel="noopener">thestar.com.my</a></li><li>EHT: <a href="https://eventhorizontelescope.org/" target="_blank" rel="noopener">eventhorizontelescope.org</a></li><li>EHT: <a href="https://eventhorizontelescope.org/array" target="_blank" rel="noopener">eventhorizontelescope.org</a></li><li>EHT: <a href="https://www.eso.org/public/news/eso1907/" target="_blank" rel="noopener">eso.org</a></li><li>SKA: <a href="https://www.skao.int/en/science-users/118/ska-telescope-specifications" target="_blank" rel="noopener">skao.int</a></li><li>SKA: <a href="https://www.skao.int/en/explore/telescopes/ska-low" target="_blank" rel="noopener">skao.int</a></li><li>SKA: <a href="https://www.skao.int/en/explore/telescopes/ska-mid" target="_blank" rel="noopener">skao.int</a></li><li>Depth check: Hubble Ultra Deep Field, 775 nm: <a href="https://arxiv.org/abs/astro-ph/0607632" target="_blank" rel="noopener">arxiv.org</a></li><li>Depth check: Hubble UDF12, 1.6 µm: <a href="https://arxiv.org/abs/1212.1448" target="_blank" rel="noopener">arxiv.org</a></li><li>Depth check: Webb NIRCam, 2 µm, 10 ks: <a href="https://jwst-docs.stsci.edu/jwst-near-infrared-camera/nircam-performance/nircam-sensitivity" target="_blank" rel="noopener">jwst-docs.stsci.edu</a></li><li>Depth check: Webb JADES deepest, 2.8 µm: <a href="https://arxiv.org/abs/2306.02465" target="_blank" rel="noopener">arxiv.org</a></li><li>Depth check: Euclid Wide Survey, visible: <a href="https://arxiv.org/abs/2108.01201" target="_blank" rel="noopener">arxiv.org</a></li><li>Depth check: VLT HAWK-I deep field, 2.2 µm: <a href="https://arxiv.org/abs/1409.7082" target="_blank" rel="noopener">arxiv.org</a></li><li>Depth check: Subaru HSC Wide survey, 770 nm: <a href="https://arxiv.org/abs/2108.13045" target="_blank" rel="noopener">arxiv.org</a></li><li>Atmosphere: half-absorption altitude by wavelength (University of Rochester): <a href="https://www.pas.rochester.edu/~blackman/ast104/windows.html" target="_blank" rel="noopener">pas.rochester.edu</a></li><li>Record galaxy MoM-z14, redshift 14.44 (STScI, 28 January 2026): <a href="https://www.stsci.edu/contents/news-releases/2026/news-2026-107" target="_blank" rel="noopener">stsci.edu</a></li><li>Seeing at Las Campanas and Armazones (GMT and TMT site testing): <a href="https://en.wikipedia.org/wiki/Astronomical_seeing" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Sky brightness at Paranal (Patat 2003): <a href="https://arxiv.org/abs/astro-ph/0303470" target="_blank" rel="noopener">arxiv.org</a></li><li>Apparent magnitudes of familiar objects: <a href="https://en.wikipedia.org/wiki/Apparent_magnitude" target="_blank" rel="noopener">en.wikipedia.org</a></li></ul>
+  </details>
 </section>
 </main>
 
-<footer>
-  <p><b style="color:var(--ink);font-weight:500">Telescope Atlas</b>, figures as of 5 December 2026. Numbers are published figures unless marked <span class="est">≈</span>, which means worked out from published parts. Pictures in the Sharpness, Depth and Challenges views are simulated from the model, not real images.</p>
-  <details class="more"><summary>Sources</summary><ul><li>Eye: <a href="https://en.wikipedia.org/wiki/Visual_acuity" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Eye: <a href="https://en.wikipedia.org/wiki/Limiting_magnitude" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Backyard: <a href="https://en.wikipedia.org/wiki/Dobsonian_telescope" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Backyard: <a href="https://en.wikipedia.org/wiki/Dawes%27_limit" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Hubble: <a href="https://science.nasa.gov/mission/hubble/" target="_blank" rel="noopener">science.nasa.gov</a></li><li>Hubble: <a href="https://www.stsci.edu/hst" target="_blank" rel="noopener">stsci.edu</a></li><li>Hubble: <a href="https://hst-docs.stsci.edu/acsihb" target="_blank" rel="noopener">hst-docs.stsci.edu</a></li><li>Hubble: <a href="https://hst-docs.stsci.edu/wfc3ihb" target="_blank" rel="noopener">hst-docs.stsci.edu</a></li><li>Hubble: <a href="https://en.wikipedia.org/wiki/Hubble_Space_Telescope" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Webb: <a href="https://science.nasa.gov/mission/webb/" target="_blank" rel="noopener">science.nasa.gov</a></li><li>Webb: <a href="https://jwst-docs.stsci.edu/" target="_blank" rel="noopener">jwst-docs.stsci.edu</a></li><li>Webb: <a href="https://en.wikipedia.org/wiki/James_Webb_Space_Telescope" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Chandra: <a href="https://chandra.harvard.edu/about/specs.html" target="_blank" rel="noopener">chandra.harvard.edu</a></li><li>Chandra: <a href="https://cxc.harvard.edu/proposer/POG/" target="_blank" rel="noopener">cxc.harvard.edu</a></li><li>Chandra: <a href="https://en.wikipedia.org/wiki/Chandra_X-ray_Observatory" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Fermi: <a href="https://fermi.gsfc.nasa.gov/science/instruments/table1-1.html" target="_blank" rel="noopener">fermi.gsfc.nasa.gov</a></li><li>Fermi: <a href="https://en.wikipedia.org/wiki/Fermi_Gamma-ray_Space_Telescope" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Euclid: <a href="https://www.esa.int/Science_Exploration/Space_Science/Euclid" target="_blank" rel="noopener">esa.int</a></li><li>Euclid: <a href="https://www.euclid-ec.org/" target="_blank" rel="noopener">euclid-ec.org</a></li><li>Euclid: <a href="https://en.wikipedia.org/wiki/Euclid_(spacecraft)" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Roman: <a href="https://www.nasa.gov/news-release/nasas-dark-universe-seeking-nancy-grace-roman-space-telescope-launches/" target="_blank" rel="noopener">nasa.gov</a></li><li>Roman: <a href="https://science.nasa.gov/blogs/roman/2026/09/15/nasa-activates-romans-primary-instrument-checks-out-coronagraph/" target="_blank" rel="noopener">science.nasa.gov</a></li><li>Roman: <a href="https://roman.gsfc.nasa.gov/science/WFI_technical.html" target="_blank" rel="noopener">roman.gsfc.nasa.gov</a></li><li>Roman: <a href="https://roman-docs.stsci.edu/" target="_blank" rel="noopener">roman-docs.stsci.edu</a></li><li>Gaia: <a href="https://www.esa.int/Science_Exploration/Space_Science/Gaia/Gaia_factsheet" target="_blank" rel="noopener">esa.int</a></li><li>Gaia: <a href="https://www.cosmos.esa.int/web/gaia/science-performance" target="_blank" rel="noopener">cosmos.esa.int</a></li><li>Gaia: <a href="https://www.cosmos.esa.int/web/gaia/release" target="_blank" rel="noopener">cosmos.esa.int</a></li><li>Gaia: <a href="https://en.wikipedia.org/wiki/Gaia_(spacecraft)" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>TESS: <a href="https://tess.mit.edu/science/" target="_blank" rel="noopener">tess.mit.edu</a></li><li>TESS: <a href="https://heasarc.gsfc.nasa.gov/docs/tess/observing-technical.html" target="_blank" rel="noopener">heasarc.gsfc.nasa.gov</a></li><li>TESS: <a href="https://en.wikipedia.org/wiki/Transiting_Exoplanet_Survey_Satellite" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Planck: <a href="https://arxiv.org/abs/1807.06205" target="_blank" rel="noopener">arxiv.org</a></li><li>Planck: <a href="https://en.wikipedia.org/wiki/Planck_(spacecraft)" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Keck: <a href="https://keckobservatory.org/about/telescopes-instrumentation/" target="_blank" rel="noopener">keckobservatory.org</a></li><li>Keck: <a href="https://www2.keck.hawaii.edu/optics/lgsao/" target="_blank" rel="noopener">www2.keck.hawaii.edu</a></li><li>Keck: <a href="https://en.wikipedia.org/wiki/W._M._Keck_Observatory" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>VLT: <a href="https://www.eso.org/public/teles-instr/paranal-observatory/vlt/" target="_blank" rel="noopener">eso.org</a></li><li>VLT: <a href="https://www.eso.org/sci/facilities/paranal/astroclimate/site.html" target="_blank" rel="noopener">eso.org</a></li><li>VLT: <a href="https://en.wikipedia.org/wiki/Very_Large_Telescope" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Rubin: <a href="https://rubinobservatory.org/" target="_blank" rel="noopener">rubinobservatory.org</a></li><li>Rubin: <a href="https://arxiv.org/abs/0805.2366" target="_blank" rel="noopener">arxiv.org</a></li><li>Rubin: <a href="https://en.wikipedia.org/wiki/Vera_C._Rubin_Observatory" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>ELT: <a href="https://elt.eso.org/" target="_blank" rel="noopener">elt.eso.org</a></li><li>ELT: <a href="https://www.eso.org/public/news/eso2504/" target="_blank" rel="noopener">eso.org</a></li><li>ELT: <a href="https://en.wikipedia.org/wiki/Extremely_Large_Telescope" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>GMT: <a href="https://giantmagellan.org/" target="_blank" rel="noopener">giantmagellan.org</a></li><li>GMT: <a href="https://en.wikipedia.org/wiki/Giant_Magellan_Telescope" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>ALMA: <a href="https://www.almaobservatory.org/en/about-alma/" target="_blank" rel="noopener">almaobservatory.org</a></li><li>ALMA: <a href="https://almascience.org/" target="_blank" rel="noopener">almascience.org</a></li><li>ALMA: <a href="https://en.wikipedia.org/wiki/Atacama_Large_Millimeter_Array" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>VLA: <a href="https://science.nrao.edu/facilities/vla/docs/manuals/oss/performance/resolution" target="_blank" rel="noopener">science.nrao.edu</a></li><li>VLA: <a href="https://science.nrao.edu/facilities/vla/docs/manuals/oss/performance/fov" target="_blank" rel="noopener">science.nrao.edu</a></li><li>VLA: <a href="https://en.wikipedia.org/wiki/Very_Large_Array" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>FAST: <a href="https://arxiv.org/abs/2002.01786" target="_blank" rel="noopener">arxiv.org</a></li><li>FAST: <a href="https://en.wikipedia.org/wiki/Five-hundred-meter_Aperture_Spherical_Telescope" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>FAST: <a href="https://www.thestar.com.my/aseanplus/aseanplus-news/2026/09/24/china039s-fast-telescope-discovers-over-1300-pulsars-in-decade-of-operation" target="_blank" rel="noopener">thestar.com.my</a></li><li>EHT: <a href="https://eventhorizontelescope.org/" target="_blank" rel="noopener">eventhorizontelescope.org</a></li><li>EHT: <a href="https://eventhorizontelescope.org/array" target="_blank" rel="noopener">eventhorizontelescope.org</a></li><li>EHT: <a href="https://www.eso.org/public/news/eso1907/" target="_blank" rel="noopener">eso.org</a></li><li>SKA: <a href="https://www.skao.int/en/science-users/118/ska-telescope-specifications" target="_blank" rel="noopener">skao.int</a></li><li>SKA: <a href="https://www.skao.int/en/explore/telescopes/ska-low" target="_blank" rel="noopener">skao.int</a></li><li>SKA: <a href="https://www.skao.int/en/explore/telescopes/ska-mid" target="_blank" rel="noopener">skao.int</a></li><li>Depth check: Hubble Ultra Deep Field, 775 nm: <a href="https://arxiv.org/abs/astro-ph/0607632" target="_blank" rel="noopener">arxiv.org</a></li><li>Depth check: Hubble UDF12, 1.6 µm: <a href="https://arxiv.org/abs/1212.1448" target="_blank" rel="noopener">arxiv.org</a></li><li>Depth check: Webb NIRCam, 2 µm, 10 ks: <a href="https://jwst-docs.stsci.edu/jwst-near-infrared-camera/nircam-performance/nircam-sensitivity" target="_blank" rel="noopener">jwst-docs.stsci.edu</a></li><li>Depth check: Webb JADES deepest, 2.8 µm: <a href="https://arxiv.org/abs/2306.02465" target="_blank" rel="noopener">arxiv.org</a></li><li>Depth check: Euclid Wide Survey, visible: <a href="https://arxiv.org/abs/2108.01201" target="_blank" rel="noopener">arxiv.org</a></li><li>Depth check: VLT HAWK-I deep field, 2.2 µm: <a href="https://arxiv.org/abs/1409.7082" target="_blank" rel="noopener">arxiv.org</a></li><li>Depth check: Subaru HSC Wide survey, 770 nm: <a href="https://arxiv.org/abs/2108.13045" target="_blank" rel="noopener">arxiv.org</a></li><li>Atmosphere: half-absorption altitude by wavelength (University of Rochester): <a href="https://www.pas.rochester.edu/~blackman/ast104/windows.html" target="_blank" rel="noopener">pas.rochester.edu</a></li><li>Record galaxy MoM-z14, redshift 14.44 (STScI, 28 January 2026): <a href="https://www.stsci.edu/contents/news-releases/2026/news-2026-107" target="_blank" rel="noopener">stsci.edu</a></li><li>Seeing at Las Campanas and Armazones (GMT and TMT site testing): <a href="https://en.wikipedia.org/wiki/Astronomical_seeing" target="_blank" rel="noopener">en.wikipedia.org</a></li><li>Sky brightness at Paranal (Patat 2003): <a href="https://arxiv.org/abs/astro-ph/0303470" target="_blank" rel="noopener">arxiv.org</a></li><li>Apparent magnitudes of familiar objects: <a href="https://en.wikipedia.org/wiki/Apparent_magnitude" target="_blank" rel="noopener">en.wikipedia.org</a></li></ul></details>
-</footer>
-</div>
+<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v1.1, updated 23 Dec 2026</span></footer>
 
 <script>
 /* Telescope Atlas data. Figures as of 5 December 2026.
@@ -1013,9 +1154,14 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('ta_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('ta_' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
 };
+// Units carry over to Rocket Atlas, which reads the same key
+const shared = {
+  get(k, d) { try { return localStorage.getItem('atlas.' + k) || store.get(k, d); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('atlas.' + k, v); } catch (e) { /* private mode */ } }
+};
 const S = {
-  view: 'lineup', units: store.get('units', 'metric'), lesson: -1,
-  lu: { kind: 'mirror', sort: 'size', sel: 'jwst' },
+  view: 'lineup', units: shared.get('units', 'metric'), lesson: -1,
+  lu: { kind: 'large', sort: 'size', sel: 'jwst' },
   sh: { target: 'double', a: 'hubble', b: 'keck', lam: 5.5e-7, sep: 0.1, air: true, ao: true },
   fd: { picks: ['hubble', 'jwst', 'euclid', 'rubin'], zoom: 14, cam: 'rubin', scale: 0.2 },
   dp: { tel: 'hubble', band: 'vis', t: 3600 },
@@ -1032,7 +1178,7 @@ function sig(x, n) {
   return r.toLocaleString('en-US', { maximumFractionDigits: Math.min(d, 6) });
 }
 // Words for what limits sharpness.
-const LIMIT_WORDS = { diffraction: 'set by its mirror size (diffraction)', air: 'set by the air (seeing)', 'adaptive optics': 'with adaptive optics', 'partly corrected air': 'adaptive optics, partly corrected', optics: 'set by its optics and detector', baseline: 'set by the spread of its dishes', eye: 'set by the eye' };
+const LIMIT_WORDS = { diffraction: 'limited by mirror size', air: 'limited by the air', 'adaptive optics': 'adaptive optics', 'partly corrected air': 'adaptive optics, partly', optics: 'limited by its optics', baseline: 'limited by dish spread', eye: 'limited by the eye' };
 const grp = t => GROUPS.find(g => g.id === t.group);
 const gcss = t => grp(t).css;
 function fmtAngle(as, n) {
@@ -1077,7 +1223,7 @@ function fmtTime(s) {
   if (s < 86400 * 2) return sig(s / 3600, 2) + ' h';
   return sig(s / 86400, 2) + ' days';
 }
-const est = (t, f) => t.est && t.est[f] ? ` <span class="est" title="${esc('Worked out: ' + t.est[f])}">≈</span>` : '';
+const est = (t, f) => t.est && t.est[f] ? `<span class="est" title="${esc('Worked out: ' + t.est[f])}">≈</span> ` : '';
 
 /* telescope helpers */
 function iq(t, lam, o) { return O.imageQuality(t, lam, o); }
@@ -1107,20 +1253,21 @@ const drawers = new Map();
 const ro = new ResizeObserver(entries => { for (const e of entries) { const f = drawers.get(e.target); if (f) f(); } });
 function onSize(el, f) { if (!drawers.has(el)) ro.observe(el); drawers.set(el, f); f(); }
 
-// Phone tables: label each stacked cell with its column header.
-new MutationObserver(() => { for (const c of $$('.stack td:not([data-l])')) { let i = 0, p = c; while ((p = p.previousElementSibling)) i += p.colSpan; const h = c.closest('table').querySelector('thead tr'); c.dataset.l = h && h.cells[i] ? h.cells[i].textContent : ''; } }).observe(document.body, { childList: true, subtree: true });
-
 /* routing */
-const VIEWS = ['lineup', 'sharpness', 'field', 'depth', 'light', 'compare', 'challenges'];
+const VIEWS = ['lineup', 'compare', 'sharpness', 'field', 'depth', 'light', 'challenges'];
 const RENDER = {};
 function show(v) {
   if (!VIEWS.includes(v)) v = 'lineup';
   S.view = v;
   for (const id of VIEWS) $('#v-' + id).hidden = id !== v;
-  for (const a of $$('#tabs a')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false');
-  const cur = $(`#tabs a[href="#${v}"]`); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  for (const a of $$('.views a')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false');
+  const cur = $(`.views a[href="#${v}"]`); if (cur) { const n = cur.parentElement; n.scrollLeft = Math.max(0, cur.offsetLeft - n.offsetLeft - n.clientWidth + cur.offsetWidth + 40); }
   RENDER[v] && RENDER[v]();
+  fills();
 }
+// The filled part of every slider
+function fills() { for (const r of $$('input[type=range]')) r.style.setProperty('--fill', (r.value - r.min) / (r.max - r.min) * 100 + '%'); }
+for (const ev of ['input', 'click', 'change']) document.addEventListener(ev, fills);
 function go(v) { if (location.hash === '#' + v) show(v); else location.hash = v; }
 window.addEventListener('hashchange', () => show(location.hash.slice(1)));
 
@@ -1136,35 +1283,19 @@ function opts(id, get, set) {
 const logPos = (v, lo, hi) => Math.round(1000 * Math.log(v / lo) / Math.log(hi / lo));
 const logVal = (p, lo, hi) => lo * Math.pow(hi / lo, p / 1000);
 
-/* units menu */
-function paintUnits() { for (const b of $$('#units-menu button')) b.setAttribute('aria-pressed', String(b.dataset.u === S.units)); }
-$('#units-menu').addEventListener('click', e => {
-  const b = e.target.closest('button[data-u]'); if (!b) return;
-  S.units = b.dataset.u; store.set('units', S.units); paintUnits(); $('#units-menu').open = false; show(S.view);
-});
-document.addEventListener('click', e => { const m = $('#units-menu'); if (m.open && !m.contains(e.target)) m.open = false; });
-paintUnits();
+/* units */
+const paintUnits = opts('units', () => S.units, v => { S.units = v; shared.set('units', v); $('.menu').open = false; show(S.view); });
+document.addEventListener('click', e => { const m = $('.menu'); if (m.open && !m.contains(e.target)) m.open = false; });
+const STCLS = { operating: 'active', building: 'dev', commissioning: 'dev', retired: 'retired' };
+const pill = t => `<span class="status st-${STCLS[t.status]}"><i></i>${esc(statusWord(t))}</span>`;
+const dot = t => `<i class="dot" style="background:${gcss(t)}"></i>`;
+const wide = (k, v) => `<div class="fact wide"><span>${k}</span><b>${v}</b></div>`;
 
 function telOptions(sel, list, current) {
   sel.innerHTML = list.map(t => `<option value="${t.id}" ${t.id === current ? 'selected' : ''}>${esc(t.short)}${t.status === 'building' ? ' (being built)' : t.status === 'retired' ? ' (retired)' : ''}</option>`).join('');
 }
 
 /* ---------- lineup: mirrors and dishes to one scale ---------- */
-const DOORS = [
-  { v: 'lineup', anchor: 'lu-fig', b: 'Size', s: 'How much light does it catch?', icon: '<circle cx="18" cy="38" r="6"/><circle cx="44" cy="34" r="10"/><circle cx="82" cy="29" r="15"/>' },
-  { v: 'sharpness', b: 'Sharpness', s: 'How fine a detail can it see?', icon: '<circle cx="26" cy="30" r="12" opacity=".35" fill="#fff" stroke="none"/><circle cx="36" cy="30" r="12" opacity=".35" fill="#fff" stroke="none"/><circle cx="70" cy="30" r="3.2" fill="#fff" stroke="none"/><circle cx="88" cy="30" r="3.2" fill="#fff" stroke="none"/>' },
-  { v: 'field', b: 'Field', s: 'How much sky in one shot?', icon: '<rect x="8" y="6" width="94" height="48" rx="2"/><circle cx="34" cy="30" r="11"/><rect x="62" y="20" width="22" height="16"/>' },
-  { v: 'depth', b: 'Depth', s: 'How faint can it go?', icon: '<circle cx="18" cy="30" r="5" fill="#fff" stroke="none"/><circle cx="42" cy="30" r="4" fill="#fff" opacity=".7" stroke="none"/><circle cx="62" cy="30" r="3" fill="#fff" opacity=".45" stroke="none"/><circle cx="78" cy="30" r="2.2" fill="#fff" opacity=".28" stroke="none"/><circle cx="92" cy="30" r="1.6" fill="#fff" opacity=".16" stroke="none"/>' },
-  { v: 'light', b: 'Light', s: 'Which kind of light?', icon: '<path d="M6 30c6-16 12-16 18 0s12 16 18 0 9-12 13 0 7 9 10 0 5-7 7 0 4 5 6 0 3-4 5 0 3 3 4 0 2-2 3 0"/>' },
-  { v: 'light', anchor: 'lt-fig', b: 'Place', s: 'Why the ground, or space?', icon: '<path d="M4 54 30 22 44 38 56 26 82 54Z"/><path d="M18 14c22-14 62-14 86 4" stroke-dasharray="3 3"/><circle cx="96" cy="12" r="3" fill="#fff" stroke="none"/>' }
-];
-$('#doors').innerHTML = DOORS.map(d => `<a class="door" href="#${d.v}" data-anchor="${d.anchor || ''}"><svg viewBox="0 0 110 60" fill="none" stroke="var(--acc)" stroke-width="1.6" aria-hidden="true">${d.icon.replace(/#fff/g, 'var(--acc)')}</svg><b>${d.b}</b><span>${d.s}</span></a>`).join('');
-$('#doors').addEventListener('click', e => {
-  const a = e.target.closest('a.door'); if (!a || !a.dataset.anchor) return;
-  if (a.getAttribute('href') === '#lineup') { e.preventDefault(); $('#' + a.dataset.anchor).scrollIntoView({ behavior: 'smooth' }); }
-  else setTimeout(() => { const el = $('#' + a.dataset.anchor); el && el.scrollIntoView({ behavior: 'smooth' }); }, 60);
-});
-
 // Extent of the drawn shape in metres (the widest dimension).
 function extent(t) {
   const sh = t.shape;
@@ -1192,7 +1323,7 @@ function hexGrid(cx, cy, s, flat, keep) {
 }
 // One face-on drawing, centred on (cx, cy), at s pixels per metre.
 function shapeSVG(t, cx, cy, s, small) {
-  const sh = t.shape, c = gcss(t), fill = `fill="${c}" fill-opacity=".85"`;
+  const sh = t.shape, c = gcss(t), fill = `fill="${c}" fill-opacity="1"`;
   const r = (t.D || 0) / 2 * s;
   const tiny = extent(t) * s < 3;
   if (tiny && sh.t !== 'globe') return `<circle cx="${cx}" cy="${cy}" r="2" fill="${c}"/>${small ? '' : `<circle cx="${cx}" cy="${cy}" r="9" fill="none" stroke="${c}" stroke-dasharray="2 2.5"/>`}`;
@@ -1221,7 +1352,7 @@ function shapeSVG(t, cx, cy, s, small) {
     }
     case 'rubin': {
       const ro2 = sh.outer / 2 * s, ri = sh.inner / 2 * s, r3 = sh.m3 / 2 * s * 0.96;
-      return `<circle cx="${cx}" cy="${cy}" r="${(ro2 + ri) / 2}" fill="none" stroke="${c}" stroke-opacity=".85" stroke-width="${ro2 - ri}"/><circle cx="${cx}" cy="${cy}" r="${r3}" fill="${c}" fill-opacity=".4"/><circle cx="${cx}" cy="${cy}" r="${0.6 * s}" fill="var(--bg)"/>`;
+      return `<circle cx="${cx}" cy="${cy}" r="${(ro2 + ri) / 2}" fill="none" stroke="${c}"  stroke-width="${ro2 - ri}"/><circle cx="${cx}" cy="${cy}" r="${r3}" fill="${c}" fill-opacity=".4"/><circle cx="${cx}" cy="${cy}" r="${0.6 * s}" fill="var(--bg)"/>`;
     }
     case 'nested':
       return sh.shells.map(d => `<circle cx="${cx}" cy="${cy}" r="${d / 2 * s}" fill="none" stroke="${c}" stroke-width="${Math.max(1.2, 0.035 * s)}"/>`).join('');
@@ -1271,76 +1402,73 @@ function sizeLabel(t) {
   return (t.twin ? t.twin + ' × ' : '') + fmtLen(t.D, 3);
 }
 
-const MAG = 8; // how much the small-mirror row is magnified
-function rowSVG(list, s, bigPx) {
-  const minSlot = 62, gap = 10, top = 12, H = bigPx + top + 54, cy = top + bigPx / 2;
-  let x = 34, items = '';
-  for (const t of list) {
-    const ext = t.shape.t === 'globe' ? 56 : extent(t) * s;
-    const w = Math.max(minSlot, ext), cx = x + w / 2, id = t._ref ? t._ref : t.id;
-    const sel = S.lu.sel === id;
-    items += `<g class="lu-item" data-id="${id}" tabindex="0" role="button" aria-label="${esc(t.short)}, ${esc(sizeLabel(t))}">` +
-      `<rect class="lu-hit" x="${x - 3}" y="2" width="${w + 6}" height="${H - 4}" rx="4" fill="${sel ? 'var(--wash)' : 'transparent'}" stroke="${sel ? 'var(--acc)' : 'none'}"/>` +
-      shapeSVG(t, cx, cy, s) +
-      txt(cx, H - 30, t._label || t.short, { a: 'middle', fs: 13.5, w: 500 }) +
-      txt(cx, H - 13, sizeLabel(t), { a: 'middle', fs: 12, mono: true, fill: 'var(--muted)' }) + '</g>';
-    x += w + gap;
-  }
-  const W = x + 4;
-  return { W, H, svg: svgEl(W, H, person(16, cy + 0.9 * s, s) + items) };
-}
+// Three pictures, each at its own scale, with every mirror standing on one ground line
+const KINDS = {
+  large: { step: 10, list: () => T.filter(t => !['array', 'dish'].includes(t.kind) && (extent(t) >= 5 || t.id === 'hubble')) },
+  small: { step: 0.5, list: () => T.filter(t => !['array', 'dish'].includes(t.kind) && extent(t) < 5) },
+  radio: { step: 100, list: () => T.filter(t => ['array', 'dish'].includes(t.kind) || t.id === 'elt') }
+};
+const kindOf = t => ['array', 'dish'].includes(t.kind) ? 'radio' : extent(t) >= 5 ? 'large' : 'small';
+const tallness = t => t.shape.t === 'gaia' ? 1.18 : t.shape.t === 'ellipse' ? t.shape.h : extent(t);
 function sortRow(list) {
   if (S.lu.sort === 'year') return list.sort((a, b) => (a.year || 0) - (b.year || 0));
-  return list.sort((a, b) => extent(a) - extent(b));
+  return list.sort((a, b) => (a.shape.t === 'globe') - (b.shape.t === 'globe') || extent(b) - extent(a));
 }
 function drawLineup() {
-  const mirror = S.lu.kind === 'mirror';
-  let html = '', hint = '';
-  if (mirror) {
-    const all = T.filter(t => !['array', 'dish'].includes(t.kind));
-    const big = sortRow(all.filter(t => extent(t) >= 5).concat([Object.assign({}, byId.hubble, { _ref: 'hubble', _label: 'Hubble' })]));
-    const small = sortRow(all.filter(t => extent(t) < 5));
-    const sB = 200 / 39.3, A = rowSVG(big, sB, 200), B = rowSVG(small, sB * MAG, 2.4 * sB * MAG);
-    html = A.svg + `<p class="label" style="margin:14px 0 4px">The smaller mirrors, drawn ${MAG} times bigger (Hubble appears in both rows)</p>` + B.svg;
-    $('#lu-fig').style.width = Math.max(A.W, B.W) + 'px';
-    hint = `Top row: ${sig(sB, 2)} pixels per metre. The black figure at the left of each row is a person, 1.8 m tall. Dashed rings mark openings too small to see even when magnified: your eye’s 7 mm pupil, a backyard telescope at the top scale.`;
-  } else {
-    const list = sortRow(T.filter(t => ['array', 'dish'].includes(t.kind)).concat([Object.assign({}, byId.elt, { _ref: 'elt', _label: 'ELT, for scale' })]));
-    const g = list.findIndex(t => t.shape.t === 'globe'); if (g >= 0 && S.lu.sort === 'size') list.push(list.splice(g, 1)[0]);
-    const s = 250 / 500, A = rowSVG(list, s, 250);
-    html = A.svg; $('#lu-fig').style.width = A.W + 'px';
-    hint = `Drawn at ${sig(s, 2)} pixels per metre, with a person at the left. Arrays show one dish; the number after × is how many. The Event Horizon Telescope is not to scale: its dishes are spread across the planet.`;
-  }
-  $('#lu-fig').innerHTML = html;
-  $('#lu-hint').textContent = hint;
-  $('#lu-lead').textContent = mirror
-    ? `From your eye’s 7 mm pupil to the ELT’s 39 m mirror. Collecting area grows with the square of the width, so the ELT will gather about ${sig(byId.elt.area / byId.eye.area / 1e6, 2)} million times more light than your eye. Tap any mirror.`
-    : `Radio waves are millions of times longer than visible light, so radio dishes must be huge to see any detail. Arrays get around that by spreading many dishes across kilometres. Tap any dish.`;
+  const box = $('#lu-scroll'), H = box.clientHeight, bw = box.clientWidth; if (!bw) return;
+  const kind = KINDS[S.lu.kind], list = sortRow(kind.list()), radio = S.lu.kind === 'radio';
+  const top = 26, bottom = 56, plotH = H - top - bottom, y0 = top + plotH, minSlot = 78, gap = 16;
+  const slots = s => list.map(t => Math.max(minSlot, t.shape.t === 'globe' ? 60 : extent(t) * s) + gap);
+  const total = s => slots(s).reduce((a, b) => a + b, 0) + 90;
+  let s = plotH / Math.max(...list.map(tallness));
+  // shrink a little if that is all it takes to fit without scrolling
+  for (let k = 1; k > 0.62 && total(s) > bw; k -= 0.02) if (total(s * 0.62) <= bw) s *= 0.98; else break;
+  const W = Math.max(bw, total(s)), sl = slots(s), maxM = plotH / s;
+  let x = (W - total(s)) / 2, g = '';
+  for (let m = 0; m <= maxM + 1e-6; m += kind.step) g += `<line x1="0" x2="${W}" y1="${y0 - m * s}" y2="${y0 - m * s}" stroke="var(--line)" ${m ? 'stroke-dasharray="2 5"' : ''}/>`;
+  let items = '';
+  list.forEach((t, i) => {
+    const cx = x + sl[i] / 2, sel = S.lu.sel === t.id, globe = t.shape.t === 'globe';
+    const h = globe ? 52 : Math.max(tallness(t) * s, 4), w = globe ? 52 : Math.max(extent(t) * s, 4);
+    items += `<g class="lu-item" data-id="${t.id}" tabindex="0" role="button" aria-label="${esc(t.short)}, ${esc(sizeLabel(t))}">` +
+      `<rect class="hit" x="${x + 2}" y="${top - 10}" width="${sl[i] - 4}" height="${plotH + 58}" fill="transparent"/>` +
+      (sel ? `<rect x="${cx - w / 2 - 7}" y="${y0 - h - 7}" width="${w + 14}" height="${h + 14}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 4" pointer-events="none"/>` : '') +
+      shapeSVG(t, cx, y0 - h / 2, s, true) +
+      txt(cx, y0 + 26, t.short, { a: 'middle', fs: 13, w: sel ? 500 : 400, fill: sel ? 'var(--ink)' : 'var(--muted)' }) +
+      txt(cx, y0 + 43, sizeLabel(t), { a: 'middle', fs: 12, fill: 'var(--muted)' }) + '</g>';
+    x += sl[i];
+  });
+  const px = x + 45;
+  items += person(px, y0, s) + txt(px, y0 + 26, 'A person', { a: 'middle', fs: 13, fill: 'var(--muted)' });
+  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Mirrors and dishes drawn to one scale, with a person for size">${g}<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--faint)" stroke-width="1.5"/>${items}</svg>`;
+  const u = S.units === 'us' ? 3.28084 : 1; let ax = '';
+  for (let m = 0; m <= maxM + 1e-6; m += kind.step) ax += txt(38, y0 - m * s + 4, sig(m * u, m * u >= 100 ? 3 : 2), { a: 'end', fs: 12, fill: 'var(--muted)' });
+  $('#lu-axis').innerHTML = `<svg width="44" height="${H}" aria-hidden="true">${ax}${txt(38, y0 + 26, u === 1 ? 'm' : 'ft', { a: 'end', fs: 12, fill: 'var(--muted)' })}</svg>`;
 }
-function legend() {
-  return GROUPS.map(g => `<span><i class="chip-dot" style="background:${g.css}"></i>${g.name}</span>`).join('');
+function legend(list) {
+  const has = new Set((list || T).map(t => t.group));
+  return GROUPS.filter(g => has.has(g.id)).map(g => `<span><i style="background:${g.css}"></i>${g.name}</span>`).join('');
 }
-$('#lu-legend').innerHTML = legend();
-$('#lu-fig').addEventListener('click', e => { const g = e.target.closest('.lu-item'); if (g) { S.lu.sel = g.dataset.id; drawLineup(); drawDetail(); } });
-$('#lu-fig').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.lu-item')) { e.preventDefault(); S.lu.sel = e.target.closest('.lu-item').dataset.id; drawLineup(); drawDetail(); const el = $(`.lu-item[data-id="${S.lu.sel}"]`); el && el.focus(); } });
-opts('lu-kind', () => S.lu.kind, v => { S.lu.kind = v; if (v === 'radio' && !['array', 'dish'].includes(byId[S.lu.sel].kind)) S.lu.sel = 'alma'; if (v === 'mirror' && ['array', 'dish'].includes(byId[S.lu.sel].kind)) S.lu.sel = 'jwst'; drawLineup(); drawDetail(); });
-opts('lu-sort', () => S.lu.sort, v => { S.lu.sort = v; drawLineup(); });
+for (const b of $$('#lu-kind button')) $('.ct', b).textContent = KINDS[b.dataset.v].list().filter(t => kindOf(t) === b.dataset.v).length;
+function pickTel(id) { S.lu.sel = id; drawLineup(); drawDetail(); }
+$('#lu-scroll').addEventListener('click', e => { const g = e.target.closest('.lu-item'); if (g) pickTel(g.dataset.id); });
+$('#lu-scroll').addEventListener('keydown', e => { const g = e.target.closest('.lu-item'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const id = g.dataset.id; pickTel(id); const el = $(`.lu-item[data-id="${id}"]`); el && el.focus(); } });
+const paintKind = opts('lu-kind', () => S.lu.kind, v => { S.lu.kind = v; if (!KINDS[v].list().some(t => t.id === S.lu.sel)) S.lu.sel = { large: 'jwst', small: 'hubble', radio: 'alma' }[v]; RENDER.lineup(); });
+$('#lu-sort').addEventListener('change', e => { S.lu.sort = e.target.value; drawLineup(); });
 
 /* small pictures for the detail card */
 function miniField(t) {
   const f = mainField(t);
-  if (!f) return `<p class="cap">${t.id === 'eht' ? 'It maps one tiny object at a time, a few millionths of a degree across.' : 'Your eye takes in a huge sweep of sky, but sees sharply only in the middle few degrees.'}</p>`;
+  if (!f) return '';
   const W = 260, H = 130, moonDeg = O.MOON_DIAM_DEG;
   const fw = f.w || f.d || Math.sqrt(f.deg2), fh = f.h || f.d || Math.sqrt(f.deg2);
   const span = Math.max(moonDeg * 1.25, fw * 1.15, fh * 1.15);
   const k = Math.min((W - 20) / span, (H - 20) / span);
   const cx = W / 2, cy = H / 2;
-  let fp = footprint(f, cx, cy, k, 'var(--acc)', 1.6);
+  let fp = footprint(f, cx, cy, k, 'var(--mark)', 1.6);
   const mr = moonDeg / 2 * k;
-  const g = `<rect width="${W}" height="${H}" rx="3" fill="var(--sky)"/><circle cx="${cx}" cy="${cy}" r="${Math.max(mr, 0.8)}" fill="#c9ccd3" fill-opacity=".85"/>${fp}`;
-  const n = O.fullMoons(f.deg2);
-  const cap = n >= 1 ? `${f.inst}: ${fmtArea2(f.deg2)}, about ${sig(n, 2)} full Moons.` : `${f.inst}: ${fmtArea2(f.deg2)}, ${sig(1 / n, 2)} of them would fit in the full Moon.`;
-  return svgEl(W, H, g) + `<p class="cap">${esc(cap)}</p>`;
+  const g = `<rect width="${W}" height="${H}" fill="var(--sky)"/><circle cx="${cx}" cy="${cy}" r="${Math.max(mr, 0.8)}" fill="#c9ccd3" fill-opacity=".85"/>${fp}`;
+  return svgEl(W, H, g);
 }
 // Draw a camera footprint centred at (cx, cy), k pixels per degree.
 function footprint(f, cx, cy, k, col, sw) {
@@ -1378,64 +1506,69 @@ function footprint(f, cx, cy, k, col, sw) {
   }
   return '';
 }
-function miniSpectrum(t, W) {
-  W = W || 300; const H = 46, lo = -18, hi = 1.3;
+function miniSpectrum(t) {
+  const W = 260, H = 130, lo = -18, hi = 1.3;
   const X = l => (Math.log10(l) - lo) / (hi - lo) * W;
   let g = '';
   for (const b of BANDS) {
     const col = b.id === 'uv' ? 'var(--b-xray)' : b.id === 'ir' ? 'var(--b-ir)' : b.id === 'vis' ? 'var(--b-vis)' : b.id === 'gamma' ? 'var(--b-gamma)' : b.id === 'xray' ? 'var(--b-xray)' : 'var(--b-radio)';
-    g += `<rect x="${X(b.from)}" y="18" width="${X(b.to) - X(b.from)}" height="6" fill="${col}" opacity="${b.id === 'uv' ? 0.35 : 0.55}"/>`;
+    g += `<rect x="${X(b.from)}" y="50" width="${X(b.to) - X(b.from)}" height="12" fill="${col}" opacity="${b.id === 'uv' ? 0.35 : 0.55}"/>`;
   }
   const x0 = X(t.lam[0]), x1 = Math.max(X(t.lam[1]), x0 + 3);
-  g += `<rect x="${x0}" y="12" width="${x1 - x0}" height="18" rx="2" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
-  g += txt(0, 44, 'gamma rays', { fs: 11, fill: 'var(--muted)' }) + txt(X(5.5e-7), 44, 'visible', { fs: 11, fill: 'var(--muted)', a: 'middle' }) + txt(W, 44, 'radio', { fs: 11, fill: 'var(--muted)', a: 'end' });
+  g += `<rect x="${x0}" y="40" width="${x1 - x0}" height="32" fill="none" stroke="var(--ink)" stroke-width="1.8"/>`;
+  g += txt(0, 92, 'gamma', { fs: 11, fill: 'var(--muted)' }) + txt(X(5.5e-7), 92, 'visible', { fs: 11, fill: 'var(--muted)', a: 'middle' }) + txt(W, 92, 'radio', { fs: 11, fill: 'var(--muted)', a: 'end' });
   return svgEl(W, H, g);
 }
 
+// One row of the data sheet: where this telescope sits among all of them, on a log scale, better to the right
+function factRow(label, t, val, text, better) {
+  const v = val(t); if (v == null) return `<div class="fact"><span>${label}</span><b class="na">${text}</b></div>`;
+  const all = TELS.concat(TELS.includes(t) ? [] : [t]).map(val).filter(x => x != null), sgn = better === 'min' ? -1 : 1;
+  const l = all.map(x => sgn * Math.log10(x)), lo = Math.min(...l), hi = Math.max(...l), at = x => ((sgn * Math.log10(x) - lo) / (hi - lo) * 100).toFixed(1) + '%';
+  const rank = all.filter(x => sgn * x > sgn * v).length + 1, ord = rank + (rank > 3 && rank < 21 ? 'th' : ['th', 'st', 'nd', 'rd'][rank % 10] || 'th');
+  return `<div class="fact"><span>${label}</span><b>${text}</b><div class="strip" title="Every telescope, best at the right; each step is a multiple">${all.map(x => `<i style="left:${at(x)}"></i>`).join('')}<b style="left:${at(v)}"></b></div><small>${ord}</small></div>`;
+}
+const firstLine = s => { const m = s.match(/^.*?[.:;](?= )/); return m && m[0].length > 28 ? m[0].replace(/[:;]$/, '.') : s; };
 function drawDetail() {
   const t = byId[S.lu.sel]; if (!t) return;
-  const h = headline(t), moonM = O.sizeAtMoon(h.fwhm), f = mainField(t);
-  const areaTxt = t.area == null ? 'Not one number: the dishes differ in size' :
-    `${fmtM2(t.area)}${t.twin ? ' each' : ''}${est(t, 'area')}${t.areaNote ? ` <span class="why">(${esc(t.areaNote)})</span>` : ''}` +
-    (t.id !== 'eye' ? `<br><span class="why">${sig(t.area / byId.eye.area, 2)} times your eye${t.twin ? ', per telescope' : ''}</span>` : '');
-  const rows = [
-    ['Mirror or dish', `${esc(sizeLabel(t))}. ${esc(t.mirror)}.`],
-    ['Collecting area', areaTxt],
-    ['Light it catches', `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])} <span class="why">(${esc(grp(t).name.toLowerCase())})</span>`],
-    ['Sharpest detail', `${fmtAngle(h.fwhm)} at ${fmtLam(t.lamRef)} <span class="why">(${esc(LIMIT_WORDS[h.limit] || h.limit)})</span>${est(t, 'res')}`],
-    ['Field of view', f ? `${fmtArea2(f.deg2)} <span class="why">(${esc(f.inst)})</span>${f.est ? ` <span class="est" title="${esc(f.est)}">≈</span>` : ''}` : '<span class="why">No camera field: see the note on the right</span>'],
-    ['Where', esc(placeLine(t))],
-    ['Status', `${esc(statusWord(t))}${t.year ? ', ' + esc(t.yearText || yearLine(t)) : ''}. <span class="why">${esc(t.statusNote)}</span>`]
-  ];
-  if (t.cost) rows.push(['Cost', esc(t.cost)]);
-  if (t.published && t.published.length) rows.push(['Depth, published', t.published.map(esc).join('<br>')]);
-  if (t.famous && t.famous.length) rows.push(['Known for', t.famous.map(esc).join('<br>')]);
+  const h = headline(t), f = mainField(t), field = miniField(t);
   const src = (t.src || []).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}</a>`).join(', ');
-  const moonTxt = t.kind === 'eye' ? 'about 110 km on the Moon' : fmtLen(moonM, 2) + ' on the Moon';
+  const more = [['Mirror or dish', esc(t.mirror)], ['Where', esc(placeLine(t))], ['Status', `${t.year ? esc(t.yearText || yearLine(t)).replace(/^./, c => c.toUpperCase()) + '. ' : ''}${esc(t.statusNote)}`]];
+  if (t.cost) more.push(['Cost', esc(t.cost)]);
+  if (t.published && t.published.length) more.push(['Published depth', t.published.map(esc).join('<br>')]);
+  if (t.famous && t.famous.length) more.push(['Known for', t.famous.map(esc).join('<br>')]);
+  if (src) more.push(['Sources', src]);
   $('#lu-detail').innerHTML = `
-    <div>
-      <h3>${esc(t.name)}</h3>
-      <p class="meta">${esc(t.op)}</p>
-      <p class="diff">${esc(t.diff)}</p>
-      <table class="sheet stack"><tbody>${rows.map(([k, v]) => `<tr><td style="width:150px">${k}</td><td>${v}</td></tr>`).join('')}</tbody></table>
-      <p class="note">Sources: ${src || 'see the list at the foot of the page'}.</p>
-      <div class="jump"><a href="#sharpness" data-tel="${t.id}" data-go="sh">See its sharpness</a><a href="#field" data-tel="${t.id}" data-go="fd">See its field</a><a href="#compare" data-tel="${t.id}" data-go="cp">Compare it</a></div>
+    <div class="panel detail">
+      <h2>${esc(t.name)}</h2>
+      <div class="meta">${pill(t)}<span class="mk">${esc(t.op)}</span></div>
+      <p class="blurb">${esc(firstLine(t.diff))}</p>
+      <div class="minis">${field ? `<div>${field}<p>Its view beside the full Moon</p></div>` : ''}<div>${miniSpectrum(t)}<p>The light it catches</p></div></div>
+      <div class="row-acts"><button class="btn" data-go="cp">Compare</button><button class="btn" data-go="sh">Sharpness</button>${f ? '<button class="btn" data-go="fd">Field</button>' : ''}</div>
     </div>
-    <div class="minis">
-      <div class="mini"><h4>Its field of view, against the full Moon</h4>${miniField(t)}</div>
-      <div class="mini"><h4>Its sharpest detail, if it looked at the Moon</h4><div class="big">${moonTxt}</div>
-        <p class="cap">${moonM <= 9.4 ? 'Fine enough to pick out an Apollo landing stage, 9.4 m across with its legs. In practice, no telescope looks at the Moon in this light and with this setup, so treat it as a ruler.' : 'An Apollo landing stage is 9.4 m across with its legs, far too small for this.'} ${t.group !== 'vis' && t.group !== 'ir' ? 'Its own kind of light, not visible light, sets this number.' : ''}</p></div>
-      <div class="mini"><h4>The light it catches</h4>${miniSpectrum(t)}</div>
+    <div class="panel">
+      <div class="facts">
+        ${factRow('Collecting area', t, x => x.area == null ? null : totalArea(x), t.area == null ? '– Dishes differ in size' : est(t, 'area') + fmtM2(totalArea(t)))}
+        ${factRow('Sharpest detail', t, x => headline(x).fwhm, est(t, 'res') + fmtAngle(h.fwhm), 'min')}
+        ${factRow('Field of view', t, x => mainField(x) ? mainField(x).deg2 : null, f ? (f.est ? `<span class="est" title="${esc(f.est)}">≈</span> ` : '') + fmtArea2(f.deg2) : '– One small target at a time')}
+        ${wide('Light', `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}`)}
+        ${wide('Place', t.plat === 'space' ? 'Space' : t.alt ? 'Ground, ' + fmtLen(t.alt, 3) + ' up' : 'Ground')}
+      </div>
+      <details class="more"><summary>More</summary>${firstLine(t.diff) !== t.diff ? `<p>${esc(t.diff)}</p>` : ''}<div class="facts text" style="margin-top:12px">${more.map(([k, v]) => wide(k, v)).join('')}</div></details>
     </div>`;
 }
 $('#lu-detail').addEventListener('click', e => {
-  const a = e.target.closest('a[data-go]'); if (!a) return;
-  const id = a.dataset.tel, g = a.dataset.go;
-  if (g === 'sh') { S.sh.b = id; if (S.sh.a === id) S.sh.a = id === 'hubble' ? 'jwst' : 'hubble'; S.sh.lam = clamp(byId[id].lamRef, 1e-18, 10); S.sh.target = pickTarget(id); }
-  if (g === 'fd') { if (!S.fd.picks.includes(id)) S.fd.picks.push(id); S.fd.zoomTo = id; }
-  if (g === 'cp') { if (!S.cp.picks.includes(id)) { S.cp.picks.push(id); if (S.cp.picks.length > 4) S.cp.picks.shift(); } }
+  const a = e.target.closest('button[data-go]'); if (!a) return;
+  const id = S.lu.sel, g = a.dataset.go;
+  if (g === 'sh') { S.sh.b = id; if (S.sh.a === id) S.sh.a = id === 'hubble' ? 'jwst' : 'hubble'; S.sh.lam = clamp(byId[id].lamRef, 1e-18, 10); S.sh.target = pickTarget(id); go('sharpness'); }
+  if (g === 'fd') { if (!S.fd.picks.includes(id)) S.fd.picks.push(id); S.fd.zoomTo = id; go('field'); }
+  if (g === 'cp') { if (!S.cp.picks.includes(id)) { S.cp.picks.push(id); if (S.cp.picks.length > 4) S.cp.picks.shift(); } go('compare'); }
 });
-RENDER.lineup = () => { drawLineup(); drawDetail(); };
+RENDER.lineup = () => {
+  if (!KINDS[S.lu.kind].list().some(t => t.id === S.lu.sel)) S.lu.kind = kindOf(byId[S.lu.sel]);
+  paintKind(); $('#lu-sort').value = S.lu.sort; $('#lu-legend').innerHTML = legend(KINDS[S.lu.kind].list());
+  onSize($('#lu-scroll'), drawLineup); drawDetail();
+};
 
 /* ---------- sharpness: the same target through two telescopes ---------- */
 const N = 300; // simulated image size in pixels
@@ -1583,7 +1716,7 @@ function blocked(canvas, lines) {
   lines.forEach((l, i) => ctx.fillText(l, N / 2, N / 2 - (lines.length - 1) * 11 + i * 22));
 }
 
-const LAM_PRESETS = [['X-ray, 1 nm', 1e-9], ['Visible, 550 nm', 5.5e-7], ['Near infrared, 2.2 µm', 2.2e-6], ['Millimetre, 1.3 mm', 1.3e-3], ['Radio, 21 cm', 0.21]];
+const LAM_PRESETS = [['X-ray', 1e-9], ['Visible', 5.5e-7], ['Infrared', 2.2e-6], ['Millimetre', 1.3e-3], ['Radio', 0.21]];
 const LAM_LO = 1e-10, LAM_HI = 1;
 function pickTarget(id) { return id === 'eht' ? 'bh' : 'double'; }
 function shQ(t) { return iq(t, S.sh.lam, { air: S.sh.air, ao: S.sh.ao }); }
@@ -1593,7 +1726,7 @@ function renderPane(which) {
   const lam = S.sh.lam;
   if (!seesLam(t, lam)) {
     blocked(canvas, [`${t.short} can’t catch`, `${fmtLam(lam)} light.`, `It sees ${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}.`]);
-    cap.innerHTML = `<span><b>${esc(t.short)}</b></span><span class="label">wrong kind of light</span>`;
+    cap.innerHTML = `<b>–</b><span>wrong light</span>`;
     return null;
   }
   const q = shQ(t);
@@ -1612,7 +1745,7 @@ function renderPane(which) {
   }
   paint(canvas, img, mode, overlay);
   smudgeNote(canvas, q.fwhm, field);
-  cap.innerHTML = `<span><b>${esc(t.short)}</b> ${fmtAngle(q.fwhm)}</span><span class="label">${esc(LIMIT_WORDS[q.limit] || q.limit)}</span>`;
+  cap.innerHTML = `<b>${fmtAngle(q.fwhm)}</b><span>${esc(LIMIT_WORDS[q.limit] || q.limit)}</span>`;
   return { t, q, field };
 }
 function drawSharp() {
@@ -1627,20 +1760,16 @@ function drawSharp() {
   $('#sh-sep-v').textContent = fmtAngle(S.sh.sep);
   paintTarget(); paintAir(); paintAo();
   const A = renderPane('a'), B = renderPane('b');
+  for (const b of $$('#sh-lamp button')) b.setAttribute('aria-pressed', String(Math.abs(Math.log(S.sh.lam / +b.dataset.v)) < 0.01));
   const field = (A || B) ? (A || B).field : null;
-  const sc = S.sh.target !== 'double' ? getScene(S.sh.target) : null;
-  $('#sh-scale').innerHTML = field ? `Each picture is ${fmtAngle(field)} wide: ${sc ? esc(sc.note) : `two equal stars ${fmtAngle(S.sh.sep)} apart`}. ${S.sh.target === 'moon' ? 'The dashed ring marks where the lander is.' : ''}` : '';
-  // readouts
   const cols = [A, B].map((r, i) => r ? r : { t: byId[S.sh[i ? 'b' : 'a']], q: null });
-  const cell = (r, f) => r.q ? f(r) : '<span class="why">wrong light</span>';
-  $('#sh-read').innerHTML = `<div class="table-wrap"><table class="sheet" style="min-width:300px"><thead><tr><th></th><th class="r">${esc(cols[0].t.short)}</th><th class="r">${esc(cols[1].t.short)}</th></tr></thead><tbody>
-    <tr><td>Sharpest detail</td>${cols.map(r => `<td class="r num">${cell(r, r => fmtAngle(r.q.fwhm))}</td>`).join('')}</tr>
-    <tr><td>Same angle on the Moon</td>${cols.map(r => `<td class="r num">${cell(r, r => fmtLen(O.sizeAtMoon(r.q.fwhm), 2))}</td>`).join('')}</tr>
-    <tr><td>A coin, seen from</td>${cols.map(r => `<td class="r num">${cell(r, r => fmtLen(O.coinDistance(r.q.fwhm), 2))}</td>`).join('')}</tr>
-    <tr><td>Sharp core holds</td>${cols.map(r => `<td class="r num">${cell(r, r => r.q.limit === 'air' ? '0%' : r.q.strehl >= 0.999 ? 'all the light' : Math.round(r.q.strehl * 100) + '%')}</td>`).join('')}</tr>
-    </tbody></table></div>
-    <p class="note">The coin is a US quarter, 24 mm across. A detail smaller than the blur is lost.</p>`;
-  $('#sh-formula').innerHTML = cols.map(r => formulaFor(r)).join('<br>');
+  const cell = (r, f) => r.q ? f(r) : '–';
+  $('#sh-read').innerHTML = `<table class="sheet"><thead><tr><th></th><th class="r">${esc(cols[0].t.short)}</th><th class="r">${esc(cols[1].t.short)}</th></tr></thead><tbody>
+    <tr><td>Smallest thing on the Moon</td>${cols.map(r => `<td class="r num">${cell(r, r => fmtLen(O.sizeAtMoon(r.q.fwhm), 2))}</td>`).join('')}</tr>
+    <tr><td>Can see a coin from</td>${cols.map(r => `<td class="r num">${cell(r, r => fmtLen(O.coinDistance(r.q.fwhm), 2))}</td>`).join('')}</tr>
+    ${field ? `<tr><td>Picture width</td><td class="r num" colspan="2">${fmtAngle(field)}</td></tr>` : ''}
+    </tbody></table>${S.sh.target === 'moon' ? '<p class="note">Dashed ring: the Apollo lander.</p>' : ''}`;
+  $('#sh-formula').innerHTML = cols.map(r => `<p>${formulaFor(r)}</p>`).join('');
 }
 function formulaFor(r) {
   const t = r.t, lam = S.sh.lam;
@@ -1656,19 +1785,16 @@ function formulaFor(r) {
   return `${esc(t.short)}: ${d}; adaptive optics puts ${Math.round(q.strehl * 100)}% of the light in that core, on a ${fmtAngle(see)} haze from the air`;
 }
 const paintTarget = opts('sh-target', () => S.sh.target, v => { S.sh.target = v; if (v === 'bh') { S.sh.lam = 1.3e-3; if (!['eht'].includes(S.sh.b)) S.sh.b = 'eht'; S.sh.a = S.sh.a === 'eht' ? 'alma' : S.sh.a; } else if (S.sh.lam > 1e-4 && S.sh.lam === 1.3e-3 && v !== 'double') S.sh.lam = 5.5e-7; drawSharp(); });
-const paintAir = opts('sh-air', () => S.sh.air ? 'on' : 'off', v => { S.sh.air = v === 'on'; drawSharp(); });
-const paintAo = opts('sh-ao', () => S.sh.ao ? 'on' : 'off', v => { S.sh.ao = v === 'on'; drawSharp(); });
+const paintAir = () => { $('#sh-air').checked = S.sh.air; }, paintAo = () => { $('#sh-ao').checked = S.sh.ao; };
+$('#sh-air').addEventListener('change', e => { S.sh.air = e.target.checked; drawSharp(); });
+$('#sh-ao').addEventListener('change', e => { S.sh.ao = e.target.checked; drawSharp(); });
 $('#sh-lam').addEventListener('input', e => { S.sh.lam = logVal(+e.target.value, LAM_LO, LAM_HI); drawSharp(); });
 $('#sh-sep').addEventListener('input', e => { S.sh.sep = logVal(+e.target.value, 1e-5, 200); drawSharp(); });
 $('#sh-a').addEventListener('change', e => { S.sh.a = e.target.value; drawSharp(); drawLadder(); });
 $('#sh-b').addEventListener('change', e => { S.sh.b = e.target.value; drawSharp(); drawLadder(); });
 // wavelength presets beside the slider
-(function () {
-  const row = document.createElement('div'); row.className = 'opts'; row.id = 'sh-lamp'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Wavelength presets');
-  row.innerHTML = LAM_PRESETS.map(([n, l]) => `<button data-v="${l}">${n}</button>`).join('');
-  $('#sh-lam').closest('label').after(row);
-  row.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.sh.lam = +b.dataset.v; drawSharp(); });
-})();
+$('#sh-lamp').innerHTML = LAM_PRESETS.map(([n, l]) => `<button data-v="${l}">${n}</button>`).join('');
+$('#sh-lamp').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.sh.lam = +b.dataset.v; drawSharp(); } });
 
 /* the ladder: every telescope's sharpest detail on one log scale */
 function drawLadder() {
@@ -1681,7 +1807,7 @@ function drawLadder() {
     let g = '';
     ANGLE_TICKS.forEach(([v, lab], i) => { const x = X(v); g += `<line x1="${x}" y1="${top - 6}" x2="${x}" y2="${H - 26}" stroke="var(--line)"/>` + (narrow && i % 2 ? '' : txt(x, H - 10, lab, { a: 'middle', fs: 11.5, fill: 'var(--muted)', mono: true })); });
     const refs = SKY_OBJECTS.filter(o => ['moon', 'jupiter', 'pluto', 'betel', 'm87'].includes(o.id));
-    refs.forEach((o, i) => { const x = X(o.as); g += `<line x1="${x}" y1="${top - 8 - (i % 2) * 16}" x2="${x}" y2="${H - 26}" stroke="var(--faint)" stroke-dasharray="3 3"/>` + txt(x + 3, top - 12 - (i % 2) * 16, narrow ? o.name.split(' ')[0].replace('’s', '') : o.name, { fs: 12, fill: 'var(--muted)' }); });
+    refs.forEach((o, i) => { const x = X(o.as); g += `<line x1="${x}" y1="${top - 8 - (i % 2) * 16}" x2="${x}" y2="${H - 26}" stroke="var(--faint)" stroke-dasharray="3 3"/>` + txt(x + 3, top - 12 - (i % 2) * 16, narrow ? (o.name === 'Full Moon' ? 'Moon' : o.name.split(' ')[0].replace('’s', '')) : o.name, { fs: 12, fill: 'var(--muted)' }); });
     rows.forEach((r, i) => {
       const y = top + i * rh + rh / 2, x = X(r.v), hi2 = r.t.id === S.sh.a || r.t.id === S.sh.b;
       if (hi2) g += `<rect x="0" y="${y - rh / 2 + 1}" width="${W}" height="${rh - 2}" fill="var(--wash)"/>`;
@@ -1691,7 +1817,6 @@ function drawLadder() {
     el.innerHTML = svgEl(W, H, g);
   });
 }
-$('#sh-legend').innerHTML = legend();
 function drawSharpTrust() {
   const rows = [];
   for (const t of T) for (const r of t.res) {
@@ -1699,9 +1824,8 @@ function drawSharpTrust() {
     const m = iq(t, r.lam).fwhm; rows.push({ t, r, m, e: m / r.as - 1 });
   }
   const mean = rows.reduce((a, x) => a + Math.abs(x.e), 0) / rows.length;
-  $('#sh-trust-body').innerHTML = `<p style="max-width:75ch;margin-top:8px">The blur size shown is the width of a star’s image at half its peak brightness. For a mirror in space that is about 1.03 × wavelength ÷ mirror width. The related Rayleigh limit, the gap at which two equal stars just split, is 1.22 × wavelength ÷ width, about 18% larger. Some published figures below use that definition, which is most of why they differ.</p>
-    <p style="max-width:75ch;margin-top:8px">On the ground, the air adds blur that shrinks slowly at longer wavelengths (the site’s median seeing × (wavelength ÷ 500 nm)<sup>−0.2</sup>). Adaptive optics puts a share of the light (the Strehl ratio) back into the sharp core, worked out from each system’s typical leftover error; below 10% the image counts as seeing-limited. Linked dishes reach about 1.2 × wavelength ÷ the widest spread. X-ray, gamma-ray, Gaia, TESS and Planck figures use their published image sizes directly.</p>
-    <p style="max-width:75ch;margin-top:8px">Against ${rows.length} published figures, the model differs by ${Math.round(mean * 100)}% on average.</p>
+  $('#sh-trust-body').innerHTML = `<p>Blur is the width of a star’s image at half its peak: 1.03 × wavelength ÷ mirror width in space, and 1.2 × wavelength ÷ spread for linked dishes. On the ground the air adds its own blur, which adaptive optics partly removes. X-ray, gamma-ray, Gaia, TESS and Planck use their published image sizes.</p>
+    <p>Against ${rows.length} published figures the model is off by ${Math.round(mean * 100)}% on average. Some of those use the Rayleigh limit, about 18% larger.</p>
     <div class="table-wrap"><table class="sheet" style="margin-top:10px"><thead><tr><th>Telescope</th><th>Published figure</th><th class="r">Model</th><th class="r">Published</th><th class="r">Difference</th></tr></thead><tbody>
     ${rows.map(x => `<tr><td>${esc(x.t.short)}</td><td>${esc(x.r.basis)}</td><td class="r num">${fmtAngle(x.m)}</td><td class="r num">${fmtAngle(x.r.as)}</td><td class="r num">${(x.e >= 0 ? '+' : '') + Math.round(x.e * 100)}%</td></tr>`).join('')}</tbody></table></div>`;
 }
@@ -1711,14 +1835,15 @@ RENDER.sharpness = () => { drawSharp(); drawLadder(); drawSharpTrust(); };
 const FIELD_TELS = TELS.filter(t => mainField(t));
 const ZOOM_LO = 10 / 3600, ZOOM_HI = 130; // picture width in degrees
 function fieldPicker() {
-  $('#fd-picks').innerHTML = '<span class="label" style="align-self:center;margin-right:4px">Show</span>' + FIELD_TELS.map(t =>
-    `<button data-id="${t.id}" aria-pressed="${S.fd.picks.includes(t.id)}"><i class="chip-dot" style="background:${gcss(t)}"></i>${esc(t.short)}</button>`).join('');
+  const rows = FIELD_TELS.slice().sort((a, b) => mainField(b).deg2 - mainField(a).deg2);
+  $('#fd-picks').innerHTML = '<div class="fhead"><span>Field</span><span>Moons</span></div>' + rows.map(t => { const f = mainField(t), n = O.fullMoons(f.deg2);
+    return `<button data-id="${t.id}" aria-pressed="${S.fd.picks.includes(t.id)}" title="${esc(f.inst)}"><span class="box"></span>${dot(t)}<span>${esc(t.short)}</span><span>${fmtArea2(f.deg2)}</span><span>${n >= 1 ? sig(n, 2) : '1/' + sig(1 / n, 2)}</span></button>`; }).join('');
 }
 $('#fd-picks').addEventListener('click', e => {
   const b = e.target.closest('button[data-id]'); if (!b) return;
   const id = b.dataset.id, i = S.fd.picks.indexOf(id);
   if (i >= 0) S.fd.picks.splice(i, 1); else { S.fd.picks.push(id); S.fd.zoomTo = id; }
-  drawField();
+  drawField(); const el = $(`#fd-picks button[data-id="${id}"]`); el && el.focus({ preventScroll: true });
 });
 function fitZoom(id) { const f = mainField(byId[id]); const w = Math.max(f.w || f.d || Math.sqrt(f.deg2), f.h || f.d || 0); return clamp(w * 2.6, ZOOM_LO, ZOOM_HI); }
 // Decorative, fixed background stars (screen space).
@@ -1726,7 +1851,7 @@ const BG_STARS = (() => { const r = rng(3), a = []; for (let i = 0; i < 140; i++
 function drawField() {
   fieldPicker();
   if (S.fd.zoomTo) { S.fd.zoom = fitZoom(S.fd.zoomTo); S.fd.zoomTo = null; }
-  const cv = $('#fd-sky'), W = 720, H = 520;
+  const cv = $('#fd-sky'), W = clamp(cv.clientWidth || 720, 320, 720), H = W * 52 / 72;
   cv.width = W * 2; cv.height = H * 2;
   const ctx = cv.getContext('2d'); ctx.setTransform(2, 0, 0, 2, 0, 0);
   ctx.fillStyle = '#0b1019'; ctx.fillRect(0, 0, W, H);
@@ -1744,7 +1869,7 @@ function drawField() {
   ctx.fillStyle = 'rgba(205,208,214,.9)'; ctx.beginPath(); ctx.arc(cx, cy, Math.max(mr, 1.2), 0, Math.PI * 2); ctx.fill();
   if (mr > 30) { const r = rng(5); ctx.fillStyle = 'rgba(150,154,162,.55)'; for (let i = 0; i < 14; i++) { const a = r() * 6.28, d = r() * 0.8 * mr, s = (0.05 + r() * 0.16) * mr; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, s, 0, Math.PI * 2); ctx.fill(); } }
   ctx.font = '500 13px Geist, system-ui, sans-serif'; ctx.fillStyle = 'rgba(220,228,240,.9)'; ctx.textAlign = 'left';
-  if (mr > 8 && mr < 400) ctx.fillText('Full Moon', cx + mr * 0.72 + 4, cy - mr * 0.72);
+  if (mr > 8 && mr < 400) { ctx.textAlign = 'center'; ctx.strokeStyle = '#0b1019'; ctx.lineWidth = 4; ctx.strokeText('Full Moon', cx, cy + mr + 17); ctx.fillText('Full Moon', cx, cy + mr + 17); ctx.textAlign = 'left'; }
   if (1.6 * k > 20 && 1.6 * k < 900) ctx.fillText('Andromeda Galaxy', cx + and.x * k - 1.2 * k, cy + and.y * k + 0.95 * k);
   if (k > 18 && k < 500) ctx.fillText('Pleiades', cx + 5.6 * k, cy - 2.6 * k);
   // footprints, biggest first
@@ -1781,21 +1906,16 @@ function drawField() {
     const w = ctx.measureText(label).width;
     const clash = used.some(u => Math.abs(u.y - y) < 15 && x < u.x + u.w + 6 && x + w > u.x - 6);
     if (tiny || huge || clash || y < 30 || x < 4) {
-      label = tiny ? `${p.t.short}: too small to see, zoom in` : huge ? `${p.t.short}: wider than this view` : p.t.short + (clash ? ' (inner outline)' : '');
+      label = tiny ? `${p.t.short}: zoom in` : huge ? `${p.t.short}: zoom out` : p.t.short;
       x = 14; y = ly; ly += 19;
     }
     ctx.fillStyle = tiny ? 'rgba(244,196,92,.95)' : 'rgba(150,200,250,1)';
     ctx.fillText(label, x, y); used.push({ x, y, w: ctx.measureText(label).width });
   }
   ctx.fillStyle = 'rgba(200,210,225,.6)'; ctx.font = '12px Geist, system-ui, sans-serif'; ctx.textAlign = 'right';
-  ctx.fillText('Andromeda and the Pleiades are placed beside the Moon for size, not where they really are', W - 12, H - 12);
+  ctx.fillText('Andromeda and the Pleiades moved here for size', W - 12, H - 12);
   $('#fd-zoom').value = logPos(S.fd.zoom, ZOOM_LO, ZOOM_HI);
   $('#fd-zoom-v').textContent = fmtAngle(S.fd.zoom * 3600);
-  // table
-  const rows = FIELD_TELS.slice().sort((a, b) => mainField(b).deg2 - mainField(a).deg2);
-  $('#fd-table').innerHTML = `<thead><tr><th>Telescope</th><th class="r">Field</th><th class="r">Full Moons</th><th class="r">Shots to cover the sky</th></tr></thead><tbody>` +
-    rows.map(t => { const f = mainField(t), n = O.fullMoons(f.deg2), on = S.fd.picks.includes(t.id);
-      return `<tr class="${on ? 'hi' : ''}"><td><i class="chip-dot" style="background:${gcss(t)}"></i>${esc(t.short)} <span class="why">${esc(f.inst)}</span></td><td class="r num">${fmtArea2(f.deg2)}</td><td class="r num">${n >= 1 ? sig(n, 2) : '1/' + sig(1 / n, 2)}</td><td class="r num">${sig(O.pointingsForSky(f.deg2), 2)}</td></tr>`; }).join('') + '</tbody>';
 }
 $('#fd-zoom').addEventListener('input', e => { S.fd.zoom = logVal(+e.target.value, ZOOM_LO, ZOOM_HI); drawField(); });
 
@@ -1809,34 +1929,27 @@ const CAMS = [
 ];
 function drawPix() {
   const cam = CAMS.find(c => c.id === S.fd.cam), t = byId[cam.id];
-  $('#px-cam').innerHTML = '<span class="label">Camera</span>' + CAMS.map(c => `<button data-v="${c.id}" aria-pressed="${c.id === S.fd.cam}">${esc(c.name)}</button>`).join('');
+  $('#px-cam').innerHTML = CAMS.map(c => `<option value="${c.id}" ${c.id === S.fd.cam ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
   $('#px-scale').value = logPos(S.fd.scale, 0.005, 60);
   $('#px-scale-v').textContent = fmtAngle(S.fd.scale);
   const deg2 = O.fieldFromPixels(cam.mpx, S.fd.scale), blur = headline(t).fwhm, finest = Math.max(2 * S.fd.scale, blur);
   const real = Math.abs(Math.log(S.fd.scale / cam.scale)) < 0.05;
   const wasted = 2 * S.fd.scale < blur * 0.6;
-  $('#px-read').innerHTML = `
-    <div><span class="v">${fmtArea2(deg2)}</span><span class="k">Field: ${O.fullMoons(deg2) >= 1 ? sig(O.fullMoons(deg2), 2) + ' full Moons' : '1/' + sig(1 / O.fullMoons(deg2), 2) + ' of the full Moon'}</span></div>
-    <div><span class="v">${fmtAngle(finest)}</span><span class="k">Finest detail recorded: two pixels, or the ${t.plat === 'ground' ? 'air’s blur' : 'optics’ blur'} (${fmtAngle(blur)}) if that is bigger</span></div>`;
-  $('#px-read').insertAdjacentHTML('afterend', '');
-  const msg = real ? `This is the real ${cam.name}: ${sig(cam.mpx, 3)} megapixels at ${fmtAngle(cam.scale)} each.` :
-    wasted ? `Pixels this small are wasted here: the ${t.plat === 'ground' ? 'air already blurs' : 'optics already blur'} things to ${fmtAngle(blur)}, so the extra detail isn’t there to record.` :
-    2 * S.fd.scale > blur * 3 ? `Pixels this big throw away detail the telescope delivers. That is TESS’s choice on purpose: it trades detail for a huge field.` : 'A reasonable match between pixels and blur.';
-  let note = $('#px-note'); if (!note) { note = document.createElement('p'); note.id = 'px-note'; note.className = 'note'; $('#px-read').after(note); }
-  note.textContent = msg;
+  const n = O.fullMoons(deg2);
+  $('#px-read').innerHTML = wide('Field', `${fmtArea2(deg2)}, ${n >= 1 ? sig(n, 2) + ' full Moons' : '1/' + sig(1 / n, 2) + ' of the full Moon'}`) + wide('Finest detail', fmtAngle(finest)) + wide('Blur before the camera', fmtAngle(blur));
+  $('#px-note').textContent = real ? `The real ${cam.name}, ${sig(cam.mpx, 3)} megapixels.` : wasted ? 'Pixels finer than the blur: wasted.' : 2 * S.fd.scale > blur * 3 ? 'Pixels coarser than the blur: detail lost.' : 'Pixels and blur well matched.';
   const el = $('#px-fig');
   onSize(el, () => {
-    const W = Math.max(260, el.clientWidth), H = 220, side = Math.sqrt(deg2), moon = O.MOON_DIAM_DEG;
+    const W = Math.max(260, el.clientWidth), H = 260, side = Math.sqrt(deg2), moon = O.MOON_DIAM_DEG;
     const span = Math.max(side, moon) * 1.15, k = Math.min(W, H) / span;
     const cx = W / 2, cy = H / 2, s = side * k;
-    let g = `<rect width="${W}" height="${H}" rx="3" fill="var(--sky)"/><circle cx="${cx}" cy="${cy}" r="${Math.max(moon / 2 * k, 0.8)}" fill="#c9ccd3" fill-opacity=".85"/>`;
-    g += `<rect x="${cx - s / 2}" y="${cy - s / 2}" width="${Math.max(s, 1)}" height="${Math.max(s, 1)}" fill="none" stroke="var(--acc)" stroke-width="1.8"/>`;
-    if (s > 40) { const n = 8; for (let i = 1; i < n; i++) g += `<line x1="${cx - s / 2 + s * i / n}" y1="${cy - s / 2}" x2="${cx - s / 2 + s * i / n}" y2="${cy + s / 2}" stroke="var(--acc)" stroke-opacity=".25"/><line x1="${cx - s / 2}" y1="${cy - s / 2 + s * i / n}" x2="${cx + s / 2}" y2="${cy - s / 2 + s * i / n}" stroke="var(--acc)" stroke-opacity=".25"/>`; }
-    g += txt(10, H - 10, 'Field shown as a square beside the full Moon', { fs: 12, fill: '#c6cfdd' });
+    let g = `<rect width="${W}" height="${H}" fill="var(--sky)"/><circle cx="${cx}" cy="${cy}" r="${Math.max(moon / 2 * k, 0.8)}" fill="#c9ccd3" fill-opacity=".85"/>`;
+    g += `<rect x="${cx - s / 2}" y="${cy - s / 2}" width="${Math.max(s, 1)}" height="${Math.max(s, 1)}" fill="none" stroke="var(--mark)" stroke-width="1.8"/>`;
+    if (s > 40) { const n = 8; for (let i = 1; i < n; i++) g += `<line x1="${cx - s / 2 + s * i / n}" y1="${cy - s / 2}" x2="${cx - s / 2 + s * i / n}" y2="${cy + s / 2}" stroke="var(--mark)" stroke-opacity=".25"/><line x1="${cx - s / 2}" y1="${cy - s / 2 + s * i / n}" x2="${cx + s / 2}" y2="${cy - s / 2 + s * i / n}" stroke="var(--mark)" stroke-opacity=".25"/>`; }
     el.innerHTML = svgEl(W, H, g);
   });
 }
-$('#px-cam').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; S.fd.cam = b.dataset.v; S.fd.scale = CAMS.find(c => c.id === S.fd.cam).scale; drawPix(); });
+$('#px-cam').addEventListener('change', e => { S.fd.cam = e.target.value; S.fd.scale = CAMS.find(c => c.id === S.fd.cam).scale; drawPix(); });
 $('#px-scale').addEventListener('input', e => { S.fd.scale = logVal(+e.target.value, 0.005, 60); drawPix(); });
 RENDER.field = () => { drawField(); drawPix(); };
 
@@ -1902,31 +2015,26 @@ function drawDepth() {
   for (const b of $$('#dp-band button')) { b.hidden = !bandsOf(t).includes(b.dataset.v); b.setAttribute('aria-pressed', String(b.dataset.v === S.dp.band)); }
   const tIn = $('#dp-t'); tIn.disabled = !!t.visualLimit;
   tIn.value = logPos(S.dp.t, T_LO, T_HI);
-  $('#dp-t-v').textContent = t.visualLimit ? 'a glance (an eye cannot add light up)' : fmtTime(S.dp.t);
+  $('#dp-t-v').textContent = t.visualLimit ? 'a glance' : fmtTime(S.dp.t);
   const r = drawDeepField();
   const lim = r.lim, shown = CAT.filter(s => s.m < lim).length;
-  $('#dp-cap').innerHTML = `A ${FIELD_AS}″ patch of empty-looking sky (simulated, ${CAT.length} galaxies and stars hidden in it). ${t.visualLimit ? `By eye, only objects brighter than magnitude ${sig(lim, 3)} show.` : `Brightness here is signal against noise, so grain is the noise and anything that stands out is real.`}`;
   const candle = 28.74;
-  const items = [
-    [sig(lim, 3), t.visualLimit ? 'Faintest star you can see' : `Faintest star reached (5σ) in ${fmtTime(S.dp.t)}`],
-    [`${shown} of ${CAT.length}`, 'Objects in this patch above that limit'],
-  ];
+  $('#dp-lim').textContent = sig(lim, 3);
+  const items = [['Found in this patch', `${shown} of ${CAT.length}`]];
   if (!t.visualLimit) {
-    const p = r.p, n25 = O.photonRate(25, p.R) * p.area * p.eta * 3600;
-    const tc = O.timeToReach(p, candle, 5);
-    items.push([sig(n25, 2), 'Photons per hour caught from a magnitude 25 galaxy']);
-    items.push([isFinite(tc) ? fmtTime(tc) : 'never', 'Time to detect a candle on the Moon (magnitude 28.7)']);
-  } else items.push([t.id === 'eye' ? '1×' : sig(byId.backyard.area / byId.eye.area, 3) + '×', 'Light collected, compared with your eye']);
-  $('#dp-read').innerHTML = items.map(([v, k]) => `<div><span class="v num">${v}</span><span class="k">${k}</span></div>`).join('');
+    const p = r.p, tc = O.timeToReach(p, candle, 5);
+    items.push(['Photons an hour from a magnitude 25 galaxy', sig(O.photonRate(25, p.R) * p.area * p.eta * 3600, 2)]);
+    items.push(['Time to spot a candle on the Moon', isFinite(tc) ? fmtTime(tc) : 'never']);
+  } else items.push(['Light collected, against your eye', t.id === 'eye' ? '1×' : sig(byId.backyard.area / byId.eye.area, 3) + '×']);
+  $('#dp-read').innerHTML = items.map(([k, v]) => wide(k, v)).join('');
   drawDepthChart(); drawMagLadder(lim); drawWhy();
 }
 function drawDepthChart() {
   const el = $('#dp-chart'), band = S.dp.band;
   const others = ['hubble', 'jwst', 'keck', 'rubin', 'euclid', 'elt'].filter(id => byId[id].depth && byId[id].depth[band]);
   const ids = [S.dp.tel].concat(others.filter(i => i !== S.dp.tel)).filter(id => byId[id].depth && byId[id].depth[band]).slice(0, 5);
-  $('#dp-chart-note').textContent = `${DEPTH_BANDS[band].name} light. Fainter is higher; every 10× more time gains 1.25 magnitudes once sky glow dominates.`;
   onSize(el, () => {
-    const W = Math.max(300, el.clientWidth), H = 300, L = 44, R = 96, top = 12, B = 34;
+    const W = Math.max(300, el.clientWidth), H = 260, L = 44, R = 96, top = 12, B = 34;
     const lx = s => L + (Math.log10(s) - 0) / (Math.log10(T_HI)) * (W - L - R);
     const all = ids.map(id => ({ id, pts: [] }));
     let lo = 99, hi = 0;
@@ -1973,14 +2081,12 @@ function drawWhy() {
   const a = byId.keck, b = byId.hubble, band = 'nir';
   const pa = dParams(a, band), pb = dParams(b, band), h = 3600;
   const ma = O.limitingMag(pa, h, 5), mb = O.limitingMag(pb, h, 5);
-  $('#dp-why').innerHTML = `<h3>Why a small telescope in space beats a big one on the ground</h3>
-    <p class="small" style="margin-top:6px">One hour in near-infrared light (1.6 µm). Keck has 19 times Hubble’s collecting area, yet Hubble goes deeper.</p>
-    <table class="sheet" style="margin-top:10px"><thead><tr><th></th><th class="r">Keck, 10 m</th><th class="r">Hubble, 2.4 m</th></tr></thead><tbody>
-    <tr><td>Collecting area</td><td class="r num">${fmtM2(pa.area)}</td><td class="r num">${fmtM2(pb.area)}</td></tr>
-    <tr><td>Sky glow, mag per arcsec²</td><td class="r num">${sig(pa.sky, 3)}</td><td class="r num">${sig(pb.sky, 3)}</td></tr>
-    <tr><td>Size of a star’s image</td><td class="r num">${fmtAngle(pa.fwhm)}</td><td class="r num">${fmtAngle(pb.fwhm)}</td></tr>
-    <tr><td>Faintest star in an hour</td><td class="r num">${sig(ma, 3)}</td><td class="r num">${sig(mb, 3)}</td></tr></tbody></table>
-    <p class="note">From the ground, the air glows about ${sig(Math.pow(10, 0.4 * (pb.sky - pa.sky)), 2)} times brighter at this wavelength, and the blur spreads each star over about ${sig((pa.fwhm / pb.fwhm) ** 2, 2)} times more sky, so far more glow mixes with its light. In visible light, where the ground sky is darker, big ground telescopes win back much of the gap.</p>`;
+  $('#dp-why').innerHTML = `<h3>Small in space beats big on the ground</h3>
+    <table class="sheet"><thead><tr><th>1 hour, near infrared</th><th class="r">Keck, 10 m</th><th class="r">Hubble, 2.4 m</th></tr></thead><tbody>
+        <tr><td>Collecting area</td><td class="r num">${fmtM2(pa.area)}</td><td class="r num">${fmtM2(pb.area)}</td></tr>
+    <tr><td>Sky glow, against Hubble’s</td><td class="r num">${sig(Math.pow(10, 0.4 * (pb.sky - pa.sky)), 2)}×</td><td class="r num">1×</td></tr>
+    <tr><td>Width of a star’s image</td><td class="r num">${fmtAngle(pa.fwhm)}</td><td class="r num">${fmtAngle(pb.fwhm)}</td></tr>
+    <tr><td><b>Faintest star</b></td><td class="r num">${sig(ma, 3)}</td><td class="r num">${sig(mb, 3)}</td></tr></tbody></table>`;
 }
 function drawTrust() {
   const rows = CALIB.map(c => { const t = byId[c.tel] || { id: c.tel, plat: 'ground', kind: 'mirror', D: 8.2, area: c.area, seeing: 0.61 };
@@ -1988,8 +2094,8 @@ function drawTrust() {
     const p = O.depthParams(t, c.lam, c.R, { kit: (t.depth && t.depth[band]) || {}, sky: c.sky, fwhm: c.fwhm, area: c.area, pix: c.pix });
     const m = O.limitingMag(p, c.t, c.snr); return { c, m, d: m - c.pub }; });
   const mean = rows.reduce((a, r) => a + Math.abs(r.d), 0) / rows.length;
-  $('#dp-trust-body').innerHTML = `<p style="max-width:75ch;margin-top:8px">The model adds up the light from a star and from the sky inside a small circle the size of the star’s blurred image, over the exposure time, then finds the faintest star that stands ${'5'} times above the noise (5σ). It uses each telescope’s collecting area, image size, sky glow (dark-site values for the ground, average zodiacal light for space) and read-out noise. It leaves out cosmic-ray hits and detector defects.</p>
-    <p style="max-width:75ch;margin-top:8px">One number was calibrated: the share of light that survives the mirrors, filter and detector, set to ${Math.round(O.ETA * 100)}% for every telescope to match the published figures below as a group. Against them the model is off by ${sig(mean, 2)} magnitudes on average (a factor of about ${sig(Math.pow(10, 0.4 * mean), 2)} in brightness). Read its numbers as fair comparisons, not exposure plans.</p>
+  $('#dp-trust-body').innerHTML = `<p>The model weighs a star’s light against the sky glow inside its blurred image and the camera’s own noise, and finds the faintest star that stands five times above the noise. It uses each telescope’s collecting area, image size, sky and read-out noise.</p>
+    <p>One number is calibrated: ${Math.round(O.ETA * 100)}% of the light survives the mirrors, filter and detector, for every telescope. Against published depths it is off by ${sig(mean, 2)} magnitudes on average.</p>
     <div class="table-wrap"><table class="sheet" style="margin-top:10px"><thead><tr><th>Published depth</th><th class="r">Exposure</th><th class="r">Model</th><th class="r">Published</th><th class="r">Off by</th></tr></thead><tbody>
     ${rows.map(r => `<tr><td><a href="${esc(r.c.src)}" target="_blank" rel="noopener">${esc(r.c.label)}</a> <span class="why">${r.c.snr}σ${r.c.note ? ', ' + esc(r.c.note) : ''}</span></td><td class="r num">${fmtTime(r.c.t)}</td><td class="r num">${r.m.toFixed(1)}</td><td class="r num">${r.c.pub.toFixed(1)}</td><td class="r num">${(r.d >= 0 ? '+' : '') + r.d.toFixed(1)}</td></tr>`).join('')}</tbody></table></div>`;
 }
@@ -2001,15 +2107,15 @@ RENDER.depth = () => { drawDepth(); drawTrust(); };
 /* ---------- light: wavelength, the air, temperature, redshift ---------- */
 const LX0 = -14, LX1 = 1.1; // log10 wavelength range of the chart (m)
 const BAND_INFO = [
-  { id: 'gamma', name: 'Gamma rays', range: 'below 0.01 nm', shows: 'The most violent events: exploding stars, jets from black holes, matter and antimatter.', example: 'Gamma-ray bursts, blazars', space: 'Yes' },
-  { id: 'xray', name: 'X-rays', range: '0.01 to 10 nm', shows: 'Gas at millions of degrees: around black holes, in galaxy clusters, in supernova debris.', example: 'Hot gas in the Bullet Cluster', space: 'Yes' },
-  { id: 'uv', name: 'Ultraviolet', range: '10 to 380 nm', shows: 'Hot young stars and the gas they light up.', example: 'Star-forming regions', space: 'Mostly' },
-  { id: 'vis', name: 'Visible', range: '380 to 750 nm', shows: 'Stars like the Sun, glowing gas, the planets. What your eye sees.', example: 'Almost every famous photo', space: 'No' },
-  { id: 'ir', name: 'Infrared', range: '0.75 µm to 0.3 mm', shows: 'Cool stars, planets, warm dust; light from galaxies so far away it has been stretched; it also sees through dust.', example: 'The first galaxies', space: 'Partly: some windows reach high mountains' },
-  { id: 'radio', name: 'Microwave and radio', range: 'above 0.3 mm', shows: 'Cold gas and dust where stars form, spinning neutron stars, the afterglow of the Big Bang.', example: 'Pulsars, planet-forming discs', space: 'No, except the shortest microwaves' }
+  { id: 'gamma', name: 'Gamma rays', range: 'below 0.01 nm', shows: 'Exploding stars, jets from black holes' },
+  { id: 'xray', name: 'X-rays', range: '0.01 to 10 nm', shows: 'Gas at millions of degrees' },
+  { id: 'uv', name: 'Ultraviolet', range: '10 to 380 nm', shows: 'Hot young stars' },
+  { id: 'vis', name: 'Visible', range: '380 to 750 nm', shows: 'Stars, planets, glowing gas' },
+  { id: 'ir', name: 'Infrared', range: '0.75 µm to 0.3 mm', shows: 'Warm dust, planets, the first galaxies' },
+  { id: 'radio', name: 'Microwave and radio', range: 'above 0.3 mm', shows: 'Cold gas, pulsars, the Big Bang’s afterglow' }
 ];
-const TEMP_PRESETS = [['Big Bang afterglow', 2.725], ['Cold dust cloud', 20], ['Earth', 288], ['The Sun', 5772], ['Hot young star', 30000], ['Gas in a galaxy cluster', 5e7]];
-const Z_PRESETS = [['Nearby', 0], ['8 billion years ago', 1], ['A distant quasar', 6], ['Record galaxy, MoM-z14', 14.44]];
+const TEMP_PRESETS = [['Big Bang', 2.725], ['Cold dust', 20], ['Earth', 288], ['Sun', 5772], ['Hot star', 30000], ['Cluster gas', 5e7]];
+const Z_PRESETS = [['Nearby', 0], ['Mid-age galaxy', 1], ['Distant quasar', 6], ['Record galaxy', 14.44]];
 const lx = (l, W, L, R) => L + (Math.log10(l) - LX0) / (LX1 - LX0) * (W - L - R);
 function bandOf(l) { for (const b of BANDS) if (l >= b.from && l < b.to) return b; return l < BANDS[0].from ? BANDS[0] : BANDS[BANDS.length - 1]; }
 function drawLight() {
@@ -2019,7 +2125,7 @@ function drawLight() {
     const space = TELS.filter(t => t.plat === 'space').sort((a, b) => a.lam[0] - b.lam[0]);
     const ground = TELS.filter(t => t.plat !== 'space').concat([byId.eye]).sort((a, b) => a.lam[0] - b.lam[0]);
     const rowH = 19, bandH = 30, airH = narrow ? 200 : 240;
-    const y0 = bandH + 14, ySpace = y0 + 18, yAir = ySpace + space.length * rowH + 24, yGround = yAir + airH + 28;
+    const y0 = bandH + 14, ySpace = y0 + 18, yAir = ySpace + space.length * rowH + 24, yGround = yAir + airH + 38;
     const H = yGround + ground.length * rowH + 30;
     const X = l => lx(l, W, L, R);
     let g = '';
@@ -2051,20 +2157,20 @@ function drawLight() {
       g += `<line x1="${L}" x2="${W - R}" y1="${hy(h)}" y2="${hy(h)}" stroke="var(--line)" stroke-dasharray="${h ? '3 4' : '0'}"/>` + txt(L - 6, hy(h) + 4, narrow ? lab.split(',')[0] : lab.split(',')[0], { a: 'end', fs: 11.5, fill: 'var(--muted)', mono: true });
       if (!narrow && h && h < 150) g += txt(X(4e-3), hy(h) - 4, lab.split(', ')[1], { fs: 11.5, fill: 'var(--muted)' });
     }
-    g += txt(X(1e-9), hy(30) + 4, 'The air stops this light', { a: 'middle', fs: 13, w: 500, fill: 'var(--ink)' });
-    g += txt(X(5.5e-7), hy(70), 'Visible light gets through', { a: 'middle', fs: 13, w: 500, fill: 'var(--ink)' });
-    g += txt(X(0.05), hy(70), 'Radio gets through', { a: 'middle', fs: 13, w: 500, fill: 'var(--ink)' });
+    g += txt(X(1e-9), hy(30) + 4, narrow ? 'Stopped' : 'Stopped by the air', { a: 'middle', fs: 13, w: 500, fill: 'var(--ink)' });
+    g += txt(X(5.5e-7) + 8, hy(70), narrow ? 'Visible' : 'Visible gets in', { fs: 13, w: 500, fill: 'var(--ink)' });
+    g += txt(X(0.05), hy(70), narrow ? 'Radio' : 'Radio gets in', { a: 'middle', fs: 13, w: 500, fill: 'var(--ink)' });
     g += txt(0, yGround - 10, 'On the ground', { fs: 13, w: 600 });
     ground.forEach((t, i) => { g += bar(t, yGround + 6 + i * rowH); });
     // temperature peak and redshift markers
     const pk = O.wienPeak(S.lt.temp);
     if (pk > Math.pow(10, LX0) && pk < Math.pow(10, LX1)) {
       const right = X(pk) > W * 0.7;
-      g += `<line x1="${X(pk)}" x2="${X(pk)}" y1="${y0}" y2="${H - 22}" stroke="var(--gold)" stroke-width="2"/>` + txt(right ? X(pk) - 5 : X(pk) + 5, y0 + 10, `${sig(S.lt.temp, 3)} K glows brightest here`, { fs: 12, w: 600, fill: 'var(--gold)', a: right ? 'end' : 'start' });
+      g += `<line x1="${X(pk)}" x2="${X(pk)}" y1="${y0}" y2="${H - 22}" stroke="var(--gold)" stroke-width="2"/>` + txt(right ? X(pk) - 5 : X(pk) + 5, y0 + 10, `${sig(S.lt.temp, 3)} K peaks here`, { fs: 12, w: 600, fill: 'var(--gold)', a: right ? 'end' : 'start' });
     }
     if (S.lt.z > 0) {
       const a = 5e-7, b = O.observed(a, S.lt.z);
-      g += `<line x1="${X(a)}" x2="${X(b)}" y1="${yAir + 14}" y2="${yAir + 14}" stroke="var(--acc)" stroke-width="2"/><circle cx="${X(b)}" cy="${yAir + 14}" r="4" fill="var(--acc)"/>` + txt(X(b) + 7, yAir + 18, `starlight stretched to ${fmtLam(b)}`, { fs: 12, w: 600, fill: 'var(--acc-text)' });
+      g += `<line x1="${X(a)}" x2="${X(b)}" y1="${yAir + 14}" y2="${yAir + 14}" stroke="var(--acc)" stroke-width="2"/><circle cx="${X(b)}" cy="${yAir + 14}" r="4" fill="var(--acc)"/>` + txt(X(b) + 7, yAir + 18, `starlight, now ${fmtLam(b)}`, { fs: 12, w: 600, fill: 'var(--acc-text)' });
     }
     el.innerHTML = svgEl(W, H, g);
   });
@@ -2072,24 +2178,23 @@ function drawLight() {
 function seeList(l) { return TELS.filter(t => seesLam(t, l)).map(t => t.short); }
 function drawLightText() {
   $('#lt-temp').value = logPos(S.lt.temp, 2, 1e8);
-  $('#lt-temp-v').textContent = `${sig(S.lt.temp, 3)} K (${sig(S.lt.temp - 273.15, 3)} °C)`;
+  $('#lt-temp-v').textContent = `${sig(S.lt.temp, 3)} K`;
   $('#lt-temp-p').innerHTML = TEMP_PRESETS.map(([n, v]) => `<button data-v="${v}" aria-pressed="${Math.abs(S.lt.temp - v) / v < 0.01}">${esc(n)}</button>`).join('');
   const pk = O.wienPeak(S.lt.temp), b = bandOf(pk), who = seeList(pk), h = O.absorbHeight(pk);
-  $('#lt-temp-out').innerHTML = `It glows brightest at <b>${fmtLam(pk)}</b>: ${esc(b.name.toLowerCase())}. ${h < 0.5 ? 'That light reaches the ground.' : h < 6 ? `Only the driest, highest sites catch it; the air absorbs half of it below ${sig(h, 2)} km.` : `The air stops it about ${sig(h, 2)} km up, so it needs a telescope in space.`} ${who.length ? `Telescopes here that catch it: ${esc(who.join(', '))}.` : 'None of the twenty here catch that light.'}`;
+  $('#lt-temp-out').innerHTML = wide('Glows brightest at', `${fmtLam(pk)}, ${esc(b.name.toLowerCase())}`) +
+    wide('Through the air?', h < 0.5 ? 'Yes, to the ground' : h < 6 ? `Only above ${sig(h, 2)} km` : `No, stopped ${sig(h, 2)} km up`) + wide('Caught by', esc(who.join(', ') || 'None here'));
   $('#lt-z').value = Math.round(S.lt.z / 15 * 1000);
   $('#lt-z-v').textContent = sig(S.lt.z, 3);
   $('#lt-z-p').innerHTML = Z_PRESETS.map(([n, v]) => `<button data-v="${v}" aria-pressed="${Math.abs(S.lt.z - v) < 0.01}">${esc(n)}</button>`).join('');
-  const z = S.lt.z, age = O.cosmicAge(z), back = O.lookback(z);
-  const ly = 1.216e-7 * (1 + z), vis = 5e-7 * (1 + z);
-  const catchers = TELS.filter(t => t.lam[0] <= Math.max(ly, 6e-7) && t.lam[1] >= vis * 0.999 && t.group !== 'radio').map(t => t.short);
-  const firstCatch = TELS.filter(t => t.group !== 'radio' && t.group !== 'xray' && t.group !== 'gamma' && t.lam[1] >= ly * 1.3 && t.lam[0] <= ly * 1.3).map(t => t.short);
-  $('#lt-z-out').innerHTML = z < 0.005 ? 'Nearby light arrives as it was sent. Slide right to look farther away, and further back in time.' :
-    `This light set off <b>${sig(back, 3)} billion years ago</b>, when the universe was ${age < 1 ? sig(age * 1000, 3) + ' million' : sig(age, 3) + ' billion'} years old. Everything is stretched ${sig(1 + z, 3)} times: visible light from its stars (500 nm) arrives at <b>${fmtLam(vis)}</b>, and the galaxy is dark below ${fmtLam(ly)}, where gas swallowed the ultraviolet. ${firstCatch.length ? `Telescopes here that can catch its starlight: ${esc(firstCatch.join(', '))}.` : 'No telescope here catches that light.'}`;
+  const z = S.lt.z, back = O.lookback(z);
+  const vis = 5e-7 * (1 + z);
+  $('#lt-z-out').innerHTML = wide('Light left', z < 0.005 ? 'Just now' : `${sig(back, 3)} billion years ago`) +
+    wide('Green light arrives at', `${fmtLam(vis)}, ${esc(bandOf(vis).name.toLowerCase())}`) + wide('Caught by', esc(seeList(vis).join(', ') || 'None here'));
 }
 function drawBandTable() {
-  $('#lt-bands').innerHTML = `<thead><tr><th>Light</th><th>Wavelengths</th><th>What it shows</th><th>Telescopes here</th><th>Needs space?</th></tr></thead><tbody>` +
+  $('#lt-bands').innerHTML = `<thead><tr><th>Light</th><th>Shows</th><th>Caught by</th></tr></thead><tbody>` +
     BAND_INFO.map(b => { const band = BANDS.find(x => x.id === b.id); const who = TELS.filter(t => t.lam[0] < band.to && t.lam[1] > band.from).map(t => t.short);
-      return `<tr><td>${esc(b.name)}</td><td class="num">${esc(b.range)}</td><td>${esc(b.shows)} <span class="why">e.g. ${esc(b.example)}</span></td><td>${esc(who.join(', ') || 'none')}</td><td>${esc(b.space)}</td></tr>`; }).join('') + '</tbody>';
+      return `<tr><td>${esc(b.name)}<br><span class="why">${esc(b.range)}</span></td><td>${esc(b.shows)}</td><td>${esc(who.join(', ') || 'none')}</td></tr>`; }).join('') + '</tbody>';
 }
 $('#lt-temp').addEventListener('input', e => { S.lt.temp = logVal(+e.target.value, 2, 1e8); drawLightText(); drawLight(); });
 $('#lt-z').addEventListener('input', e => { S.lt.z = +e.target.value / 1000 * 15; drawLightText(); drawLight(); });
@@ -2099,50 +2204,54 @@ $('#lt-fig').addEventListener('click', e => { const g = e.target.closest('.lt-ba
 RENDER.light = () => { drawLight(); drawLightText(); drawBandTable(); };
 
 /* ---------- compare: side by side, and every telescope on one chart ---------- */
-function cmpPicker() {
-  $('#cp-picks').innerHTML = '<span class="label" style="align-self:center;margin-right:4px">Pick 2 to 4</span>' + TELS.concat([byId.eye]).map(t =>
-    `<button data-id="${t.id}" aria-pressed="${S.cp.picks.includes(t.id)}"><i class="chip-dot" style="background:${gcss(t)}"></i>${esc(t.short)}</button>`).join('');
-}
-$('#cp-picks').addEventListener('click', e => {
-  const b = e.target.closest('button[data-id]'); if (!b) return;
-  const id = b.dataset.id, i = S.cp.picks.indexOf(id);
-  if (i >= 0) { if (S.cp.picks.length > 2) S.cp.picks.splice(i, 1); }
-  else { S.cp.picks.push(id); if (S.cp.picks.length > 4) S.cp.picks.shift(); }
-  drawCompare();
-});
 function totalArea(t) { return t.area == null ? null : t.area * (t.twin || 1); }
 function surveySpeed(t) { const f = mainField(t), a = t.area; return f && a ? O.etendue(a, f.deg2) : null; }
+const survey = t => surveySpeed(t);
 function drawCompare() {
-  cmpPicker();
-  const ts = S.cp.picks.map(id => byId[id]);
+  const ts = S.cp.picks.map(id => byId[id]), n = ts.length, pk = $('#cmp-picks'), add = $('#cmp-add'), all = TELS.concat([byId.eye]);
+  const opt = (t, on) => `<option value="${t.id}" ${on ? 'selected' : ''}>${esc(t.short)}</option>`;
+  add.hidden = n > 3;
+  add.innerHTML = '<option value="">Add a telescope</option>' + all.filter(t => !ts.includes(t)).map(t => opt(t)).join('');
+  for (const id of ['#cmp-picks', '#cmp-fig']) $(id).closest('.crow').style.setProperty('--n', n);
+  $('#cmp-table').style.setProperty('--n', n);
+  pk.innerHTML = '<span></span>' + ts.map((t, i) => `<div class="pick"><select data-i="${i}" aria-label="Telescope ${i + 1}">${all.filter(x => x === t || !ts.includes(x)).map(x => opt(x, x === t)).join('')}</select><button class="icon" data-rm="${i}" title="Remove" aria-label="Remove ${esc(t.short)}" ${n <= 2 ? 'disabled' : ''}>✕</button></div>`).join('');
+  onSize($('#cmp-fig'), drawCmpFig);
   const withDepth = ts.filter(t => t.depth);
   const common = ['vis', 'nir', 'mir'].find(b => withDepth.length && withDepth.every(t => t.depth[b]));
-  const bandFor = t => common || Object.keys(t.depth)[0];
+  const bandFor = t => common || Object.keys(t.depth)[0]; // each in its own light when they share none, and then no winner
   const rows = [
-    { k: 'Kind', f: t => t.plat === 'space' ? 'In space' : t.kind === 'array' ? 'Array of dishes' : t.kind === 'dish' ? 'Single dish' : t.plat === 'ref' ? 'Reference' : 'On the ground' },
-    { k: 'Mirror or dish', f: t => esc(sizeLabel(t)) },
-    { k: 'Collecting area', v: t => totalArea(t), best: 'max', f: t => t.area == null ? '<span class="why">varies</span>' : fmtM2(totalArea(t)) + (t.twin ? ` <span class="why">(${t.twin} units)</span>` : '') + est(t, 'area') },
-    { k: 'Light', f: t => `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}` },
-    { k: 'Sharpest detail', v: t => headline(t).fwhm, best: 'min', f: t => `${fmtAngle(headline(t).fwhm)} <span class="why">at ${fmtLam(t.lamRef)}</span>` },
-    { k: 'That angle on the Moon', v: t => headline(t).fwhm, best: 'min', f: t => fmtLen(O.sizeAtMoon(headline(t).fwhm), 2) },
-    { k: 'Field of view', v: t => mainField(t) ? mainField(t).deg2 : null, best: 'max', f: t => mainField(t) ? fmtArea2(mainField(t).deg2) : '<span class="why">none to speak of</span>' },
-    { k: 'Full Moons per shot', v: t => mainField(t) ? mainField(t).deg2 : null, best: 'max', f: t => { const f = mainField(t); if (!f) return '–'; const n = O.fullMoons(f.deg2); return n >= 1 ? sig(n, 2) : '1/' + sig(1 / n, 2); } },
-    { k: 'Survey speed (area × field)', v: t => surveySpeed(t), best: 'max', f: t => surveySpeed(t) == null ? '–' : sig(surveySpeed(t), 2) + ' m² deg²' },
-    { k: 'Faintest star in 1 hour', v: t => common && t.depth ? limitFor(t, common, 3600) : null, best: 'max', f: t => t.depth ? `${sig(limitFor(t, bandFor(t), 3600), 3)} <span class="why">${DEPTH_BANDS[bandFor(t)].name.toLowerCase()}, model</span>` : t.visualLimit ? `${t.visualLimit} <span class="why">by eye</span>` : '<span class="why">not measured in magnitudes</span>' },
-    { k: 'Where', f: t => esc(placeLine(t)) },
-    { k: 'Status', f: t => esc(statusWord(t)) + (t.year ? `, ${esc(t.yearText || yearLine(t))}` : '') },
-    { k: 'Cost', f: t => t.cost ? esc(t.cost) : '<span class="why">no single figure</span>' },
-    { k: 'What sets it apart', f: t => `<span class="small">${esc(t.diff)}</span>` }
+    { k: 'Collecting area', v: totalArea, best: 'max', f: t => est(t, 'area') + fmtM2(totalArea(t)), na: 'Varies' },
+    { k: 'Sharpest detail', v: t => headline(t).fwhm, best: 'min', f: t => fmtAngle(headline(t).fwhm) },
+    { k: 'Field of view', v: t => mainField(t) ? mainField(t).deg2 : null, best: 'max', f: t => fmtArea2(mainField(t).deg2), na: 'None' },
+    { k: 'Survey speed', v: survey, best: 'max', f: t => sig(survey(t), 2) + ' m² deg²', na: 'None' },
+    { k: 'Faintest star, 1 hour', v: t => t.depth ? limitFor(t, bandFor(t), 3600) : t.visualLimit || null, best: 'max', bar: false, rank: !!common, f: t => 'mag ' + sig(t.depth ? limitFor(t, bandFor(t), 3600) : t.visualLimit, 3), sub: t => t.depth ? DEPTH_BANDS[bandFor(t)].name.toLowerCase() : 'by eye', na: 'Not in magnitudes' }
   ];
-  const head = `<thead><tr><th style="width:170px"></th>${ts.map(t => `<th><i class="chip-dot" style="background:${gcss(t)}"></i><span style="font-family:Geist,sans-serif;font-size:15px;color:var(--ink)">${esc(t.short)}</span></th>`).join('')}</tr></thead>`;
-  const body = rows.map(r => {
-    let bestIdx = -1;
-    if (r.best) { const vals = ts.map(r.v); const ok = vals.map((v, i) => [v, i]).filter(x => x[0] != null && isFinite(x[0])); if (ok.length > 1) { ok.sort((a, b) => r.best === 'max' ? b[0] - a[0] : a[0] - b[0]); if (ok[0][0] !== ok[1][0]) bestIdx = ok[0][1]; } }
-    return `<tr><td>${r.k}</td>${ts.map((t, i) => `<td>${i === bestIdx ? '<span style="color:var(--gold)">●</span> ' : ''}${r.f(t)}</td>`).join('')}</tr>`;
-  }).join('');
-  $('#cp-table').innerHTML = head + `<tbody>${body}</tbody>`;
+  const row = (label, cells) => `<div class="crow" style="--n:${n}"><span>${label}</span>${cells}</div>`;
+  $('#cmp-rows').innerHTML = rows.map(r => {
+    const vals = ts.map(r.v), ok = vals.filter(x => x != null), top = ok.length ? Math[r.best](...ok) : null;
+    return row(r.k, ts.map((t, i) => { const v = vals[i], share = v == null ? 0 : r.best === 'max' ? v / top : top / v;
+      return `<div class="cell ${v != null && v === top && r.rank !== false ? 'top' : ''}">${v == null ? `<b class="na">– ${r.na}</b>` : `<b>${r.f(t)}</b>${r.sub ? `<small>${r.sub(t)}</small>` : ''}`}${r.bar === false ? '' : `<div class="meter"><i style="width:${v == null ? 0 : Math.max(1, share * 100)}%"></i></div>`}</div>`; }).join(''));
+  }).join('') +
+    row('Catches', ts.map(t => `<div class="cell legend" style="flex-direction:column;align-items:flex-start;gap:2px"><span>${dot(t)}${esc(grp(t).name)}</span><small>${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}</small></div>`).join('')) +
+    row('Place', ts.map(t => `<div class="cell"><b>${t.plat === 'space' ? 'Space' : 'Ground'}</b>${t.alt ? `<small>${fmtLen(t.alt, 3)} up</small>` : ''}</div>`).join('')) +
+    row('Status', ts.map(t => `<div class="cell">${pill(t)}</div>`).join(''));
   drawScatter();
 }
+// The mirrors themselves, one scale, each above its own column of figures
+function drawCmpFig() {
+  const box = $('#cmp-fig'), W = box.clientWidth, ts = S.cp.picks.map(id => byId[id]); if (!W) return;
+  const gap = 16, colW = (W + gap) / ts.length, plotH = 300;
+  const s = Math.min(plotH / Math.max(0.01, ...ts.map(tallness)), (colW - gap) * 0.96 / Math.max(0.01, ...ts.map(extent)));
+  const H = Math.round(Math.max(60, ...ts.map(t => tallness(t) * s))) + 48, y0 = H - 32;
+  box.style.height = H + 'px';
+  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="The mirrors and dishes side by side, to scale"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--faint)" stroke-width="1.5"/>` + ts.map((t, i) => {
+    const x = colW * i + (colW - gap) / 2, h = t.shape.t === 'globe' ? 52 : Math.max(4, tallness(t) * s);
+    return shapeSVG(t, x, y0 - h / 2 - 2, s, true) + txt(x, y0 + 24, sizeLabel(t), { a: 'middle', fs: 13, fill: 'var(--muted)' });
+  }).join('') + '</svg>';
+}
+$('#cmp-picks').addEventListener('change', e => { const s = e.target.closest('select'); if (s) { S.cp.picks[+s.dataset.i] = s.value; drawCompare(); } });
+$('#cmp-picks').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b && S.cp.picks.length > 2) { S.cp.picks.splice(+b.dataset.rm, 1); drawCompare(); } });
+$('#cmp-add').addEventListener('change', e => { if (e.target.value) { S.cp.picks.push(e.target.value); drawCompare(); } });
 function drawScatter() {
   const el = $('#cp-scatter');
   onSize(el, () => {
@@ -2155,8 +2264,8 @@ function drawScatter() {
     ANGLE_TICKS.forEach(([v, lab], i) => { g += `<line x1="${X(v)}" x2="${X(v)}" y1="${top}" y2="${H - B}" stroke="var(--line)"/>` + (narrow && i % 2 ? '' : txt(X(v), H - B + 16, lab, { a: 'middle', fs: 11, mono: true, fill: 'var(--muted)' })); });
     for (const [v, lab] of [[1e4, '10,000 deg²'], [100, '100 deg²'], [1, '1 deg²'], [1 / 3600 * 10, '10 arcmin²'], [1 / 3600 / 10, '360 arcsec²'], [1 / 3600 / 3600 * 3.6, '3.6 arcsec²']])
       g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>` + txt(L + 4, Y(v) - 4, lab, { fs: 11, mono: true, fill: 'var(--muted)' });
-    g += txt(L, H - 6, '← sharper detail', { fs: 12, fill: 'var(--muted)' }) + txt(W - R, H - 6, 'blurrier →', { fs: 12, fill: 'var(--muted)', a: 'end' });
-    g += txt(W - R, top + 12, '↑ wider field', { fs: 12, fill: 'var(--muted)', a: 'end' });
+    g += txt(L, H - 6, '← sharper', { fs: 12, fill: 'var(--muted)' }) + txt(W - R, H - 6, 'blurrier →', { fs: 12, fill: 'var(--muted)', a: 'end' });
+    g += txt(W - R, top + 12, '↑ wider', { fs: 12, fill: 'var(--muted)', a: 'end' });
     // full Moon reference
     g += `<line x1="${L}" x2="${W - R}" y1="${Y(O.MOON_AREA_DEG2)}" y2="${Y(O.MOON_AREA_DEG2)}" stroke="var(--faint)" stroke-dasharray="4 4"/>` + txt(W - R - 2, Y(O.MOON_AREA_DEG2) - 5, 'one full Moon', { a: 'end', fs: 11.5, fill: 'var(--muted)' });
     // labels with simple collision avoidance
@@ -2179,78 +2288,76 @@ RENDER.compare = drawCompare;
 /* ---------- challenges: the right telescope for the job ---------- */
 const CH = [
   { id: 'bh', title: 'Photograph a black hole’s shadow',
-    goal: 'The ring of glowing gas around the black hole in the galaxy M87 is 42 millionths of an arcsecond across. Make a picture that shows the ring. Millimetre light is best: it passes through the gas around the black hole, and longer waves would be fogged.',
+    goal: 'Show a ring 42 millionths of an arcsecond across, in millimetre light.',
     needs: { light: [1.3e-3, 1.3e-3], sharp: { as: 3e-5, lam: 1.3e-3 } }, scene: 'bh',
-    insight: 'Only linking dishes across the planet gives enough sharpness: 1.2 × 1.3 mm ÷ 12,700 km is about 25 millionths of an arcsecond. That is how the Event Horizon Telescope made the first picture of a black hole, M87*, in 2019.' },
+    insight: 'Only dishes spread across the planet are sharp enough. This is how the first picture of a black hole was made, in 2019.' },
   { id: 'first', title: 'See a galaxy from 300 million years after the Big Bang',
-    goal: 'Its stars shone in ultraviolet and visible light, but the expanding universe has stretched that light about 15 times, to beyond 2 µm. It is also fainter than magnitude 29.',
+    goal: 'Infrared light beyond 2 µm, fainter than magnitude 29.',
     needs: { light: [2e-6, 4.5e-6], space: true, depth: { mag: 29, secs: 86400, lam: 3e-6, R: 0.25 } },
-    insight: 'Webb was built for this: a 6.5 m mirror kept at about −230 °C so it doesn’t glow in the infrared light it is looking for. It has confirmed MoM-z14 at redshift 14.44, seen 280 million years after the Big Bang: the most distant galaxy known. From the ground, the warm air glows far too brightly at these wavelengths.' },
+    insight: 'Webb’s mirror is kept at −230 °C so it doesn’t glow in the light it is looking for. The record it has confirmed: 280 million years after the Big Bang.' },
   { id: 'survey', title: 'Photograph the whole southern sky every few nights',
-    goal: 'To catch asteroids and exploding stars as they change, cover about 18,000 square degrees again and again, reaching magnitude 24 in a 30-second snapshot.',
+    goal: '18,000 square degrees, down to magnitude 24 in 30 seconds, again and again.',
     needs: { light: [4e-7, 9e-7], field: 5, depth: { mag: 24, secs: 30, lam: 6.2e-7, R: 0.23 } },
-    insight: 'Rubin’s 9.6 square degree camera covers the southern sky in about 2,000 shots, so it can come back every few nights, and its 8.4 m mirror reaches magnitude 24 or so in each 30-second visit. Its ten-year survey began on 30 June 2026, and it found over 11,000 new asteroids in its first weeks.' },
+    insight: 'Rubin covers it in about 2,000 shots. It found over 11,000 new asteroids in its first weeks.' },
   { id: 'transit', title: 'Find Earth-size planets crossing nearby stars',
-    goal: 'A small planet passing in front of its star dims it by less than 0.01%. You need to watch tens of thousands of bright stars at once, for weeks, without interruption.',
+    goal: 'Watch tens of thousands of stars at once, for weeks, for a dip under 0.01%.',
     needs: { light: [6e-7, 9e-7], space: true, field: 1000 },
-    insight: 'TESS’s four small cameras see a 24° × 96° strip, so it can watch every bright star in it for weeks. In space there is no air to make starlight flicker and no daylight to interrupt. By October 2026 it had found about 1,000 confirmed planets.' },
+    insight: 'TESS stares at a 24° × 96° strip, with no air and no daylight in the way.' },
   { id: 'atmos', title: 'Read the air of a planet around another star',
-    goal: 'When a planet crosses its star, a sliver of starlight filters through its atmosphere. Water, carbon dioxide and methane leave fingerprints between 1 and 5 µm. The signal is tiny, so you need a big mirror and a very steady view.',
+    goal: 'Starlight filtered through the planet’s air, from 1 to 5 µm, with a big and steady mirror.',
     needs: { light: [1e-6, 5e-6], space: true, area: 20 },
-    insight: 'Webb’s 25 m² mirror, its steady view from L2 and its infrared range make it the best tool for this today. The ELT will try from the ground through the gaps in our own air, but steadiness is hard to match.' },
+    insight: 'Webb has the mirror, the infrared range and the steady view.' },
   { id: 'disc', title: 'See rings in a disc where planets are forming',
-    goal: 'Young planets carve gaps in discs of cold dust that glows at about 1 mm. A nearby disc is about 1″ across and its gaps are 0.05″ wide, so you need a picture, not a single point.',
+    goal: 'Gaps 0.05″ wide in cold dust that glows at about 1 mm.',
     needs: { light: [1.3e-3, 1.3e-3], sharp: { as: 0.05, lam: 1.3e-3 }, field: 1 / 3600 / 3600 },
-    insight: 'ALMA’s dishes, spread across up to 16 km of the dry Chajnantor plateau, give detail of about 0.02″ at 1.3 mm. Its 2014 image of HL Tauri showed rings and gaps that young planets are probably carving.' },
+    insight: 'ALMA’s dishes spread across 16 km. Its 2014 image of HL Tauri showed the gaps.' },
   { id: 'dark', title: 'Map dark matter from a billion galaxy shapes',
-    goal: 'Dark matter bends light, warping the shapes of distant galaxies by about 1%. To measure that you need sharp, very steady pictures over a third of the sky.',
+    goal: 'Sharp, very steady pictures of galaxy shapes across a third of the sky.',
     needs: { light: [6e-7, 9e-7], space: true, sharp: { as: 0.2, lam: 8e-7 }, field: 0.25, imager: true },
-    insight: 'Euclid has been doing exactly this since 2024, and Roman, launched in 2026, will add sharper infrared images. Space keeps the image steady: the air’s blur changes every second and smears galaxy shapes. Rubin attempts it from the ground with a much bigger mirror and careful corrections.' },
+    insight: 'Space keeps the pictures steady enough to measure shapes warped by 1%.' },
   { id: 'xray', title: 'See 10-million-degree gas in a galaxy cluster',
-    goal: 'Gas that hot glows in X-rays, around 0.2 to 1 nm, and X-rays never reach the ground. You want details of about 1″ to see the shock fronts in it.',
+    goal: 'X-rays from 0.2 to 1 nm, with detail of about 1″.',
     needs: { light: [2e-10, 1e-9], space: true, sharp: { as: 1, lam: 1e-9 } },
-    insight: 'Chandra’s nested mirrors make the sharpest X-ray images ever taken, about 0.5″. Its 2006 picture of the Bullet Cluster showed hot gas pulled away from where most of the mass is: strong evidence for dark matter.' },
+    insight: 'Chandra’s nested mirrors make the sharpest X-ray pictures ever taken, about 0.5″.' },
   { id: 'gaia', title: 'Chart the positions and motions of a billion stars',
-    goal: 'To map the Milky Way in 3D you must measure star positions to millionths of an arcsecond, over the whole sky, again and again for years.',
+    goal: 'Positions to millionths of an arcsecond, over the whole sky, for years.',
     needs: { light: [4e-7, 9e-7], space: true, special: 'astrometry' },
-    insight: 'Gaia spun slowly for over ten years, sweeping the whole sky again and again and timing each star’s passage across its camera. That gave positions to about 24 millionths of an arcsecond for bright stars, for nearly two billion stars. It retired in 2025.' },
+    insight: 'Gaia spun for over ten years, timing nearly two billion stars across its camera.' },
   { id: 'cmb', title: 'Map the afterglow of the Big Bang',
-    goal: 'The universe’s first light now glows at 2.7 degrees above absolute zero, brightest near 1 mm. The differences you are after are 1 part in 100,000, across the entire sky.',
+    goal: 'The whole sky near 1 mm, to 1 part in 100,000.',
     needs: { light: [1e-3, 3e-3], space: true, special: 'allsky' },
-    insight: 'Planck swept detectors cooled to a tenth of a degree above absolute zero across the whole sky for four years, from L2 where Earth’s warmth and air can’t interfere. Its maps pinned the age of the universe at 13.8 billion years.' },
+    insight: 'Planck’s detectors were cooled to a tenth of a degree above absolute zero. Its map put the universe’s age at 13.8 billion years.' },
   { id: 'grb', title: 'Catch gamma-ray bursts the moment they flash',
-    goal: 'Bursts flash anywhere in the sky without warning, for a few seconds, in gamma rays that never reach the ground.',
+    goal: 'Flashes of gamma rays, anywhere in the sky, without warning.',
     needs: { light: [1e-15, 1e-14], space: true, field: 1000 },
-    insight: 'Fermi watches a fifth of the sky at once and covers all of it every three hours. In 2017 it caught gamma rays two seconds after the first neutron-star merger seen in gravitational waves.' },
+    insight: 'Fermi watches a fifth of the sky at once and all of it every three hours.' },
   { id: 'pulsar', title: 'Find faint pulsars across the Milky Way',
-    goal: 'Pulsars are spinning neutron stars that flash radio pulses, many too faint for most telescopes. What matters most is sheer collecting area at radio wavelengths around 21 cm.',
+    goal: 'Faint radio pulses near 21 cm. Collecting area is everything.',
     needs: { light: [0.2, 0.3], area: 50000 },
-    insight: 'FAST’s 500 m bowl, with 300 m in use at once, has more collecting area than any other radio telescope. It found more than 1,300 pulsars in its first ten years. SKA, being built now, is designed to rival it.' },
+    insight: 'FAST has the most collecting area of any radio telescope. It found over 1,300 pulsars in ten years.' },
   { id: 'apollo', title: 'See the Apollo 11 landing stage on the Moon',
-    goal: 'The stage left on the Moon is 9.4 m across with its legs. Seen from Earth, that is 0.005″. Pick a telescope that could show it in visible light.',
+    goal: 'A lander 9.4 m across, seen from Earth in visible light: 0.005″.',
     needs: { light: [4e-7, 7e-7], sharp: { as: 0.005, lam: 5.5e-7 } }, scene: 'moon', noneCorrect: true,
-    insight: 'None can. Even the 39 m ELT would only just reach that detail in visible light if the air were perfectly still, and adaptive optics doesn’t work well in visible light. NASA’s Lunar Reconnaissance Orbiter photographed the landing sites from lunar orbit from 2009 onward.' }
+    insight: 'None can. A Moon orbiter took the pictures instead, from 2009.' }
 ];
 const CH_TELS = TELS.concat([byId.eye]);
-function judge(c, t) {
-  const n = c.needs, out = [];
-  if (n.light) { const ok = t.lam[0] <= n.light[0] * 1.001 && t.lam[1] >= n.light[1] * 0.999; out.push({ k: 'Light', ok, txt: `Needs ${n.light[0] === n.light[1] ? fmtLam(n.light[0]) : fmtLam(n.light[0]) + ' to ' + fmtLam(n.light[1])}; it catches ${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}.` }); }
-  if (n.space) { const ok = t.plat === 'space'; out.push({ k: 'Place', ok, txt: ok ? 'In space, above the air.' : t.plat === 'ref' ? 'On the ground, under the air.' : `On the ground${t.alt ? ' at ' + fmtLen(t.alt, 2) : ''}: the air ${n.light && n.light[1] < 1e-7 ? 'stops this light completely' : 'glows, blurs or shakes too much for this'}.` }); }
-  if (n.sharp) {
-    const can = seesLam(t, n.sharp.lam), q = can ? iq(t, n.sharp.lam) : null, ok = !!q && q.fwhm <= n.sharp.as;
-    out.push({ k: 'Sharpness', ok, txt: !q ? `Needs ${fmtAngle(n.sharp.as)} at ${fmtLam(n.sharp.lam)}; it can’t see that light.` : `Needs ${fmtAngle(n.sharp.as)}; it gets ${fmtAngle(q.fwhm)}${ok ? '.' : `, ${sig(q.fwhm / n.sharp.as, 2)} times too blurry.`}` });
-  }
-  if (n.field) { const f = mainField(t), ok = !!f && f.deg2 >= n.field; out.push({ k: 'Field', ok, txt: `Needs at least ${fmtArea2(n.field)}; ${f ? 'it covers ' + fmtArea2(f.deg2) + '.' : 'it has no camera field: it sees one tiny spot at a time.'}` }); }
-  if (n.area) { const a = totalArea(t), ok = a != null && a >= n.area; out.push({ k: 'Collecting area', ok, txt: `Needs ${fmtM2(n.area)}; it has ${a != null ? fmtM2(a) : 'no single figure'}.` }); }
+function judge(c, t) { // one line per need: what the job asks for, and what this telescope gives
+  const n = c.needs, out = [], add = (k, ok, need, got) => out.push({ k, ok, need, got });
+  const lamR = a => a[0] === a[1] ? fmtLam(a[0]) : `${fmtLam(a[0])} to ${fmtLam(a[1])}`;
+  if (n.light) add('Light', t.lam[0] <= n.light[0] * 1.001 && t.lam[1] >= n.light[1] * 0.999, lamR(n.light), lamR(t.lam));
+  if (n.space) add('Place', t.plat === 'space', 'Space', t.plat === 'space' ? 'Space' : 'Ground');
+  if (n.sharp) { const q = seesLam(t, n.sharp.lam) ? iq(t, n.sharp.lam) : null; add('Sharpness', !!q && q.fwhm <= n.sharp.as, fmtAngle(n.sharp.as), q ? fmtAngle(q.fwhm) : 'Can’t see it'); }
+  if (n.field) { const f = mainField(t); add('Field', !!f && f.deg2 >= n.field, fmtArea2(n.field), f ? fmtArea2(f.deg2) : 'None'); }
+  if (n.area) { const a = totalArea(t); add('Area', a != null && a >= n.area, fmtM2(n.area), a != null ? fmtM2(a) : 'Varies'); }
   if (n.depth) {
     const band = n.depth.lam < 1e-6 ? 'vis' : n.depth.lam < 3e-6 ? 'nir' : 'mir';
     const kit = t.depth ? (t.depth[band] || Object.values(t.depth)[0]) : null;
-    if (!kit || !seesLam(t, n.depth.lam)) out.push({ k: 'Depth', ok: false, txt: `Needs magnitude ${n.depth.mag} in ${fmtTime(n.depth.secs)}; it has no camera for this light.` });
-    else { const m = O.limitingMag(O.depthParams(t, n.depth.lam, n.depth.R, { kit }), n.depth.secs, 5); out.push({ k: 'Depth', ok: m >= n.depth.mag, txt: `Needs magnitude ${n.depth.mag} in ${fmtTime(n.depth.secs)}; it reaches about ${sig(m, 3)} (model).` }); }
+    const m = kit && seesLam(t, n.depth.lam) ? O.limitingMag(O.depthParams(t, n.depth.lam, n.depth.R, { kit }), n.depth.secs, 5) : null;
+    add('Depth', m != null && m >= n.depth.mag, `mag ${n.depth.mag} in ${fmtTime(n.depth.secs)}`, m != null ? 'mag ' + sig(m, 3) : 'No camera for it');
   }
-  if (n.imager) { const ok = t.id !== 'gaia'; out.push({ k: 'Pictures', ok, txt: ok ? 'Takes full pictures.' : 'Gaia read out only small windows around stars, not full pictures.' }); }
-  if (n.special === 'astrometry') { const ok = t.id === 'gaia'; out.push({ k: 'Positions', ok, txt: ok ? 'Built to time each star’s position as it sweeps the sky, over and over for years.' : 'Takes pictures of small patches; it can’t re-measure the whole sky’s positions this precisely.' }); }
-  if (n.special === 'allsky') { const ok = t.id === 'planck'; out.push({ k: 'Whole sky', ok, txt: ok ? 'Spun to sweep its beam over the entire sky.' : 'It points at one patch at a time; mapping the whole sky this evenly isn’t what it does.' }); }
+  if (n.imager) add('Pictures', t.id !== 'gaia', 'Full pictures', t.id !== 'gaia' ? 'Full pictures' : 'Spots around stars');
+  if (n.special === 'astrometry') add('Positions', t.id === 'gaia', 'Whole sky, over and over', t.id === 'gaia' ? 'Whole sky, for years' : 'Small patches');
+  if (n.special === 'allsky') add('Coverage', t.id === 'planck', 'Whole sky, evenly', t.id === 'planck' ? 'Whole sky' : 'One patch at a time');
   return out;
 }
 function renderSceneOn(canvas, t, key, lam) {
@@ -2264,7 +2371,7 @@ function renderSceneOn(canvas, t, key, lam) {
 }
 function drawChallenges() {
   const done = S.ch.done;
-  $('#ch-score').textContent = `${Object.keys(done).length} of ${CH.length} solved`;
+  $('#ch-score').textContent = `${Object.keys(done).length} of ${CH.length} done`;
   $('#ch-list').innerHTML = CH.map((c, i) => `<button data-i="${i}" aria-pressed="${i === S.ch.i}" class="${done[c.id] ? 'done' : ''}"><span class="mark">${done[c.id] ? '✓' : String(i + 1)}</span><span>${esc(c.title)}</span></button>`).join('');
   const c = CH[S.ch.i], pick = S.ch.pick;
   const tried = S.ch.tried || (S.ch.tried = {});
@@ -2273,22 +2380,21 @@ function drawChallenges() {
   if (pick) {
     if (pick === 'none') {
       const ok = !!c.noneCorrect;
-      res = ok ? `<p><b class="tick-ok">Right.</b></p><p class="insight">${esc(c.insight)}</p>` :
-        `<p><b class="tick-no">Not this time.</b> One of the twenty can do this job. Try the properties it needs one at a time.</p>`;
+      res = ok ? `<h3 class="tick-ok">Right</h3><p class="insight">${esc(c.insight)}</p>` :
+        `<h3 class="tick-no">One of them can</h3>`;
     } else {
       const t = byId[pick], checks = judge(c, t), ok = checks.every(x => x.ok);
       const others = ok ? CH_TELS.filter(o => o.id !== t.id && judge(c, o).every(x => x.ok)).map(o => o.short) : [];
-      res = `<h4 style="margin-top:6px">${esc(t.name)}</h4>
-        <div class="checks">${checks.map(x => `<div><span class="${x.ok ? 'tick-ok' : 'tick-no'}" aria-label="${x.ok ? 'passes' : 'fails'}">${x.ok ? '✓' : '✗'}</span><span class="k">${x.k}</span><span>${esc(x.txt)}</span></div>`).join('')}</div>
-        ${c.scene ? `<canvas id="ch-canvas" width="${N}" height="${N}" style="width:min(100%,300px);aspect-ratio:1;border-radius:3px;background:var(--sky);display:block"></canvas><p class="note">What ${esc(t.short)} would see (simulated).</p>` : ''}
-        ${ok ? `<p style="margin-top:10px"><b class="tick-ok">It works.</b>${others.length ? ` ${esc(others.join(' and '))} could also do it.` : ''}</p><p class="insight">${esc(c.insight)}</p>` :
-        (c.noneCorrect && Object.keys(triedHere).length >= 3 ? `<p class="note">Stuck? Maybe no telescope can do this one.</p>` : '')}`;
+      res = `<h3>${esc(t.short)} <span class="${ok ? 'tick-ok">can do it' : 'tick-no">falls short'}</span></h3>
+        <div class="checks"><div class="hd"><span></span><span></span><span>Needs</span><span>Has</span></div>${checks.map(x => `<div><span class="${x.ok ? 'tick-ok' : 'tick-no'}" aria-label="${x.ok ? 'passes' : 'fails'}">${x.ok ? '✓' : '✗'}</span><span>${x.k}</span><span>${esc(x.need)}</span><span>${esc(x.got)}</span></div>`).join('')}</div>
+        ${c.scene ? `<canvas id="ch-canvas" width="${N}" height="${N}"></canvas><p class="note">What ${esc(t.short)} would see</p>` : ''}
+        ${ok ? `<p class="insight">${esc(c.insight)}${others.length ? ` ${esc(others.join(' and '))} could too.` : ''}</p>` : ''}`;
     }
   }
-  $('#ch-main').innerHTML = `<h3>${esc(c.title)}</h3><p style="margin-top:8px;max-width:70ch">${esc(c.goal)}</p>
-    <div class="picker" role="group" aria-label="Pick a telescope">${CH_TELS.map(t => `<button data-id="${t.id}" aria-pressed="${pick === t.id}" class="${triedHere[t.id] === 'ok' ? 'won' : ''}"><i class="chip-dot" style="background:${gcss(t)}"></i>${esc(t.short)}${triedHere[t.id] === 'no' ? ' <span class="tick-no" aria-label="tried">✗</span>' : ''}</button>`).join('')}<button data-id="none" aria-pressed="${pick === 'none'}">None of them can</button></div>
-    <div id="ch-res">${res || '<p class="note">Pick a telescope to see what it would get.</p>'}</div>
-    <div class="jump" style="margin-top:16px">${S.ch.i < CH.length - 1 ? '<a href="#challenges" id="ch-next">Next challenge</a>' : ''}</div>`;
+  $('#ch-main').innerHTML = `<h2>${esc(c.title)}</h2><p class="ch-need">${esc(c.goal)}</p>
+    <div class="picker" role="group" aria-label="Pick a telescope">${CH_TELS.map(t => `<button data-id="${t.id}" aria-pressed="${pick === t.id}">${dot(t)}${esc(t.short)}${triedHere[t.id] ? `<em class="${triedHere[t.id] === 'ok' ? 'tick-ok">✓' : 'tick-no" aria-label="tried">✗'}</em>` : ''}</button>`).join('')}<button data-id="none" aria-pressed="${pick === 'none'}">None can</button></div>
+    <div id="ch-res">${res}</div>
+    ${done[c.id] && S.ch.i < CH.length - 1 ? '<div class="row-acts"><button class="primary" id="ch-next">Next</button></div>' : ''}`;
   if (pick && pick !== 'none' && c.scene) renderSceneOn($('#ch-canvas'), byId[pick], c.scene, c.needs.sharp.lam);
 }
 $('#ch-list').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; S.ch.i = +b.dataset.i; S.ch.pick = null; drawChallenges(); });
@@ -2308,38 +2414,38 @@ window.__TA = { judge, CH, byId, CH_TELS, iq, headline, limitFor };
 
 /* ---------- guided lessons ---------- */
 const LESSONS = [
-  { v: 'lineup', title: 'A telescope is a light bucket', set() { S.lu.kind = 'mirror'; S.lu.sel = 'backyard'; },
-    text: () => `Your eye collects light through a 7 mm pupil. A backyard 8-inch mirror is 29 times wider, so it collects about ${sig(byId.backyard.area / byId.eye.area, 2)} times more light: area grows with the square of the width. Webb collects ${sig(byId.jwst.area / byId.eye.area / 1e3, 3)} thousand times more than your eye. Light-gathering is what makes faint things visible.`,
-    scroll: '#lu-fig' },
+  { v: 'lineup', title: 'A telescope is a light bucket', set() { S.lu.kind = 'small'; S.lu.sel = 'backyard'; },
+    text: () => `Your eye’s opening is 7 mm wide. A backyard mirror collects ${sig(byId.backyard.area / byId.eye.area, 2)} times more light, and Webb ${sig(byId.jwst.area / byId.eye.area / 1e3, 3)} thousand times more.`,
+    scroll: null },
   { v: 'depth', title: 'Bigger buckets, and more time, see fainter', set() { S.dp.tel = 'hubble'; S.dp.band = 'vis'; S.dp.t = 3600; },
-    text: () => `Brightness is measured in magnitudes, which run backwards: every 5 magnitudes is 100 times fainter. In an hour Hubble reaches about magnitude ${sig(limitFor(byId.hubble, 'vis', 3600), 3)}. Slide the exposure time: each 10 times longer gains about 1.25 magnitudes, because the noise grows too. In astronomy “deep” means faint, and the faintest things are usually the farthest.` },
-  { v: 'sharpness', title: 'Sharpness depends on mirror size and the colour of light', set() { Object.assign(S.sh, { target: 'double', a: 'hubble', b: 'jwst', lam: 1.5e-6, sep: 0.09, air: true, ao: true }); },
-    text: () => `Two stars 0.09″ apart, seen at 1.5 µm. Webb’s mirror is 2.7 times wider than Hubble’s, so its blur spot is 2.7 times smaller and it splits the pair. The blur is about 1.03 × wavelength ÷ mirror width: slide to longer wavelengths and both telescopes blur more. This is called the diffraction limit.` },
+    text: () => `Magnitudes run backwards: 5 more is 100 times fainter. Slide the exposure and watch faint galaxies appear.` },
+  { v: 'sharpness', title: 'Sharpness: mirror size and the colour of light', set() { Object.assign(S.sh, { target: 'double', a: 'hubble', b: 'jwst', lam: 1.5e-6, sep: 0.09, air: true, ao: true }); },
+    text: () => `Webb splits this pair and Hubble cannot, because its mirror is 2.7 times wider. Slide to longer waves and both blur.` },
   { v: 'sharpness', title: 'The air blurs everything', set() { Object.assign(S.sh, { target: 'double', a: 'hubble', b: 'keck', lam: 5.5e-7, sep: 0.15, air: true, ao: true }); },
-    text: () => `Keck’s mirror is 4 times wider than Hubble’s, yet in visible light it sees a blur of ${fmtAngle(iq(byId.keck, 5.5e-7).fwhm)} against Hubble’s ${fmtAngle(iq(byId.hubble, 5.5e-7).fwhm)}. Turbulent air bends starlight back and forth many times a second; this is called seeing. Switch the air off to see what Keck’s mirror could do above the atmosphere.` },
+    text: () => `Keck’s mirror is 4 times wider than Hubble’s, yet it sees ${fmtAngle(iq(byId.keck, 5.5e-7).fwhm)} against ${fmtAngle(iq(byId.hubble, 5.5e-7).fwhm)}. Turn the air off to see why.` },
   { v: 'sharpness', title: 'Adaptive optics fights back', set() { Object.assign(S.sh, { target: 'double', a: 'keck', b: 'vlt', lam: 2.2e-6, sep: 0.08, air: true, ao: true }); },
-    text: () => `Adaptive optics measures the air’s distortion, often using a laser guide star, and reshapes a thin mirror hundreds of times a second to undo it. It works best in infrared light: at 2.2 µm Keck gets ${fmtAngle(iq(byId.keck, 2.2e-6).fwhm)}, with ${Math.round(iq(byId.keck, 2.2e-6).strehl * 100)}% of the light in the sharp core. Turn it off and compare.` },
+    text: () => `A mirror that reshapes itself hundreds of times a second undoes most of the air’s blur. Turn it off and compare.` },
   { v: 'sharpness', title: 'Link dishes to see finer', set() { Object.assign(S.sh, { target: 'bh', a: 'alma', b: 'eht', lam: 1.3e-3, air: true, ao: true }); },
-    text: () => `Radio and millimetre waves are long, so single dishes see little detail. The fix is to link dishes far apart: sharpness then depends on the distance between them, not their size. ALMA spreads across 16 km; the Event Horizon Telescope spans the Earth and reaches about ${fmtAngle(iq(byId.eht, 1.3e-3).fwhm)}, enough to see the ring around M87’s black hole.` },
+    text: () => `Linked dishes are as sharp as the distance between them. ALMA spans 16 km; the Event Horizon Telescope spans the Earth.` },
   { v: 'field', title: 'Wide or sharp: field of view', set() { S.fd.picks = ['hubble', 'jwst', 'euclid', 'roman', 'rubin']; S.fd.zoom = 14; },
-    text: () => `Field of view is how much sky one picture covers. Hubble’s camera sees about 1/${sig(1 / O.fullMoons(0.00315), 2)} of the full Moon; Rubin’s covers about ${sig(O.fullMoons(9.6), 2)} full Moons. A camera has only so many pixels, so making each pixel see finer detail shrinks the whole picture. Zoom in to find Hubble and Webb.` },
+    text: () => `Hubble’s camera covers 1/${sig(1 / O.fullMoons(0.00315), 2)} of the full Moon; Rubin’s covers ${sig(O.fullMoons(9.6), 2)} Moons. Zoom in to find Hubble and Webb.` },
   { v: 'compare', title: 'Survey speed: area times field', set() { S.cp.picks = ['hubble', 'euclid', 'rubin', 'keck']; },
-    text: () => `To map large areas of sky deeply, what matters is collecting area multiplied by field of view. Rubin’s is about ${sig(surveySpeed(byId.rubin) / surveySpeed(byId.keck), 2)} times Keck’s, even though Keck’s mirror is bigger. On the chart below, survey telescopes sit high up and zoom telescopes sit to the left.` },
+    text: () => `Mapping the sky takes a big mirror and a wide field together. Rubin is about ${sig(surveySpeed(byId.rubin) / surveySpeed(byId.keck), 2)} times faster than Keck.` },
   { v: 'light', title: 'Different light, different universe', set() { S.lt.temp = 20; S.lt.z = 0; },
-    text: () => `Everything glows, and hotter things glow at shorter wavelengths. A cold dust cloud at 20 K glows brightest at ${fmtLam(O.wienPeak(20))}, so ALMA sees it; the Sun peaks in visible light; gas at tens of millions of degrees glows in X-rays. Try the examples beside the temperature slider.`, scroll: '#lt-temp' },
+    text: () => `Hotter things glow in shorter light. Dust at 20 K peaks at ${fmtLam(O.wienPeak(20))}, where ALMA looks. Try the others.`, scroll: '#lt-temp' },
   { v: 'light', title: 'Why some telescopes must be in space', set() { S.lt.temp = 5e7; S.lt.hi = 'chandra'; },
-    text: () => 'The grey shape shows where the air stops each kind of light. Visible light and radio reach the ground; X-rays and gamma rays are stopped tens of kilometres up, so Chandra and Fermi must fly. Much of the infrared is swallowed by water vapour, which is why infrared telescopes go to high, dry mountains or to space.', scroll: '#lt-fig' },
+    text: () => 'The grey shape is where the air stops light. X-rays never reach the ground, so Chandra has to fly.', scroll: '#lt-fig' },
   { v: 'light', title: 'Seeing far means seeing red', set() { S.lt.z = 14.44; S.lt.temp = 5772; },
-    text: () => `Light from the most distant galaxies has travelled for over 13 billion years while the universe expanded, stretching it. For MoM-z14, at redshift 14.44, visible light arrives at ${fmtLam(O.observed(5e-7, 14.44))}, in the infrared. That is why Webb, an infrared telescope, finds the earliest galaxies.`, scroll: '#lt-z' },
+    text: () => `The expanding universe stretches light on its way here. From this galaxy, green light arrives at ${fmtLam(O.observed(5e-7, 14.44))}, so it takes an infrared telescope.`, scroll: '#lt-z' },
   { v: 'challenges', title: 'Choosing the right telescope', set() { S.ch.i = 0; S.ch.pick = null; },
-    text: () => 'Every job needs a different mix: the right light, enough sharpness, a wide enough field, enough depth, and sometimes space. Pick a telescope for each challenge. A wrong pick shows which property falls short.' }
+    text: () => 'Pick a telescope. A wrong one shows where it falls short.' }
 ];
 function applyLesson(i) {
   S.lesson = i; const l = LESSONS[i];
   l.set && l.set();
   renderBrief();
   if (S.view === l.v) show(l.v); else go(l.v);
-  setTimeout(() => { const el = l.scroll ? $(l.scroll) : $('#brief'); el && el.scrollIntoView({ behavior: 'smooth', block: l.scroll ? 'center' : 'start' }); }, 80);
+  setTimeout(() => { if (l.scroll) $(l.scroll).scrollIntoView({ behavior: 'smooth', block: 'center' }); else scrollTo({ top: 0, behavior: 'smooth' }); }, 80);
 }
 function renderBrief() {
   const b = $('#brief');
@@ -2358,6 +2464,8 @@ $('#brief-prev').addEventListener('click', () => applyLesson(Math.max(0, S.lesso
 $('#brief-next').addEventListener('click', () => applyLesson(Math.min(LESSONS.length - 1, S.lesson + 1)));
 $('#brief-onward').addEventListener('click', () => { if (S.lesson === LESSONS.length - 1) { S.lesson = -1; renderBrief(); } else applyLesson(S.lesson + 1); });
 $('#brief-close').addEventListener('click', () => { S.lesson = -1; renderBrief(); });
+
+for (const l of $$('.lkey')) l.innerHTML = legend();
 
 /* start */
 show(location.hash.slice(1) || 'lineup');

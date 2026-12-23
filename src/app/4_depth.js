@@ -60,31 +60,26 @@ function drawDepth() {
   for (const b of $$('#dp-band button')) { b.hidden = !bandsOf(t).includes(b.dataset.v); b.setAttribute('aria-pressed', String(b.dataset.v === S.dp.band)); }
   const tIn = $('#dp-t'); tIn.disabled = !!t.visualLimit;
   tIn.value = logPos(S.dp.t, T_LO, T_HI);
-  $('#dp-t-v').textContent = t.visualLimit ? 'a glance (an eye cannot add light up)' : fmtTime(S.dp.t);
+  $('#dp-t-v').textContent = t.visualLimit ? 'a glance' : fmtTime(S.dp.t);
   const r = drawDeepField();
   const lim = r.lim, shown = CAT.filter(s => s.m < lim).length;
-  $('#dp-cap').innerHTML = `A ${FIELD_AS}″ patch of empty-looking sky (simulated, ${CAT.length} galaxies and stars hidden in it). ${t.visualLimit ? `By eye, only objects brighter than magnitude ${sig(lim, 3)} show.` : `Brightness here is signal against noise, so grain is the noise and anything that stands out is real.`}`;
   const candle = 28.74;
-  const items = [
-    [sig(lim, 3), t.visualLimit ? 'Faintest star you can see' : `Faintest star reached (5σ) in ${fmtTime(S.dp.t)}`],
-    [`${shown} of ${CAT.length}`, 'Objects in this patch above that limit'],
-  ];
+  $('#dp-lim').textContent = sig(lim, 3);
+  const items = [['Found in this patch', `${shown} of ${CAT.length}`]];
   if (!t.visualLimit) {
-    const p = r.p, n25 = O.photonRate(25, p.R) * p.area * p.eta * 3600;
-    const tc = O.timeToReach(p, candle, 5);
-    items.push([sig(n25, 2), 'Photons per hour caught from a magnitude 25 galaxy']);
-    items.push([isFinite(tc) ? fmtTime(tc) : 'never', 'Time to detect a candle on the Moon (magnitude 28.7)']);
-  } else items.push([t.id === 'eye' ? '1×' : sig(byId.backyard.area / byId.eye.area, 3) + '×', 'Light collected, compared with your eye']);
-  $('#dp-read').innerHTML = items.map(([v, k]) => `<div><span class="v num">${v}</span><span class="k">${k}</span></div>`).join('');
+    const p = r.p, tc = O.timeToReach(p, candle, 5);
+    items.push(['Photons an hour from a magnitude 25 galaxy', sig(O.photonRate(25, p.R) * p.area * p.eta * 3600, 2)]);
+    items.push(['Time to spot a candle on the Moon', isFinite(tc) ? fmtTime(tc) : 'never']);
+  } else items.push(['Light collected, against your eye', t.id === 'eye' ? '1×' : sig(byId.backyard.area / byId.eye.area, 3) + '×']);
+  $('#dp-read').innerHTML = items.map(([k, v]) => wide(k, v)).join('');
   drawDepthChart(); drawMagLadder(lim); drawWhy();
 }
 function drawDepthChart() {
   const el = $('#dp-chart'), band = S.dp.band;
   const others = ['hubble', 'jwst', 'keck', 'rubin', 'euclid', 'elt'].filter(id => byId[id].depth && byId[id].depth[band]);
   const ids = [S.dp.tel].concat(others.filter(i => i !== S.dp.tel)).filter(id => byId[id].depth && byId[id].depth[band]).slice(0, 5);
-  $('#dp-chart-note').textContent = `${DEPTH_BANDS[band].name} light. Fainter is higher; every 10× more time gains 1.25 magnitudes once sky glow dominates.`;
   onSize(el, () => {
-    const W = Math.max(300, el.clientWidth), H = 300, L = 44, R = 96, top = 12, B = 34;
+    const W = Math.max(300, el.clientWidth), H = 260, L = 44, R = 96, top = 12, B = 34;
     const lx = s => L + (Math.log10(s) - 0) / (Math.log10(T_HI)) * (W - L - R);
     const all = ids.map(id => ({ id, pts: [] }));
     let lo = 99, hi = 0;
@@ -131,14 +126,12 @@ function drawWhy() {
   const a = byId.keck, b = byId.hubble, band = 'nir';
   const pa = dParams(a, band), pb = dParams(b, band), h = 3600;
   const ma = O.limitingMag(pa, h, 5), mb = O.limitingMag(pb, h, 5);
-  $('#dp-why').innerHTML = `<h3>Why a small telescope in space beats a big one on the ground</h3>
-    <p class="small" style="margin-top:6px">One hour in near-infrared light (1.6 µm). Keck has 19 times Hubble’s collecting area, yet Hubble goes deeper.</p>
-    <table class="sheet" style="margin-top:10px"><thead><tr><th></th><th class="r">Keck, 10 m</th><th class="r">Hubble, 2.4 m</th></tr></thead><tbody>
-    <tr><td>Collecting area</td><td class="r num">${fmtM2(pa.area)}</td><td class="r num">${fmtM2(pb.area)}</td></tr>
-    <tr><td>Sky glow, mag per arcsec²</td><td class="r num">${sig(pa.sky, 3)}</td><td class="r num">${sig(pb.sky, 3)}</td></tr>
-    <tr><td>Size of a star’s image</td><td class="r num">${fmtAngle(pa.fwhm)}</td><td class="r num">${fmtAngle(pb.fwhm)}</td></tr>
-    <tr><td>Faintest star in an hour</td><td class="r num">${sig(ma, 3)}</td><td class="r num">${sig(mb, 3)}</td></tr></tbody></table>
-    <p class="note">From the ground, the air glows about ${sig(Math.pow(10, 0.4 * (pb.sky - pa.sky)), 2)} times brighter at this wavelength, and the blur spreads each star over about ${sig((pa.fwhm / pb.fwhm) ** 2, 2)} times more sky, so far more glow mixes with its light. In visible light, where the ground sky is darker, big ground telescopes win back much of the gap.</p>`;
+  $('#dp-why').innerHTML = `<h3>Small in space beats big on the ground</h3>
+    <table class="sheet"><thead><tr><th>1 hour, near infrared</th><th class="r">Keck, 10 m</th><th class="r">Hubble, 2.4 m</th></tr></thead><tbody>
+        <tr><td>Collecting area</td><td class="r num">${fmtM2(pa.area)}</td><td class="r num">${fmtM2(pb.area)}</td></tr>
+    <tr><td>Sky glow, against Hubble’s</td><td class="r num">${sig(Math.pow(10, 0.4 * (pb.sky - pa.sky)), 2)}×</td><td class="r num">1×</td></tr>
+    <tr><td>Width of a star’s image</td><td class="r num">${fmtAngle(pa.fwhm)}</td><td class="r num">${fmtAngle(pb.fwhm)}</td></tr>
+    <tr><td><b>Faintest star</b></td><td class="r num">${sig(ma, 3)}</td><td class="r num">${sig(mb, 3)}</td></tr></tbody></table>`;
 }
 function drawTrust() {
   const rows = CALIB.map(c => { const t = byId[c.tel] || { id: c.tel, plat: 'ground', kind: 'mirror', D: 8.2, area: c.area, seeing: 0.61 };
@@ -146,8 +139,8 @@ function drawTrust() {
     const p = O.depthParams(t, c.lam, c.R, { kit: (t.depth && t.depth[band]) || {}, sky: c.sky, fwhm: c.fwhm, area: c.area, pix: c.pix });
     const m = O.limitingMag(p, c.t, c.snr); return { c, m, d: m - c.pub }; });
   const mean = rows.reduce((a, r) => a + Math.abs(r.d), 0) / rows.length;
-  $('#dp-trust-body').innerHTML = `<p style="max-width:75ch;margin-top:8px">The model adds up the light from a star and from the sky inside a small circle the size of the star’s blurred image, over the exposure time, then finds the faintest star that stands ${'5'} times above the noise (5σ). It uses each telescope’s collecting area, image size, sky glow (dark-site values for the ground, average zodiacal light for space) and read-out noise. It leaves out cosmic-ray hits and detector defects.</p>
-    <p style="max-width:75ch;margin-top:8px">One number was calibrated: the share of light that survives the mirrors, filter and detector, set to ${Math.round(O.ETA * 100)}% for every telescope to match the published figures below as a group. Against them the model is off by ${sig(mean, 2)} magnitudes on average (a factor of about ${sig(Math.pow(10, 0.4 * mean), 2)} in brightness). Read its numbers as fair comparisons, not exposure plans.</p>
+  $('#dp-trust-body').innerHTML = `<p>The model weighs a star’s light against the sky glow inside its blurred image and the camera’s own noise, and finds the faintest star that stands five times above the noise. It uses each telescope’s collecting area, image size, sky and read-out noise.</p>
+    <p>One number is calibrated: ${Math.round(O.ETA * 100)}% of the light survives the mirrors, filter and detector, for every telescope. Against published depths it is off by ${sig(mean, 2)} magnitudes on average.</p>
     <div class="table-wrap"><table class="sheet" style="margin-top:10px"><thead><tr><th>Published depth</th><th class="r">Exposure</th><th class="r">Model</th><th class="r">Published</th><th class="r">Off by</th></tr></thead><tbody>
     ${rows.map(r => `<tr><td><a href="${esc(r.c.src)}" target="_blank" rel="noopener">${esc(r.c.label)}</a> <span class="why">${r.c.snr}σ${r.c.note ? ', ' + esc(r.c.note) : ''}</span></td><td class="r num">${fmtTime(r.c.t)}</td><td class="r num">${r.m.toFixed(1)}</td><td class="r num">${r.c.pub.toFixed(1)}</td><td class="r num">${(r.d >= 0 ? '+' : '') + r.d.toFixed(1)}</td></tr>`).join('')}</tbody></table></div>`;
 }

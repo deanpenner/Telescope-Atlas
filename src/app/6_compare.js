@@ -1,48 +1,52 @@
 /* ---------- compare: side by side, and every telescope on one chart ---------- */
-function cmpPicker() {
-  $('#cp-picks').innerHTML = '<span class="label" style="align-self:center;margin-right:4px">Pick 2 to 4</span>' + TELS.concat([byId.eye]).map(t =>
-    `<button data-id="${t.id}" aria-pressed="${S.cp.picks.includes(t.id)}"><i class="chip-dot" style="background:${gcss(t)}"></i>${esc(t.short)}</button>`).join('');
-}
-$('#cp-picks').addEventListener('click', e => {
-  const b = e.target.closest('button[data-id]'); if (!b) return;
-  const id = b.dataset.id, i = S.cp.picks.indexOf(id);
-  if (i >= 0) { if (S.cp.picks.length > 2) S.cp.picks.splice(i, 1); }
-  else { S.cp.picks.push(id); if (S.cp.picks.length > 4) S.cp.picks.shift(); }
-  drawCompare();
-});
 function totalArea(t) { return t.area == null ? null : t.area * (t.twin || 1); }
 function surveySpeed(t) { const f = mainField(t), a = t.area; return f && a ? O.etendue(a, f.deg2) : null; }
+const survey = t => surveySpeed(t);
 function drawCompare() {
-  cmpPicker();
-  const ts = S.cp.picks.map(id => byId[id]);
+  const ts = S.cp.picks.map(id => byId[id]), n = ts.length, pk = $('#cmp-picks'), add = $('#cmp-add'), all = TELS.concat([byId.eye]);
+  const opt = (t, on) => `<option value="${t.id}" ${on ? 'selected' : ''}>${esc(t.short)}</option>`;
+  add.hidden = n > 3;
+  add.innerHTML = '<option value="">Add a telescope</option>' + all.filter(t => !ts.includes(t)).map(t => opt(t)).join('');
+  for (const id of ['#cmp-picks', '#cmp-fig']) $(id).closest('.crow').style.setProperty('--n', n);
+  $('#cmp-table').style.setProperty('--n', n);
+  pk.innerHTML = '<span></span>' + ts.map((t, i) => `<div class="pick"><select data-i="${i}" aria-label="Telescope ${i + 1}">${all.filter(x => x === t || !ts.includes(x)).map(x => opt(x, x === t)).join('')}</select><button class="icon" data-rm="${i}" title="Remove" aria-label="Remove ${esc(t.short)}" ${n <= 2 ? 'disabled' : ''}>✕</button></div>`).join('');
+  onSize($('#cmp-fig'), drawCmpFig);
   const withDepth = ts.filter(t => t.depth);
   const common = ['vis', 'nir', 'mir'].find(b => withDepth.length && withDepth.every(t => t.depth[b]));
-  const bandFor = t => common || Object.keys(t.depth)[0];
+  const bandFor = t => common || Object.keys(t.depth)[0]; // each in its own light when they share none, and then no winner
   const rows = [
-    { k: 'Kind', f: t => t.plat === 'space' ? 'In space' : t.kind === 'array' ? 'Array of dishes' : t.kind === 'dish' ? 'Single dish' : t.plat === 'ref' ? 'Reference' : 'On the ground' },
-    { k: 'Mirror or dish', f: t => esc(sizeLabel(t)) },
-    { k: 'Collecting area', v: t => totalArea(t), best: 'max', f: t => t.area == null ? '<span class="why">varies</span>' : fmtM2(totalArea(t)) + (t.twin ? ` <span class="why">(${t.twin} units)</span>` : '') + est(t, 'area') },
-    { k: 'Light', f: t => `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}` },
-    { k: 'Sharpest detail', v: t => headline(t).fwhm, best: 'min', f: t => `${fmtAngle(headline(t).fwhm)} <span class="why">at ${fmtLam(t.lamRef)}</span>` },
-    { k: 'That angle on the Moon', v: t => headline(t).fwhm, best: 'min', f: t => fmtLen(O.sizeAtMoon(headline(t).fwhm), 2) },
-    { k: 'Field of view', v: t => mainField(t) ? mainField(t).deg2 : null, best: 'max', f: t => mainField(t) ? fmtArea2(mainField(t).deg2) : '<span class="why">none to speak of</span>' },
-    { k: 'Full Moons per shot', v: t => mainField(t) ? mainField(t).deg2 : null, best: 'max', f: t => { const f = mainField(t); if (!f) return '–'; const n = O.fullMoons(f.deg2); return n >= 1 ? sig(n, 2) : '1/' + sig(1 / n, 2); } },
-    { k: 'Survey speed (area × field)', v: t => surveySpeed(t), best: 'max', f: t => surveySpeed(t) == null ? '–' : sig(surveySpeed(t), 2) + ' m² deg²' },
-    { k: 'Faintest star in 1 hour', v: t => common && t.depth ? limitFor(t, common, 3600) : null, best: 'max', f: t => t.depth ? `${sig(limitFor(t, bandFor(t), 3600), 3)} <span class="why">${DEPTH_BANDS[bandFor(t)].name.toLowerCase()}, model</span>` : t.visualLimit ? `${t.visualLimit} <span class="why">by eye</span>` : '<span class="why">not measured in magnitudes</span>' },
-    { k: 'Where', f: t => esc(placeLine(t)) },
-    { k: 'Status', f: t => esc(statusWord(t)) + (t.year ? `, ${esc(t.yearText || yearLine(t))}` : '') },
-    { k: 'Cost', f: t => t.cost ? esc(t.cost) : '<span class="why">no single figure</span>' },
-    { k: 'What sets it apart', f: t => `<span class="small">${esc(t.diff)}</span>` }
+    { k: 'Collecting area', v: totalArea, best: 'max', f: t => est(t, 'area') + fmtM2(totalArea(t)), na: 'Varies' },
+    { k: 'Sharpest detail', v: t => headline(t).fwhm, best: 'min', f: t => fmtAngle(headline(t).fwhm) },
+    { k: 'Field of view', v: t => mainField(t) ? mainField(t).deg2 : null, best: 'max', f: t => fmtArea2(mainField(t).deg2), na: 'None' },
+    { k: 'Survey speed', v: survey, best: 'max', f: t => sig(survey(t), 2) + ' m² deg²', na: 'None' },
+    { k: 'Faintest star, 1 hour', v: t => t.depth ? limitFor(t, bandFor(t), 3600) : t.visualLimit || null, best: 'max', bar: false, rank: !!common, f: t => 'mag ' + sig(t.depth ? limitFor(t, bandFor(t), 3600) : t.visualLimit, 3), sub: t => t.depth ? DEPTH_BANDS[bandFor(t)].name.toLowerCase() : 'by eye', na: 'Not in magnitudes' }
   ];
-  const head = `<thead><tr><th style="width:170px"></th>${ts.map(t => `<th><i class="chip-dot" style="background:${gcss(t)}"></i><span style="font-family:Geist,sans-serif;font-size:15px;color:var(--ink)">${esc(t.short)}</span></th>`).join('')}</tr></thead>`;
-  const body = rows.map(r => {
-    let bestIdx = -1;
-    if (r.best) { const vals = ts.map(r.v); const ok = vals.map((v, i) => [v, i]).filter(x => x[0] != null && isFinite(x[0])); if (ok.length > 1) { ok.sort((a, b) => r.best === 'max' ? b[0] - a[0] : a[0] - b[0]); if (ok[0][0] !== ok[1][0]) bestIdx = ok[0][1]; } }
-    return `<tr><td>${r.k}</td>${ts.map((t, i) => `<td>${i === bestIdx ? '<span style="color:var(--gold)">●</span> ' : ''}${r.f(t)}</td>`).join('')}</tr>`;
-  }).join('');
-  $('#cp-table').innerHTML = head + `<tbody>${body}</tbody>`;
+  const row = (label, cells) => `<div class="crow" style="--n:${n}"><span>${label}</span>${cells}</div>`;
+  $('#cmp-rows').innerHTML = rows.map(r => {
+    const vals = ts.map(r.v), ok = vals.filter(x => x != null), top = ok.length ? Math[r.best](...ok) : null;
+    return row(r.k, ts.map((t, i) => { const v = vals[i], share = v == null ? 0 : r.best === 'max' ? v / top : top / v;
+      return `<div class="cell ${v != null && v === top && r.rank !== false ? 'top' : ''}">${v == null ? `<b class="na">– ${r.na}</b>` : `<b>${r.f(t)}</b>${r.sub ? `<small>${r.sub(t)}</small>` : ''}`}${r.bar === false ? '' : `<div class="meter"><i style="width:${v == null ? 0 : Math.max(1, share * 100)}%"></i></div>`}</div>`; }).join(''));
+  }).join('') +
+    row('Catches', ts.map(t => `<div class="cell legend" style="flex-direction:column;align-items:flex-start;gap:2px"><span>${dot(t)}${esc(grp(t).name)}</span><small>${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}</small></div>`).join('')) +
+    row('Place', ts.map(t => `<div class="cell"><b>${t.plat === 'space' ? 'Space' : 'Ground'}</b>${t.alt ? `<small>${fmtLen(t.alt, 3)} up</small>` : ''}</div>`).join('')) +
+    row('Status', ts.map(t => `<div class="cell">${pill(t)}</div>`).join(''));
   drawScatter();
 }
+// The mirrors themselves, one scale, each above its own column of figures
+function drawCmpFig() {
+  const box = $('#cmp-fig'), W = box.clientWidth, ts = S.cp.picks.map(id => byId[id]); if (!W) return;
+  const gap = 16, colW = (W + gap) / ts.length, plotH = 300;
+  const s = Math.min(plotH / Math.max(0.01, ...ts.map(tallness)), (colW - gap) * 0.96 / Math.max(0.01, ...ts.map(extent)));
+  const H = Math.round(Math.max(60, ...ts.map(t => tallness(t) * s))) + 48, y0 = H - 32;
+  box.style.height = H + 'px';
+  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="The mirrors and dishes side by side, to scale"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--faint)" stroke-width="1.5"/>` + ts.map((t, i) => {
+    const x = colW * i + (colW - gap) / 2, h = t.shape.t === 'globe' ? 52 : Math.max(4, tallness(t) * s);
+    return shapeSVG(t, x, y0 - h / 2 - 2, s, true) + txt(x, y0 + 24, sizeLabel(t), { a: 'middle', fs: 13, fill: 'var(--muted)' });
+  }).join('') + '</svg>';
+}
+$('#cmp-picks').addEventListener('change', e => { const s = e.target.closest('select'); if (s) { S.cp.picks[+s.dataset.i] = s.value; drawCompare(); } });
+$('#cmp-picks').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b && S.cp.picks.length > 2) { S.cp.picks.splice(+b.dataset.rm, 1); drawCompare(); } });
+$('#cmp-add').addEventListener('change', e => { if (e.target.value) { S.cp.picks.push(e.target.value); drawCompare(); } });
 function drawScatter() {
   const el = $('#cp-scatter');
   onSize(el, () => {
@@ -55,8 +59,8 @@ function drawScatter() {
     ANGLE_TICKS.forEach(([v, lab], i) => { g += `<line x1="${X(v)}" x2="${X(v)}" y1="${top}" y2="${H - B}" stroke="var(--line)"/>` + (narrow && i % 2 ? '' : txt(X(v), H - B + 16, lab, { a: 'middle', fs: 11, mono: true, fill: 'var(--muted)' })); });
     for (const [v, lab] of [[1e4, '10,000 deg²'], [100, '100 deg²'], [1, '1 deg²'], [1 / 3600 * 10, '10 arcmin²'], [1 / 3600 / 10, '360 arcsec²'], [1 / 3600 / 3600 * 3.6, '3.6 arcsec²']])
       g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>` + txt(L + 4, Y(v) - 4, lab, { fs: 11, mono: true, fill: 'var(--muted)' });
-    g += txt(L, H - 6, '← sharper detail', { fs: 12, fill: 'var(--muted)' }) + txt(W - R, H - 6, 'blurrier →', { fs: 12, fill: 'var(--muted)', a: 'end' });
-    g += txt(W - R, top + 12, '↑ wider field', { fs: 12, fill: 'var(--muted)', a: 'end' });
+    g += txt(L, H - 6, '← sharper', { fs: 12, fill: 'var(--muted)' }) + txt(W - R, H - 6, 'blurrier →', { fs: 12, fill: 'var(--muted)', a: 'end' });
+    g += txt(W - R, top + 12, '↑ wider', { fs: 12, fill: 'var(--muted)', a: 'end' });
     // full Moon reference
     g += `<line x1="${L}" x2="${W - R}" y1="${Y(O.MOON_AREA_DEG2)}" y2="${Y(O.MOON_AREA_DEG2)}" stroke="var(--faint)" stroke-dasharray="4 4"/>` + txt(W - R - 2, Y(O.MOON_AREA_DEG2) - 5, 'one full Moon', { a: 'end', fs: 11.5, fill: 'var(--muted)' });
     // labels with simple collision avoidance

@@ -144,7 +144,7 @@ function blocked(canvas, lines) {
   lines.forEach((l, i) => ctx.fillText(l, N / 2, N / 2 - (lines.length - 1) * 11 + i * 22));
 }
 
-const LAM_PRESETS = [['X-ray, 1 nm', 1e-9], ['Visible, 550 nm', 5.5e-7], ['Near infrared, 2.2 µm', 2.2e-6], ['Millimetre, 1.3 mm', 1.3e-3], ['Radio, 21 cm', 0.21]];
+const LAM_PRESETS = [['X-ray', 1e-9], ['Visible', 5.5e-7], ['Infrared', 2.2e-6], ['Millimetre', 1.3e-3], ['Radio', 0.21]];
 const LAM_LO = 1e-10, LAM_HI = 1;
 function pickTarget(id) { return id === 'eht' ? 'bh' : 'double'; }
 function shQ(t) { return iq(t, S.sh.lam, { air: S.sh.air, ao: S.sh.ao }); }
@@ -154,7 +154,7 @@ function renderPane(which) {
   const lam = S.sh.lam;
   if (!seesLam(t, lam)) {
     blocked(canvas, [`${t.short} can’t catch`, `${fmtLam(lam)} light.`, `It sees ${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}.`]);
-    cap.innerHTML = `<span><b>${esc(t.short)}</b></span><span class="label">wrong kind of light</span>`;
+    cap.innerHTML = `<b>–</b><span>wrong light</span>`;
     return null;
   }
   const q = shQ(t);
@@ -173,7 +173,7 @@ function renderPane(which) {
   }
   paint(canvas, img, mode, overlay);
   smudgeNote(canvas, q.fwhm, field);
-  cap.innerHTML = `<span><b>${esc(t.short)}</b> ${fmtAngle(q.fwhm)}</span><span class="label">${esc(LIMIT_WORDS[q.limit] || q.limit)}</span>`;
+  cap.innerHTML = `<b>${fmtAngle(q.fwhm)}</b><span>${esc(LIMIT_WORDS[q.limit] || q.limit)}</span>`;
   return { t, q, field };
 }
 function drawSharp() {
@@ -188,20 +188,16 @@ function drawSharp() {
   $('#sh-sep-v').textContent = fmtAngle(S.sh.sep);
   paintTarget(); paintAir(); paintAo();
   const A = renderPane('a'), B = renderPane('b');
+  for (const b of $$('#sh-lamp button')) b.setAttribute('aria-pressed', String(Math.abs(Math.log(S.sh.lam / +b.dataset.v)) < 0.01));
   const field = (A || B) ? (A || B).field : null;
-  const sc = S.sh.target !== 'double' ? getScene(S.sh.target) : null;
-  $('#sh-scale').innerHTML = field ? `Each picture is ${fmtAngle(field)} wide: ${sc ? esc(sc.note) : `two equal stars ${fmtAngle(S.sh.sep)} apart`}. ${S.sh.target === 'moon' ? 'The dashed ring marks where the lander is.' : ''}` : '';
-  // readouts
   const cols = [A, B].map((r, i) => r ? r : { t: byId[S.sh[i ? 'b' : 'a']], q: null });
-  const cell = (r, f) => r.q ? f(r) : '<span class="why">wrong light</span>';
-  $('#sh-read').innerHTML = `<div class="table-wrap"><table class="sheet" style="min-width:300px"><thead><tr><th></th><th class="r">${esc(cols[0].t.short)}</th><th class="r">${esc(cols[1].t.short)}</th></tr></thead><tbody>
-    <tr><td>Sharpest detail</td>${cols.map(r => `<td class="r num">${cell(r, r => fmtAngle(r.q.fwhm))}</td>`).join('')}</tr>
-    <tr><td>Same angle on the Moon</td>${cols.map(r => `<td class="r num">${cell(r, r => fmtLen(O.sizeAtMoon(r.q.fwhm), 2))}</td>`).join('')}</tr>
-    <tr><td>A coin, seen from</td>${cols.map(r => `<td class="r num">${cell(r, r => fmtLen(O.coinDistance(r.q.fwhm), 2))}</td>`).join('')}</tr>
-    <tr><td>Sharp core holds</td>${cols.map(r => `<td class="r num">${cell(r, r => r.q.limit === 'air' ? '0%' : r.q.strehl >= 0.999 ? 'all the light' : Math.round(r.q.strehl * 100) + '%')}</td>`).join('')}</tr>
-    </tbody></table></div>
-    <p class="note">The coin is a US quarter, 24 mm across. A detail smaller than the blur is lost.</p>`;
-  $('#sh-formula').innerHTML = cols.map(r => formulaFor(r)).join('<br>');
+  const cell = (r, f) => r.q ? f(r) : '–';
+  $('#sh-read').innerHTML = `<table class="sheet"><thead><tr><th></th><th class="r">${esc(cols[0].t.short)}</th><th class="r">${esc(cols[1].t.short)}</th></tr></thead><tbody>
+    <tr><td>Smallest thing on the Moon</td>${cols.map(r => `<td class="r num">${cell(r, r => fmtLen(O.sizeAtMoon(r.q.fwhm), 2))}</td>`).join('')}</tr>
+    <tr><td>Can see a coin from</td>${cols.map(r => `<td class="r num">${cell(r, r => fmtLen(O.coinDistance(r.q.fwhm), 2))}</td>`).join('')}</tr>
+    ${field ? `<tr><td>Picture width</td><td class="r num" colspan="2">${fmtAngle(field)}</td></tr>` : ''}
+    </tbody></table>${S.sh.target === 'moon' ? '<p class="note">Dashed ring: the Apollo lander.</p>' : ''}`;
+  $('#sh-formula').innerHTML = cols.map(r => `<p>${formulaFor(r)}</p>`).join('');
 }
 function formulaFor(r) {
   const t = r.t, lam = S.sh.lam;
@@ -217,19 +213,16 @@ function formulaFor(r) {
   return `${esc(t.short)}: ${d}; adaptive optics puts ${Math.round(q.strehl * 100)}% of the light in that core, on a ${fmtAngle(see)} haze from the air`;
 }
 const paintTarget = opts('sh-target', () => S.sh.target, v => { S.sh.target = v; if (v === 'bh') { S.sh.lam = 1.3e-3; if (!['eht'].includes(S.sh.b)) S.sh.b = 'eht'; S.sh.a = S.sh.a === 'eht' ? 'alma' : S.sh.a; } else if (S.sh.lam > 1e-4 && S.sh.lam === 1.3e-3 && v !== 'double') S.sh.lam = 5.5e-7; drawSharp(); });
-const paintAir = opts('sh-air', () => S.sh.air ? 'on' : 'off', v => { S.sh.air = v === 'on'; drawSharp(); });
-const paintAo = opts('sh-ao', () => S.sh.ao ? 'on' : 'off', v => { S.sh.ao = v === 'on'; drawSharp(); });
+const paintAir = () => { $('#sh-air').checked = S.sh.air; }, paintAo = () => { $('#sh-ao').checked = S.sh.ao; };
+$('#sh-air').addEventListener('change', e => { S.sh.air = e.target.checked; drawSharp(); });
+$('#sh-ao').addEventListener('change', e => { S.sh.ao = e.target.checked; drawSharp(); });
 $('#sh-lam').addEventListener('input', e => { S.sh.lam = logVal(+e.target.value, LAM_LO, LAM_HI); drawSharp(); });
 $('#sh-sep').addEventListener('input', e => { S.sh.sep = logVal(+e.target.value, 1e-5, 200); drawSharp(); });
 $('#sh-a').addEventListener('change', e => { S.sh.a = e.target.value; drawSharp(); drawLadder(); });
 $('#sh-b').addEventListener('change', e => { S.sh.b = e.target.value; drawSharp(); drawLadder(); });
 // wavelength presets beside the slider
-(function () {
-  const row = document.createElement('div'); row.className = 'opts'; row.id = 'sh-lamp'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Wavelength presets');
-  row.innerHTML = LAM_PRESETS.map(([n, l]) => `<button data-v="${l}">${n}</button>`).join('');
-  $('#sh-lam').closest('label').after(row);
-  row.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.sh.lam = +b.dataset.v; drawSharp(); });
-})();
+$('#sh-lamp').innerHTML = LAM_PRESETS.map(([n, l]) => `<button data-v="${l}">${n}</button>`).join('');
+$('#sh-lamp').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.sh.lam = +b.dataset.v; drawSharp(); } });
 
 /* the ladder: every telescope's sharpest detail on one log scale */
 function drawLadder() {
@@ -242,7 +235,7 @@ function drawLadder() {
     let g = '';
     ANGLE_TICKS.forEach(([v, lab], i) => { const x = X(v); g += `<line x1="${x}" y1="${top - 6}" x2="${x}" y2="${H - 26}" stroke="var(--line)"/>` + (narrow && i % 2 ? '' : txt(x, H - 10, lab, { a: 'middle', fs: 11.5, fill: 'var(--muted)', mono: true })); });
     const refs = SKY_OBJECTS.filter(o => ['moon', 'jupiter', 'pluto', 'betel', 'm87'].includes(o.id));
-    refs.forEach((o, i) => { const x = X(o.as); g += `<line x1="${x}" y1="${top - 8 - (i % 2) * 16}" x2="${x}" y2="${H - 26}" stroke="var(--faint)" stroke-dasharray="3 3"/>` + txt(x + 3, top - 12 - (i % 2) * 16, narrow ? o.name.split(' ')[0].replace('’s', '') : o.name, { fs: 12, fill: 'var(--muted)' }); });
+    refs.forEach((o, i) => { const x = X(o.as); g += `<line x1="${x}" y1="${top - 8 - (i % 2) * 16}" x2="${x}" y2="${H - 26}" stroke="var(--faint)" stroke-dasharray="3 3"/>` + txt(x + 3, top - 12 - (i % 2) * 16, narrow ? (o.name === 'Full Moon' ? 'Moon' : o.name.split(' ')[0].replace('’s', '')) : o.name, { fs: 12, fill: 'var(--muted)' }); });
     rows.forEach((r, i) => {
       const y = top + i * rh + rh / 2, x = X(r.v), hi2 = r.t.id === S.sh.a || r.t.id === S.sh.b;
       if (hi2) g += `<rect x="0" y="${y - rh / 2 + 1}" width="${W}" height="${rh - 2}" fill="var(--wash)"/>`;
@@ -252,7 +245,6 @@ function drawLadder() {
     el.innerHTML = svgEl(W, H, g);
   });
 }
-$('#sh-legend').innerHTML = legend();
 function drawSharpTrust() {
   const rows = [];
   for (const t of T) for (const r of t.res) {
@@ -260,9 +252,8 @@ function drawSharpTrust() {
     const m = iq(t, r.lam).fwhm; rows.push({ t, r, m, e: m / r.as - 1 });
   }
   const mean = rows.reduce((a, x) => a + Math.abs(x.e), 0) / rows.length;
-  $('#sh-trust-body').innerHTML = `<p style="max-width:75ch;margin-top:8px">The blur size shown is the width of a star’s image at half its peak brightness. For a mirror in space that is about 1.03 × wavelength ÷ mirror width. The related Rayleigh limit, the gap at which two equal stars just split, is 1.22 × wavelength ÷ width, about 18% larger. Some published figures below use that definition, which is most of why they differ.</p>
-    <p style="max-width:75ch;margin-top:8px">On the ground, the air adds blur that shrinks slowly at longer wavelengths (the site’s median seeing × (wavelength ÷ 500 nm)<sup>−0.2</sup>). Adaptive optics puts a share of the light (the Strehl ratio) back into the sharp core, worked out from each system’s typical leftover error; below 10% the image counts as seeing-limited. Linked dishes reach about 1.2 × wavelength ÷ the widest spread. X-ray, gamma-ray, Gaia, TESS and Planck figures use their published image sizes directly.</p>
-    <p style="max-width:75ch;margin-top:8px">Against ${rows.length} published figures, the model differs by ${Math.round(mean * 100)}% on average.</p>
+  $('#sh-trust-body').innerHTML = `<p>Blur is the width of a star’s image at half its peak: 1.03 × wavelength ÷ mirror width in space, and 1.2 × wavelength ÷ spread for linked dishes. On the ground the air adds its own blur, which adaptive optics partly removes. X-ray, gamma-ray, Gaia, TESS and Planck use their published image sizes.</p>
+    <p>Against ${rows.length} published figures the model is off by ${Math.round(mean * 100)}% on average. Some of those use the Rayleigh limit, about 18% larger.</p>
     <div class="table-wrap"><table class="sheet" style="margin-top:10px"><thead><tr><th>Telescope</th><th>Published figure</th><th class="r">Model</th><th class="r">Published</th><th class="r">Difference</th></tr></thead><tbody>
     ${rows.map(x => `<tr><td>${esc(x.t.short)}</td><td>${esc(x.r.basis)}</td><td class="r num">${fmtAngle(x.m)}</td><td class="r num">${fmtAngle(x.r.as)}</td><td class="r num">${(x.e >= 0 ? '+' : '') + Math.round(x.e * 100)}%</td></tr>`).join('')}</tbody></table></div>`;
 }

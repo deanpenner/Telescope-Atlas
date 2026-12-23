@@ -11,17 +11,23 @@ async def main():
         pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
         await pg.goto(URL); await pg.wait_for_timeout(700)
         # lineup: every item, both kinds, both orders
-        for kind in ['mirror', 'radio']:
+        for kind in ['large', 'small', 'radio']:
             await pg.click(f'#lu-kind button[data-v="{kind}"]')
             for sort in ['year', 'size']:
-                await pg.click(f'#lu-sort button[data-v="{sort}"]')
+                await pg.select_option('#lu-sort', sort)
             ids = await pg.eval_on_selector_all('.lu-item', 'els => [...new Set(els.map(e => e.dataset.id))]')
             for i in ids:
                 await pg.click(f'.lu-item[data-id="{i}"] >> nth=0'); 
-            print(kind, 'items clicked:', len(ids), '| detail:', (await pg.inner_text('#lu-detail h3')))
-        await pg.click('#units-menu summary'); await pg.click('#units-menu button[data-u="us"]'); await pg.wait_for_timeout(200)
-        print('US units sample:', (await pg.inner_text('#lu-detail .big')))
-        await pg.click('#units-menu summary'); await pg.click('#units-menu button[data-u="metric"]')
+            print(kind, 'items clicked:', len(ids), '| detail:', (await pg.inner_text('#lu-detail h2')))
+        await pg.click('.menu summary'); await pg.click('#units button[data-v="us"]'); await pg.wait_for_timeout(200)
+        print('US units sample:', (await pg.inner_text('#lu-detail .fact b')))
+        await pg.click('.menu summary'); await pg.click('#units button[data-v="metric"]')
+        await pg.emulate_media(color_scheme='dark'); assert await pg.evaluate('getComputedStyle(document.body).backgroundColor') == 'rgb(255, 255, 255)'; await pg.emulate_media(color_scheme='light')  # light only
+        for go, view in [('cp', 'compare'), ('sh', 'sharpness'), ('fd', 'field')]:
+            await pg.goto(URL + '#lineup'); await pg.wait_for_timeout(100); await pg.click('.lu-item >> nth=0')
+            btn = await pg.query_selector(f'#lu-detail button[data-go="{go}"]')
+            assert btn, go
+            await btn.click(); await pg.wait_for_timeout(200); assert await pg.is_visible('#v-' + view), view
         # sharpness: every target, presets, toggles
         await pg.goto(URL + '#sharpness'); await pg.wait_for_timeout(400)
         for tg in ['moon', 'galaxy', 'bh', 'double']:
@@ -30,7 +36,7 @@ async def main():
             await pg.click(f'#sh-lamp button >> nth={k}'); await pg.wait_for_timeout(80)
         for t in ['jwst', 'elt', 'fermi', 'eye', 'alma']:
             await pg.select_option('#sh-b', t); await pg.wait_for_timeout(80)
-        await pg.click('#sh-air button[data-v="off"]'); await pg.click('#sh-ao button[data-v="off"]')
+        await pg.uncheck('#sh-air'); await pg.uncheck('#sh-ao')
         await pg.fill('#sh-lam', '700'); await pg.dispatch_event('#sh-lam', 'input')
         print('sharp readout:', (await pg.inner_text('#sh-read tbody tr'))[:80].replace('\n', ' '))
         # field
@@ -38,7 +44,7 @@ async def main():
         for t in ['tess', 'fermi', 'alma', 'keck']:
             await pg.click(f'#fd-picks button[data-id="{t}"]'); await pg.wait_for_timeout(80)
         for c in ['hubble', 'jwst', 'euclid', 'tess', 'rubin']:
-            await pg.click(f'#px-cam button[data-v="{c}"]'); await pg.wait_for_timeout(60)
+            await pg.select_option('#px-cam', c); await pg.wait_for_timeout(60)
         await pg.fill('#px-scale', '100'); await pg.dispatch_event('#px-scale', 'input')
         print('pixel note:', await pg.inner_text('#px-note'))
         # depth
@@ -58,8 +64,10 @@ async def main():
         print('redshift text:', (await pg.inner_text('#lt-z-out'))[:200])
         # compare
         await pg.goto(URL + '#compare'); await pg.wait_for_timeout(300)
-        for t in ['eht', 'fermi', 'eye']: await pg.click(f'#cp-picks button[data-id="{t}"]'); await pg.wait_for_timeout(80)
-        print('compare picks:', await pg.eval_on_selector_all('#cp-table thead th', 'els => els.map(e => e.textContent.trim()).filter(Boolean)'))
+        for k in range(2): await pg.click('#cmp-picks [data-rm="0"]'); await pg.wait_for_timeout(80)
+        for t in ['eht', 'fermi']: await pg.select_option('#cmp-add', t); await pg.wait_for_timeout(80)
+        await pg.select_option('#cmp-picks select[data-i="0"]', 'eye'); await pg.wait_for_timeout(80)
+        print('compare picks:', await pg.eval_on_selector_all('#cmp-picks select[data-i]', 'els => els.map(e => e.selectedOptions[0].textContent)'))
         # challenges: solve all
         await pg.goto(URL + '#challenges'); await pg.wait_for_timeout(300)
         ans = ['eht', 'jwst', 'rubin', 'tess', 'jwst', 'alma', 'euclid', 'chandra', 'gaia', 'planck', 'fermi', 'fast', 'none']

@@ -1,15 +1,15 @@
 /* ---------- light: wavelength, the air, temperature, redshift ---------- */
 const LX0 = -14, LX1 = 1.1; // log10 wavelength range of the chart (m)
 const BAND_INFO = [
-  { id: 'gamma', name: 'Gamma rays', range: 'below 0.01 nm', shows: 'The most violent events: exploding stars, jets from black holes, matter and antimatter.', example: 'Gamma-ray bursts, blazars', space: 'Yes' },
-  { id: 'xray', name: 'X-rays', range: '0.01 to 10 nm', shows: 'Gas at millions of degrees: around black holes, in galaxy clusters, in supernova debris.', example: 'Hot gas in the Bullet Cluster', space: 'Yes' },
-  { id: 'uv', name: 'Ultraviolet', range: '10 to 380 nm', shows: 'Hot young stars and the gas they light up.', example: 'Star-forming regions', space: 'Mostly' },
-  { id: 'vis', name: 'Visible', range: '380 to 750 nm', shows: 'Stars like the Sun, glowing gas, the planets. What your eye sees.', example: 'Almost every famous photo', space: 'No' },
-  { id: 'ir', name: 'Infrared', range: '0.75 µm to 0.3 mm', shows: 'Cool stars, planets, warm dust; light from galaxies so far away it has been stretched; it also sees through dust.', example: 'The first galaxies', space: 'Partly: some windows reach high mountains' },
-  { id: 'radio', name: 'Microwave and radio', range: 'above 0.3 mm', shows: 'Cold gas and dust where stars form, spinning neutron stars, the afterglow of the Big Bang.', example: 'Pulsars, planet-forming discs', space: 'No, except the shortest microwaves' }
+  { id: 'gamma', name: 'Gamma rays', range: 'below 0.01 nm', shows: 'Exploding stars, jets from black holes' },
+  { id: 'xray', name: 'X-rays', range: '0.01 to 10 nm', shows: 'Gas at millions of degrees' },
+  { id: 'uv', name: 'Ultraviolet', range: '10 to 380 nm', shows: 'Hot young stars' },
+  { id: 'vis', name: 'Visible', range: '380 to 750 nm', shows: 'Stars, planets, glowing gas' },
+  { id: 'ir', name: 'Infrared', range: '0.75 µm to 0.3 mm', shows: 'Warm dust, planets, the first galaxies' },
+  { id: 'radio', name: 'Microwave and radio', range: 'above 0.3 mm', shows: 'Cold gas, pulsars, the Big Bang’s afterglow' }
 ];
-const TEMP_PRESETS = [['Big Bang afterglow', 2.725], ['Cold dust cloud', 20], ['Earth', 288], ['The Sun', 5772], ['Hot young star', 30000], ['Gas in a galaxy cluster', 5e7]];
-const Z_PRESETS = [['Nearby', 0], ['8 billion years ago', 1], ['A distant quasar', 6], ['Record galaxy, MoM-z14', 14.44]];
+const TEMP_PRESETS = [['Big Bang', 2.725], ['Cold dust', 20], ['Earth', 288], ['Sun', 5772], ['Hot star', 30000], ['Cluster gas', 5e7]];
+const Z_PRESETS = [['Nearby', 0], ['Mid-age galaxy', 1], ['Distant quasar', 6], ['Record galaxy', 14.44]];
 const lx = (l, W, L, R) => L + (Math.log10(l) - LX0) / (LX1 - LX0) * (W - L - R);
 function bandOf(l) { for (const b of BANDS) if (l >= b.from && l < b.to) return b; return l < BANDS[0].from ? BANDS[0] : BANDS[BANDS.length - 1]; }
 function drawLight() {
@@ -19,7 +19,7 @@ function drawLight() {
     const space = TELS.filter(t => t.plat === 'space').sort((a, b) => a.lam[0] - b.lam[0]);
     const ground = TELS.filter(t => t.plat !== 'space').concat([byId.eye]).sort((a, b) => a.lam[0] - b.lam[0]);
     const rowH = 19, bandH = 30, airH = narrow ? 200 : 240;
-    const y0 = bandH + 14, ySpace = y0 + 18, yAir = ySpace + space.length * rowH + 24, yGround = yAir + airH + 28;
+    const y0 = bandH + 14, ySpace = y0 + 18, yAir = ySpace + space.length * rowH + 24, yGround = yAir + airH + 38;
     const H = yGround + ground.length * rowH + 30;
     const X = l => lx(l, W, L, R);
     let g = '';
@@ -51,20 +51,20 @@ function drawLight() {
       g += `<line x1="${L}" x2="${W - R}" y1="${hy(h)}" y2="${hy(h)}" stroke="var(--line)" stroke-dasharray="${h ? '3 4' : '0'}"/>` + txt(L - 6, hy(h) + 4, narrow ? lab.split(',')[0] : lab.split(',')[0], { a: 'end', fs: 11.5, fill: 'var(--muted)', mono: true });
       if (!narrow && h && h < 150) g += txt(X(4e-3), hy(h) - 4, lab.split(', ')[1], { fs: 11.5, fill: 'var(--muted)' });
     }
-    g += txt(X(1e-9), hy(30) + 4, 'The air stops this light', { a: 'middle', fs: 13, w: 500, fill: 'var(--ink)' });
-    g += txt(X(5.5e-7), hy(70), 'Visible light gets through', { a: 'middle', fs: 13, w: 500, fill: 'var(--ink)' });
-    g += txt(X(0.05), hy(70), 'Radio gets through', { a: 'middle', fs: 13, w: 500, fill: 'var(--ink)' });
+    g += txt(X(1e-9), hy(30) + 4, narrow ? 'Stopped' : 'Stopped by the air', { a: 'middle', fs: 13, w: 500, fill: 'var(--ink)' });
+    g += txt(X(5.5e-7) + 8, hy(70), narrow ? 'Visible' : 'Visible gets in', { fs: 13, w: 500, fill: 'var(--ink)' });
+    g += txt(X(0.05), hy(70), narrow ? 'Radio' : 'Radio gets in', { a: 'middle', fs: 13, w: 500, fill: 'var(--ink)' });
     g += txt(0, yGround - 10, 'On the ground', { fs: 13, w: 600 });
     ground.forEach((t, i) => { g += bar(t, yGround + 6 + i * rowH); });
     // temperature peak and redshift markers
     const pk = O.wienPeak(S.lt.temp);
     if (pk > Math.pow(10, LX0) && pk < Math.pow(10, LX1)) {
       const right = X(pk) > W * 0.7;
-      g += `<line x1="${X(pk)}" x2="${X(pk)}" y1="${y0}" y2="${H - 22}" stroke="var(--gold)" stroke-width="2"/>` + txt(right ? X(pk) - 5 : X(pk) + 5, y0 + 10, `${sig(S.lt.temp, 3)} K glows brightest here`, { fs: 12, w: 600, fill: 'var(--gold)', a: right ? 'end' : 'start' });
+      g += `<line x1="${X(pk)}" x2="${X(pk)}" y1="${y0}" y2="${H - 22}" stroke="var(--gold)" stroke-width="2"/>` + txt(right ? X(pk) - 5 : X(pk) + 5, y0 + 10, `${sig(S.lt.temp, 3)} K peaks here`, { fs: 12, w: 600, fill: 'var(--gold)', a: right ? 'end' : 'start' });
     }
     if (S.lt.z > 0) {
       const a = 5e-7, b = O.observed(a, S.lt.z);
-      g += `<line x1="${X(a)}" x2="${X(b)}" y1="${yAir + 14}" y2="${yAir + 14}" stroke="var(--acc)" stroke-width="2"/><circle cx="${X(b)}" cy="${yAir + 14}" r="4" fill="var(--acc)"/>` + txt(X(b) + 7, yAir + 18, `starlight stretched to ${fmtLam(b)}`, { fs: 12, w: 600, fill: 'var(--acc-text)' });
+      g += `<line x1="${X(a)}" x2="${X(b)}" y1="${yAir + 14}" y2="${yAir + 14}" stroke="var(--acc)" stroke-width="2"/><circle cx="${X(b)}" cy="${yAir + 14}" r="4" fill="var(--acc)"/>` + txt(X(b) + 7, yAir + 18, `starlight, now ${fmtLam(b)}`, { fs: 12, w: 600, fill: 'var(--acc-text)' });
     }
     el.innerHTML = svgEl(W, H, g);
   });
@@ -72,24 +72,23 @@ function drawLight() {
 function seeList(l) { return TELS.filter(t => seesLam(t, l)).map(t => t.short); }
 function drawLightText() {
   $('#lt-temp').value = logPos(S.lt.temp, 2, 1e8);
-  $('#lt-temp-v').textContent = `${sig(S.lt.temp, 3)} K (${sig(S.lt.temp - 273.15, 3)} °C)`;
+  $('#lt-temp-v').textContent = `${sig(S.lt.temp, 3)} K`;
   $('#lt-temp-p').innerHTML = TEMP_PRESETS.map(([n, v]) => `<button data-v="${v}" aria-pressed="${Math.abs(S.lt.temp - v) / v < 0.01}">${esc(n)}</button>`).join('');
   const pk = O.wienPeak(S.lt.temp), b = bandOf(pk), who = seeList(pk), h = O.absorbHeight(pk);
-  $('#lt-temp-out').innerHTML = `It glows brightest at <b>${fmtLam(pk)}</b>: ${esc(b.name.toLowerCase())}. ${h < 0.5 ? 'That light reaches the ground.' : h < 6 ? `Only the driest, highest sites catch it; the air absorbs half of it below ${sig(h, 2)} km.` : `The air stops it about ${sig(h, 2)} km up, so it needs a telescope in space.`} ${who.length ? `Telescopes here that catch it: ${esc(who.join(', '))}.` : 'None of the twenty here catch that light.'}`;
+  $('#lt-temp-out').innerHTML = wide('Glows brightest at', `${fmtLam(pk)}, ${esc(b.name.toLowerCase())}`) +
+    wide('Through the air?', h < 0.5 ? 'Yes, to the ground' : h < 6 ? `Only above ${sig(h, 2)} km` : `No, stopped ${sig(h, 2)} km up`) + wide('Caught by', esc(who.join(', ') || 'None here'));
   $('#lt-z').value = Math.round(S.lt.z / 15 * 1000);
   $('#lt-z-v').textContent = sig(S.lt.z, 3);
   $('#lt-z-p').innerHTML = Z_PRESETS.map(([n, v]) => `<button data-v="${v}" aria-pressed="${Math.abs(S.lt.z - v) < 0.01}">${esc(n)}</button>`).join('');
-  const z = S.lt.z, age = O.cosmicAge(z), back = O.lookback(z);
-  const ly = 1.216e-7 * (1 + z), vis = 5e-7 * (1 + z);
-  const catchers = TELS.filter(t => t.lam[0] <= Math.max(ly, 6e-7) && t.lam[1] >= vis * 0.999 && t.group !== 'radio').map(t => t.short);
-  const firstCatch = TELS.filter(t => t.group !== 'radio' && t.group !== 'xray' && t.group !== 'gamma' && t.lam[1] >= ly * 1.3 && t.lam[0] <= ly * 1.3).map(t => t.short);
-  $('#lt-z-out').innerHTML = z < 0.005 ? 'Nearby light arrives as it was sent. Slide right to look farther away, and further back in time.' :
-    `This light set off <b>${sig(back, 3)} billion years ago</b>, when the universe was ${age < 1 ? sig(age * 1000, 3) + ' million' : sig(age, 3) + ' billion'} years old. Everything is stretched ${sig(1 + z, 3)} times: visible light from its stars (500 nm) arrives at <b>${fmtLam(vis)}</b>, and the galaxy is dark below ${fmtLam(ly)}, where gas swallowed the ultraviolet. ${firstCatch.length ? `Telescopes here that can catch its starlight: ${esc(firstCatch.join(', '))}.` : 'No telescope here catches that light.'}`;
+  const z = S.lt.z, back = O.lookback(z);
+  const vis = 5e-7 * (1 + z);
+  $('#lt-z-out').innerHTML = wide('Light left', z < 0.005 ? 'Just now' : `${sig(back, 3)} billion years ago`) +
+    wide('Green light arrives at', `${fmtLam(vis)}, ${esc(bandOf(vis).name.toLowerCase())}`) + wide('Caught by', esc(seeList(vis).join(', ') || 'None here'));
 }
 function drawBandTable() {
-  $('#lt-bands').innerHTML = `<thead><tr><th>Light</th><th>Wavelengths</th><th>What it shows</th><th>Telescopes here</th><th>Needs space?</th></tr></thead><tbody>` +
+  $('#lt-bands').innerHTML = `<thead><tr><th>Light</th><th>Shows</th><th>Caught by</th></tr></thead><tbody>` +
     BAND_INFO.map(b => { const band = BANDS.find(x => x.id === b.id); const who = TELS.filter(t => t.lam[0] < band.to && t.lam[1] > band.from).map(t => t.short);
-      return `<tr><td>${esc(b.name)}</td><td class="num">${esc(b.range)}</td><td>${esc(b.shows)} <span class="why">e.g. ${esc(b.example)}</span></td><td>${esc(who.join(', ') || 'none')}</td><td>${esc(b.space)}</td></tr>`; }).join('') + '</tbody>';
+      return `<tr><td>${esc(b.name)}<br><span class="why">${esc(b.range)}</span></td><td>${esc(b.shows)}</td><td>${esc(who.join(', ') || 'none')}</td></tr>`; }).join('') + '</tbody>';
 }
 $('#lt-temp').addEventListener('input', e => { S.lt.temp = logVal(+e.target.value, 2, 1e8); drawLightText(); drawLight(); });
 $('#lt-z').addEventListener('input', e => { S.lt.z = +e.target.value / 1000 * 15; drawLightText(); drawLight(); });

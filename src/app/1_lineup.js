@@ -1,19 +1,4 @@
 /* ---------- lineup: mirrors and dishes to one scale ---------- */
-const DOORS = [
-  { v: 'lineup', anchor: 'lu-fig', b: 'Size', s: 'How much light does it catch?', icon: '<circle cx="18" cy="38" r="6"/><circle cx="44" cy="34" r="10"/><circle cx="82" cy="29" r="15"/>' },
-  { v: 'sharpness', b: 'Sharpness', s: 'How fine a detail can it see?', icon: '<circle cx="26" cy="30" r="12" opacity=".35" fill="#fff" stroke="none"/><circle cx="36" cy="30" r="12" opacity=".35" fill="#fff" stroke="none"/><circle cx="70" cy="30" r="3.2" fill="#fff" stroke="none"/><circle cx="88" cy="30" r="3.2" fill="#fff" stroke="none"/>' },
-  { v: 'field', b: 'Field', s: 'How much sky in one shot?', icon: '<rect x="8" y="6" width="94" height="48" rx="2"/><circle cx="34" cy="30" r="11"/><rect x="62" y="20" width="22" height="16"/>' },
-  { v: 'depth', b: 'Depth', s: 'How faint can it go?', icon: '<circle cx="18" cy="30" r="5" fill="#fff" stroke="none"/><circle cx="42" cy="30" r="4" fill="#fff" opacity=".7" stroke="none"/><circle cx="62" cy="30" r="3" fill="#fff" opacity=".45" stroke="none"/><circle cx="78" cy="30" r="2.2" fill="#fff" opacity=".28" stroke="none"/><circle cx="92" cy="30" r="1.6" fill="#fff" opacity=".16" stroke="none"/>' },
-  { v: 'light', b: 'Light', s: 'Which kind of light?', icon: '<path d="M6 30c6-16 12-16 18 0s12 16 18 0 9-12 13 0 7 9 10 0 5-7 7 0 4 5 6 0 3-4 5 0 3 3 4 0 2-2 3 0"/>' },
-  { v: 'light', anchor: 'lt-fig', b: 'Place', s: 'Why the ground, or space?', icon: '<path d="M4 54 30 22 44 38 56 26 82 54Z"/><path d="M18 14c22-14 62-14 86 4" stroke-dasharray="3 3"/><circle cx="96" cy="12" r="3" fill="#fff" stroke="none"/>' }
-];
-$('#doors').innerHTML = DOORS.map(d => `<a class="door" href="#${d.v}" data-anchor="${d.anchor || ''}"><svg viewBox="0 0 110 60" fill="none" stroke="var(--acc)" stroke-width="1.6" aria-hidden="true">${d.icon.replace(/#fff/g, 'var(--acc)')}</svg><b>${d.b}</b><span>${d.s}</span></a>`).join('');
-$('#doors').addEventListener('click', e => {
-  const a = e.target.closest('a.door'); if (!a || !a.dataset.anchor) return;
-  if (a.getAttribute('href') === '#lineup') { e.preventDefault(); $('#' + a.dataset.anchor).scrollIntoView({ behavior: 'smooth' }); }
-  else setTimeout(() => { const el = $('#' + a.dataset.anchor); el && el.scrollIntoView({ behavior: 'smooth' }); }, 60);
-});
-
 // Extent of the drawn shape in metres (the widest dimension).
 function extent(t) {
   const sh = t.shape;
@@ -41,7 +26,7 @@ function hexGrid(cx, cy, s, flat, keep) {
 }
 // One face-on drawing, centred on (cx, cy), at s pixels per metre.
 function shapeSVG(t, cx, cy, s, small) {
-  const sh = t.shape, c = gcss(t), fill = `fill="${c}" fill-opacity=".85"`;
+  const sh = t.shape, c = gcss(t), fill = `fill="${c}" fill-opacity="1"`;
   const r = (t.D || 0) / 2 * s;
   const tiny = extent(t) * s < 3;
   if (tiny && sh.t !== 'globe') return `<circle cx="${cx}" cy="${cy}" r="2" fill="${c}"/>${small ? '' : `<circle cx="${cx}" cy="${cy}" r="9" fill="none" stroke="${c}" stroke-dasharray="2 2.5"/>`}`;
@@ -70,7 +55,7 @@ function shapeSVG(t, cx, cy, s, small) {
     }
     case 'rubin': {
       const ro2 = sh.outer / 2 * s, ri = sh.inner / 2 * s, r3 = sh.m3 / 2 * s * 0.96;
-      return `<circle cx="${cx}" cy="${cy}" r="${(ro2 + ri) / 2}" fill="none" stroke="${c}" stroke-opacity=".85" stroke-width="${ro2 - ri}"/><circle cx="${cx}" cy="${cy}" r="${r3}" fill="${c}" fill-opacity=".4"/><circle cx="${cx}" cy="${cy}" r="${0.6 * s}" fill="var(--bg)"/>`;
+      return `<circle cx="${cx}" cy="${cy}" r="${(ro2 + ri) / 2}" fill="none" stroke="${c}"  stroke-width="${ro2 - ri}"/><circle cx="${cx}" cy="${cy}" r="${r3}" fill="${c}" fill-opacity=".4"/><circle cx="${cx}" cy="${cy}" r="${0.6 * s}" fill="var(--bg)"/>`;
     }
     case 'nested':
       return sh.shells.map(d => `<circle cx="${cx}" cy="${cy}" r="${d / 2 * s}" fill="none" stroke="${c}" stroke-width="${Math.max(1.2, 0.035 * s)}"/>`).join('');
@@ -120,76 +105,73 @@ function sizeLabel(t) {
   return (t.twin ? t.twin + ' × ' : '') + fmtLen(t.D, 3);
 }
 
-const MAG = 8; // how much the small-mirror row is magnified
-function rowSVG(list, s, bigPx) {
-  const minSlot = 62, gap = 10, top = 12, H = bigPx + top + 54, cy = top + bigPx / 2;
-  let x = 34, items = '';
-  for (const t of list) {
-    const ext = t.shape.t === 'globe' ? 56 : extent(t) * s;
-    const w = Math.max(minSlot, ext), cx = x + w / 2, id = t._ref ? t._ref : t.id;
-    const sel = S.lu.sel === id;
-    items += `<g class="lu-item" data-id="${id}" tabindex="0" role="button" aria-label="${esc(t.short)}, ${esc(sizeLabel(t))}">` +
-      `<rect class="lu-hit" x="${x - 3}" y="2" width="${w + 6}" height="${H - 4}" rx="4" fill="${sel ? 'var(--wash)' : 'transparent'}" stroke="${sel ? 'var(--acc)' : 'none'}"/>` +
-      shapeSVG(t, cx, cy, s) +
-      txt(cx, H - 30, t._label || t.short, { a: 'middle', fs: 13.5, w: 500 }) +
-      txt(cx, H - 13, sizeLabel(t), { a: 'middle', fs: 12, mono: true, fill: 'var(--muted)' }) + '</g>';
-    x += w + gap;
-  }
-  const W = x + 4;
-  return { W, H, svg: svgEl(W, H, person(16, cy + 0.9 * s, s) + items) };
-}
+// Three pictures, each at its own scale, with every mirror standing on one ground line
+const KINDS = {
+  large: { step: 10, list: () => T.filter(t => !['array', 'dish'].includes(t.kind) && (extent(t) >= 5 || t.id === 'hubble')) },
+  small: { step: 0.5, list: () => T.filter(t => !['array', 'dish'].includes(t.kind) && extent(t) < 5) },
+  radio: { step: 100, list: () => T.filter(t => ['array', 'dish'].includes(t.kind) || t.id === 'elt') }
+};
+const kindOf = t => ['array', 'dish'].includes(t.kind) ? 'radio' : extent(t) >= 5 ? 'large' : 'small';
+const tallness = t => t.shape.t === 'gaia' ? 1.18 : t.shape.t === 'ellipse' ? t.shape.h : extent(t);
 function sortRow(list) {
   if (S.lu.sort === 'year') return list.sort((a, b) => (a.year || 0) - (b.year || 0));
-  return list.sort((a, b) => extent(a) - extent(b));
+  return list.sort((a, b) => (a.shape.t === 'globe') - (b.shape.t === 'globe') || extent(b) - extent(a));
 }
 function drawLineup() {
-  const mirror = S.lu.kind === 'mirror';
-  let html = '', hint = '';
-  if (mirror) {
-    const all = T.filter(t => !['array', 'dish'].includes(t.kind));
-    const big = sortRow(all.filter(t => extent(t) >= 5).concat([Object.assign({}, byId.hubble, { _ref: 'hubble', _label: 'Hubble' })]));
-    const small = sortRow(all.filter(t => extent(t) < 5));
-    const sB = 200 / 39.3, A = rowSVG(big, sB, 200), B = rowSVG(small, sB * MAG, 2.4 * sB * MAG);
-    html = A.svg + `<p class="label" style="margin:14px 0 4px">The smaller mirrors, drawn ${MAG} times bigger (Hubble appears in both rows)</p>` + B.svg;
-    $('#lu-fig').style.width = Math.max(A.W, B.W) + 'px';
-    hint = `Top row: ${sig(sB, 2)} pixels per metre. The black figure at the left of each row is a person, 1.8 m tall. Dashed rings mark openings too small to see even when magnified: your eye’s 7 mm pupil, a backyard telescope at the top scale.`;
-  } else {
-    const list = sortRow(T.filter(t => ['array', 'dish'].includes(t.kind)).concat([Object.assign({}, byId.elt, { _ref: 'elt', _label: 'ELT, for scale' })]));
-    const g = list.findIndex(t => t.shape.t === 'globe'); if (g >= 0 && S.lu.sort === 'size') list.push(list.splice(g, 1)[0]);
-    const s = 250 / 500, A = rowSVG(list, s, 250);
-    html = A.svg; $('#lu-fig').style.width = A.W + 'px';
-    hint = `Drawn at ${sig(s, 2)} pixels per metre, with a person at the left. Arrays show one dish; the number after × is how many. The Event Horizon Telescope is not to scale: its dishes are spread across the planet.`;
-  }
-  $('#lu-fig').innerHTML = html;
-  $('#lu-hint').textContent = hint;
-  $('#lu-lead').textContent = mirror
-    ? `From your eye’s 7 mm pupil to the ELT’s 39 m mirror. Collecting area grows with the square of the width, so the ELT will gather about ${sig(byId.elt.area / byId.eye.area / 1e6, 2)} million times more light than your eye. Tap any mirror.`
-    : `Radio waves are millions of times longer than visible light, so radio dishes must be huge to see any detail. Arrays get around that by spreading many dishes across kilometres. Tap any dish.`;
+  const box = $('#lu-scroll'), H = box.clientHeight, bw = box.clientWidth; if (!bw) return;
+  const kind = KINDS[S.lu.kind], list = sortRow(kind.list()), radio = S.lu.kind === 'radio';
+  const top = 26, bottom = 56, plotH = H - top - bottom, y0 = top + plotH, minSlot = 78, gap = 16;
+  const slots = s => list.map(t => Math.max(minSlot, t.shape.t === 'globe' ? 60 : extent(t) * s) + gap);
+  const total = s => slots(s).reduce((a, b) => a + b, 0) + 90;
+  let s = plotH / Math.max(...list.map(tallness));
+  // shrink a little if that is all it takes to fit without scrolling
+  for (let k = 1; k > 0.62 && total(s) > bw; k -= 0.02) if (total(s * 0.62) <= bw) s *= 0.98; else break;
+  const W = Math.max(bw, total(s)), sl = slots(s), maxM = plotH / s;
+  let x = (W - total(s)) / 2, g = '';
+  for (let m = 0; m <= maxM + 1e-6; m += kind.step) g += `<line x1="0" x2="${W}" y1="${y0 - m * s}" y2="${y0 - m * s}" stroke="var(--line)" ${m ? 'stroke-dasharray="2 5"' : ''}/>`;
+  let items = '';
+  list.forEach((t, i) => {
+    const cx = x + sl[i] / 2, sel = S.lu.sel === t.id, globe = t.shape.t === 'globe';
+    const h = globe ? 52 : Math.max(tallness(t) * s, 4), w = globe ? 52 : Math.max(extent(t) * s, 4);
+    items += `<g class="lu-item" data-id="${t.id}" tabindex="0" role="button" aria-label="${esc(t.short)}, ${esc(sizeLabel(t))}">` +
+      `<rect class="hit" x="${x + 2}" y="${top - 10}" width="${sl[i] - 4}" height="${plotH + 58}" fill="transparent"/>` +
+      (sel ? `<rect x="${cx - w / 2 - 7}" y="${y0 - h - 7}" width="${w + 14}" height="${h + 14}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 4" pointer-events="none"/>` : '') +
+      shapeSVG(t, cx, y0 - h / 2, s, true) +
+      txt(cx, y0 + 26, t.short, { a: 'middle', fs: 13, w: sel ? 500 : 400, fill: sel ? 'var(--ink)' : 'var(--muted)' }) +
+      txt(cx, y0 + 43, sizeLabel(t), { a: 'middle', fs: 12, fill: 'var(--muted)' }) + '</g>';
+    x += sl[i];
+  });
+  const px = x + 45;
+  items += person(px, y0, s) + txt(px, y0 + 26, 'A person', { a: 'middle', fs: 13, fill: 'var(--muted)' });
+  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Mirrors and dishes drawn to one scale, with a person for size">${g}<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--faint)" stroke-width="1.5"/>${items}</svg>`;
+  const u = S.units === 'us' ? 3.28084 : 1; let ax = '';
+  for (let m = 0; m <= maxM + 1e-6; m += kind.step) ax += txt(38, y0 - m * s + 4, sig(m * u, m * u >= 100 ? 3 : 2), { a: 'end', fs: 12, fill: 'var(--muted)' });
+  $('#lu-axis').innerHTML = `<svg width="44" height="${H}" aria-hidden="true">${ax}${txt(38, y0 + 26, u === 1 ? 'm' : 'ft', { a: 'end', fs: 12, fill: 'var(--muted)' })}</svg>`;
 }
-function legend() {
-  return GROUPS.map(g => `<span><i class="chip-dot" style="background:${g.css}"></i>${g.name}</span>`).join('');
+function legend(list) {
+  const has = new Set((list || T).map(t => t.group));
+  return GROUPS.filter(g => has.has(g.id)).map(g => `<span><i style="background:${g.css}"></i>${g.name}</span>`).join('');
 }
-$('#lu-legend').innerHTML = legend();
-$('#lu-fig').addEventListener('click', e => { const g = e.target.closest('.lu-item'); if (g) { S.lu.sel = g.dataset.id; drawLineup(); drawDetail(); } });
-$('#lu-fig').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.lu-item')) { e.preventDefault(); S.lu.sel = e.target.closest('.lu-item').dataset.id; drawLineup(); drawDetail(); const el = $(`.lu-item[data-id="${S.lu.sel}"]`); el && el.focus(); } });
-opts('lu-kind', () => S.lu.kind, v => { S.lu.kind = v; if (v === 'radio' && !['array', 'dish'].includes(byId[S.lu.sel].kind)) S.lu.sel = 'alma'; if (v === 'mirror' && ['array', 'dish'].includes(byId[S.lu.sel].kind)) S.lu.sel = 'jwst'; drawLineup(); drawDetail(); });
-opts('lu-sort', () => S.lu.sort, v => { S.lu.sort = v; drawLineup(); });
+for (const b of $$('#lu-kind button')) $('.ct', b).textContent = KINDS[b.dataset.v].list().filter(t => kindOf(t) === b.dataset.v).length;
+function pickTel(id) { S.lu.sel = id; drawLineup(); drawDetail(); }
+$('#lu-scroll').addEventListener('click', e => { const g = e.target.closest('.lu-item'); if (g) pickTel(g.dataset.id); });
+$('#lu-scroll').addEventListener('keydown', e => { const g = e.target.closest('.lu-item'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const id = g.dataset.id; pickTel(id); const el = $(`.lu-item[data-id="${id}"]`); el && el.focus(); } });
+const paintKind = opts('lu-kind', () => S.lu.kind, v => { S.lu.kind = v; if (!KINDS[v].list().some(t => t.id === S.lu.sel)) S.lu.sel = { large: 'jwst', small: 'hubble', radio: 'alma' }[v]; RENDER.lineup(); });
+$('#lu-sort').addEventListener('change', e => { S.lu.sort = e.target.value; drawLineup(); });
 
 /* small pictures for the detail card */
 function miniField(t) {
   const f = mainField(t);
-  if (!f) return `<p class="cap">${t.id === 'eht' ? 'It maps one tiny object at a time, a few millionths of a degree across.' : 'Your eye takes in a huge sweep of sky, but sees sharply only in the middle few degrees.'}</p>`;
+  if (!f) return '';
   const W = 260, H = 130, moonDeg = O.MOON_DIAM_DEG;
   const fw = f.w || f.d || Math.sqrt(f.deg2), fh = f.h || f.d || Math.sqrt(f.deg2);
   const span = Math.max(moonDeg * 1.25, fw * 1.15, fh * 1.15);
   const k = Math.min((W - 20) / span, (H - 20) / span);
   const cx = W / 2, cy = H / 2;
-  let fp = footprint(f, cx, cy, k, 'var(--acc)', 1.6);
+  let fp = footprint(f, cx, cy, k, 'var(--mark)', 1.6);
   const mr = moonDeg / 2 * k;
-  const g = `<rect width="${W}" height="${H}" rx="3" fill="var(--sky)"/><circle cx="${cx}" cy="${cy}" r="${Math.max(mr, 0.8)}" fill="#c9ccd3" fill-opacity=".85"/>${fp}`;
-  const n = O.fullMoons(f.deg2);
-  const cap = n >= 1 ? `${f.inst}: ${fmtArea2(f.deg2)}, about ${sig(n, 2)} full Moons.` : `${f.inst}: ${fmtArea2(f.deg2)}, ${sig(1 / n, 2)} of them would fit in the full Moon.`;
-  return svgEl(W, H, g) + `<p class="cap">${esc(cap)}</p>`;
+  const g = `<rect width="${W}" height="${H}" fill="var(--sky)"/><circle cx="${cx}" cy="${cy}" r="${Math.max(mr, 0.8)}" fill="#c9ccd3" fill-opacity=".85"/>${fp}`;
+  return svgEl(W, H, g);
 }
 // Draw a camera footprint centred at (cx, cy), k pixels per degree.
 function footprint(f, cx, cy, k, col, sw) {
@@ -227,61 +209,66 @@ function footprint(f, cx, cy, k, col, sw) {
   }
   return '';
 }
-function miniSpectrum(t, W) {
-  W = W || 300; const H = 46, lo = -18, hi = 1.3;
+function miniSpectrum(t) {
+  const W = 260, H = 130, lo = -18, hi = 1.3;
   const X = l => (Math.log10(l) - lo) / (hi - lo) * W;
   let g = '';
   for (const b of BANDS) {
     const col = b.id === 'uv' ? 'var(--b-xray)' : b.id === 'ir' ? 'var(--b-ir)' : b.id === 'vis' ? 'var(--b-vis)' : b.id === 'gamma' ? 'var(--b-gamma)' : b.id === 'xray' ? 'var(--b-xray)' : 'var(--b-radio)';
-    g += `<rect x="${X(b.from)}" y="18" width="${X(b.to) - X(b.from)}" height="6" fill="${col}" opacity="${b.id === 'uv' ? 0.35 : 0.55}"/>`;
+    g += `<rect x="${X(b.from)}" y="50" width="${X(b.to) - X(b.from)}" height="12" fill="${col}" opacity="${b.id === 'uv' ? 0.35 : 0.55}"/>`;
   }
   const x0 = X(t.lam[0]), x1 = Math.max(X(t.lam[1]), x0 + 3);
-  g += `<rect x="${x0}" y="12" width="${x1 - x0}" height="18" rx="2" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
-  g += txt(0, 44, 'gamma rays', { fs: 11, fill: 'var(--muted)' }) + txt(X(5.5e-7), 44, 'visible', { fs: 11, fill: 'var(--muted)', a: 'middle' }) + txt(W, 44, 'radio', { fs: 11, fill: 'var(--muted)', a: 'end' });
+  g += `<rect x="${x0}" y="40" width="${x1 - x0}" height="32" fill="none" stroke="var(--ink)" stroke-width="1.8"/>`;
+  g += txt(0, 92, 'gamma', { fs: 11, fill: 'var(--muted)' }) + txt(X(5.5e-7), 92, 'visible', { fs: 11, fill: 'var(--muted)', a: 'middle' }) + txt(W, 92, 'radio', { fs: 11, fill: 'var(--muted)', a: 'end' });
   return svgEl(W, H, g);
 }
 
+// One row of the data sheet: where this telescope sits among all of them, on a log scale, better to the right
+function factRow(label, t, val, text, better) {
+  const v = val(t); if (v == null) return `<div class="fact"><span>${label}</span><b class="na">${text}</b></div>`;
+  const all = TELS.concat(TELS.includes(t) ? [] : [t]).map(val).filter(x => x != null), sgn = better === 'min' ? -1 : 1;
+  const l = all.map(x => sgn * Math.log10(x)), lo = Math.min(...l), hi = Math.max(...l), at = x => ((sgn * Math.log10(x) - lo) / (hi - lo) * 100).toFixed(1) + '%';
+  const rank = all.filter(x => sgn * x > sgn * v).length + 1, ord = rank + (rank > 3 && rank < 21 ? 'th' : ['th', 'st', 'nd', 'rd'][rank % 10] || 'th');
+  return `<div class="fact"><span>${label}</span><b>${text}</b><div class="strip" title="Every telescope, best at the right; each step is a multiple">${all.map(x => `<i style="left:${at(x)}"></i>`).join('')}<b style="left:${at(v)}"></b></div><small>${ord}</small></div>`;
+}
+const firstLine = s => { const m = s.match(/^.*?[.:;](?= )/); return m && m[0].length > 28 ? m[0].replace(/[:;]$/, '.') : s; };
 function drawDetail() {
   const t = byId[S.lu.sel]; if (!t) return;
-  const h = headline(t), moonM = O.sizeAtMoon(h.fwhm), f = mainField(t);
-  const areaTxt = t.area == null ? 'Not one number: the dishes differ in size' :
-    `${fmtM2(t.area)}${t.twin ? ' each' : ''}${est(t, 'area')}${t.areaNote ? ` <span class="why">(${esc(t.areaNote)})</span>` : ''}` +
-    (t.id !== 'eye' ? `<br><span class="why">${sig(t.area / byId.eye.area, 2)} times your eye${t.twin ? ', per telescope' : ''}</span>` : '');
-  const rows = [
-    ['Mirror or dish', `${esc(sizeLabel(t))}. ${esc(t.mirror)}.`],
-    ['Collecting area', areaTxt],
-    ['Light it catches', `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])} <span class="why">(${esc(grp(t).name.toLowerCase())})</span>`],
-    ['Sharpest detail', `${fmtAngle(h.fwhm)} at ${fmtLam(t.lamRef)} <span class="why">(${esc(LIMIT_WORDS[h.limit] || h.limit)})</span>${est(t, 'res')}`],
-    ['Field of view', f ? `${fmtArea2(f.deg2)} <span class="why">(${esc(f.inst)})</span>${f.est ? ` <span class="est" title="${esc(f.est)}">≈</span>` : ''}` : '<span class="why">No camera field: see the note on the right</span>'],
-    ['Where', esc(placeLine(t))],
-    ['Status', `${esc(statusWord(t))}${t.year ? ', ' + esc(t.yearText || yearLine(t)) : ''}. <span class="why">${esc(t.statusNote)}</span>`]
-  ];
-  if (t.cost) rows.push(['Cost', esc(t.cost)]);
-  if (t.published && t.published.length) rows.push(['Depth, published', t.published.map(esc).join('<br>')]);
-  if (t.famous && t.famous.length) rows.push(['Known for', t.famous.map(esc).join('<br>')]);
+  const h = headline(t), f = mainField(t), field = miniField(t);
   const src = (t.src || []).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}</a>`).join(', ');
-  const moonTxt = t.kind === 'eye' ? 'about 110 km on the Moon' : fmtLen(moonM, 2) + ' on the Moon';
+  const more = [['Mirror or dish', esc(t.mirror)], ['Where', esc(placeLine(t))], ['Status', `${t.year ? esc(t.yearText || yearLine(t)).replace(/^./, c => c.toUpperCase()) + '. ' : ''}${esc(t.statusNote)}`]];
+  if (t.cost) more.push(['Cost', esc(t.cost)]);
+  if (t.published && t.published.length) more.push(['Published depth', t.published.map(esc).join('<br>')]);
+  if (t.famous && t.famous.length) more.push(['Known for', t.famous.map(esc).join('<br>')]);
+  if (src) more.push(['Sources', src]);
   $('#lu-detail').innerHTML = `
-    <div>
-      <h3>${esc(t.name)}</h3>
-      <p class="meta">${esc(t.op)}</p>
-      <p class="diff">${esc(t.diff)}</p>
-      <table class="sheet stack"><tbody>${rows.map(([k, v]) => `<tr><td style="width:150px">${k}</td><td>${v}</td></tr>`).join('')}</tbody></table>
-      <p class="note">Sources: ${src || 'see the list at the foot of the page'}.</p>
-      <div class="jump"><a href="#sharpness" data-tel="${t.id}" data-go="sh">See its sharpness</a><a href="#field" data-tel="${t.id}" data-go="fd">See its field</a><a href="#compare" data-tel="${t.id}" data-go="cp">Compare it</a></div>
+    <div class="panel detail">
+      <h2>${esc(t.name)}</h2>
+      <div class="meta">${pill(t)}<span class="mk">${esc(t.op)}</span></div>
+      <p class="blurb">${esc(firstLine(t.diff))}</p>
+      <div class="minis">${field ? `<div>${field}<p>Its view beside the full Moon</p></div>` : ''}<div>${miniSpectrum(t)}<p>The light it catches</p></div></div>
+      <div class="row-acts"><button class="btn" data-go="cp">Compare</button><button class="btn" data-go="sh">Sharpness</button>${f ? '<button class="btn" data-go="fd">Field</button>' : ''}</div>
     </div>
-    <div class="minis">
-      <div class="mini"><h4>Its field of view, against the full Moon</h4>${miniField(t)}</div>
-      <div class="mini"><h4>Its sharpest detail, if it looked at the Moon</h4><div class="big">${moonTxt}</div>
-        <p class="cap">${moonM <= 9.4 ? 'Fine enough to pick out an Apollo landing stage, 9.4 m across with its legs. In practice, no telescope looks at the Moon in this light and with this setup, so treat it as a ruler.' : 'An Apollo landing stage is 9.4 m across with its legs, far too small for this.'} ${t.group !== 'vis' && t.group !== 'ir' ? 'Its own kind of light, not visible light, sets this number.' : ''}</p></div>
-      <div class="mini"><h4>The light it catches</h4>${miniSpectrum(t)}</div>
+    <div class="panel">
+      <div class="facts">
+        ${factRow('Collecting area', t, x => x.area == null ? null : totalArea(x), t.area == null ? '– Dishes differ in size' : est(t, 'area') + fmtM2(totalArea(t)))}
+        ${factRow('Sharpest detail', t, x => headline(x).fwhm, est(t, 'res') + fmtAngle(h.fwhm), 'min')}
+        ${factRow('Field of view', t, x => mainField(x) ? mainField(x).deg2 : null, f ? (f.est ? `<span class="est" title="${esc(f.est)}">≈</span> ` : '') + fmtArea2(f.deg2) : '– One small target at a time')}
+        ${wide('Light', `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}`)}
+        ${wide('Place', t.plat === 'space' ? 'Space' : t.alt ? 'Ground, ' + fmtLen(t.alt, 3) + ' up' : 'Ground')}
+      </div>
+      <details class="more"><summary>More</summary>${firstLine(t.diff) !== t.diff ? `<p>${esc(t.diff)}</p>` : ''}<div class="facts text" style="margin-top:12px">${more.map(([k, v]) => wide(k, v)).join('')}</div></details>
     </div>`;
 }
 $('#lu-detail').addEventListener('click', e => {
-  const a = e.target.closest('a[data-go]'); if (!a) return;
-  const id = a.dataset.tel, g = a.dataset.go;
-  if (g === 'sh') { S.sh.b = id; if (S.sh.a === id) S.sh.a = id === 'hubble' ? 'jwst' : 'hubble'; S.sh.lam = clamp(byId[id].lamRef, 1e-18, 10); S.sh.target = pickTarget(id); }
-  if (g === 'fd') { if (!S.fd.picks.includes(id)) S.fd.picks.push(id); S.fd.zoomTo = id; }
-  if (g === 'cp') { if (!S.cp.picks.includes(id)) { S.cp.picks.push(id); if (S.cp.picks.length > 4) S.cp.picks.shift(); } }
+  const a = e.target.closest('button[data-go]'); if (!a) return;
+  const id = S.lu.sel, g = a.dataset.go;
+  if (g === 'sh') { S.sh.b = id; if (S.sh.a === id) S.sh.a = id === 'hubble' ? 'jwst' : 'hubble'; S.sh.lam = clamp(byId[id].lamRef, 1e-18, 10); S.sh.target = pickTarget(id); go('sharpness'); }
+  if (g === 'fd') { if (!S.fd.picks.includes(id)) S.fd.picks.push(id); S.fd.zoomTo = id; go('field'); }
+  if (g === 'cp') { if (!S.cp.picks.includes(id)) { S.cp.picks.push(id); if (S.cp.picks.length > 4) S.cp.picks.shift(); } go('compare'); }
 });
-RENDER.lineup = () => { drawLineup(); drawDetail(); };
+RENDER.lineup = () => {
+  if (!KINDS[S.lu.kind].list().some(t => t.id === S.lu.sel)) S.lu.kind = kindOf(byId[S.lu.sel]);
+  paintKind(); $('#lu-sort').value = S.lu.sort; $('#lu-legend').innerHTML = legend(KINDS[S.lu.kind].list());
+  onSize($('#lu-scroll'), drawLineup); drawDetail();
+};

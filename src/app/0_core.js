@@ -10,9 +10,14 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('ta_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('ta_' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
 };
+// Units carry over to Rocket Atlas, which reads the same key
+const shared = {
+  get(k, d) { try { return localStorage.getItem('atlas.' + k) || store.get(k, d); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('atlas.' + k, v); } catch (e) { /* private mode */ } }
+};
 const S = {
-  view: 'lineup', units: store.get('units', 'metric'), lesson: -1,
-  lu: { kind: 'mirror', sort: 'size', sel: 'jwst' },
+  view: 'lineup', units: shared.get('units', 'metric'), lesson: -1,
+  lu: { kind: 'large', sort: 'size', sel: 'jwst' },
   sh: { target: 'double', a: 'hubble', b: 'keck', lam: 5.5e-7, sep: 0.1, air: true, ao: true },
   fd: { picks: ['hubble', 'jwst', 'euclid', 'rubin'], zoom: 14, cam: 'rubin', scale: 0.2 },
   dp: { tel: 'hubble', band: 'vis', t: 3600 },
@@ -29,7 +34,7 @@ function sig(x, n) {
   return r.toLocaleString('en-US', { maximumFractionDigits: Math.min(d, 6) });
 }
 // Words for what limits sharpness.
-const LIMIT_WORDS = { diffraction: 'set by its mirror size (diffraction)', air: 'set by the air (seeing)', 'adaptive optics': 'with adaptive optics', 'partly corrected air': 'adaptive optics, partly corrected', optics: 'set by its optics and detector', baseline: 'set by the spread of its dishes', eye: 'set by the eye' };
+const LIMIT_WORDS = { diffraction: 'limited by mirror size', air: 'limited by the air', 'adaptive optics': 'adaptive optics', 'partly corrected air': 'adaptive optics, partly', optics: 'limited by its optics', baseline: 'limited by dish spread', eye: 'limited by the eye' };
 const grp = t => GROUPS.find(g => g.id === t.group);
 const gcss = t => grp(t).css;
 function fmtAngle(as, n) {
@@ -74,7 +79,7 @@ function fmtTime(s) {
   if (s < 86400 * 2) return sig(s / 3600, 2) + ' h';
   return sig(s / 86400, 2) + ' days';
 }
-const est = (t, f) => t.est && t.est[f] ? ` <span class="est" title="${esc('Worked out: ' + t.est[f])}">≈</span>` : '';
+const est = (t, f) => t.est && t.est[f] ? `<span class="est" title="${esc('Worked out: ' + t.est[f])}">≈</span> ` : '';
 
 /* telescope helpers */
 function iq(t, lam, o) { return O.imageQuality(t, lam, o); }
@@ -104,20 +109,21 @@ const drawers = new Map();
 const ro = new ResizeObserver(entries => { for (const e of entries) { const f = drawers.get(e.target); if (f) f(); } });
 function onSize(el, f) { if (!drawers.has(el)) ro.observe(el); drawers.set(el, f); f(); }
 
-// Phone tables: label each stacked cell with its column header.
-new MutationObserver(() => { for (const c of $$('.stack td:not([data-l])')) { let i = 0, p = c; while ((p = p.previousElementSibling)) i += p.colSpan; const h = c.closest('table').querySelector('thead tr'); c.dataset.l = h && h.cells[i] ? h.cells[i].textContent : ''; } }).observe(document.body, { childList: true, subtree: true });
-
 /* routing */
-const VIEWS = ['lineup', 'sharpness', 'field', 'depth', 'light', 'compare', 'challenges'];
+const VIEWS = ['lineup', 'compare', 'sharpness', 'field', 'depth', 'light', 'challenges'];
 const RENDER = {};
 function show(v) {
   if (!VIEWS.includes(v)) v = 'lineup';
   S.view = v;
   for (const id of VIEWS) $('#v-' + id).hidden = id !== v;
-  for (const a of $$('#tabs a')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false');
-  const cur = $(`#tabs a[href="#${v}"]`); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  for (const a of $$('.views a')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false');
+  const cur = $(`.views a[href="#${v}"]`); if (cur) { const n = cur.parentElement; n.scrollLeft = Math.max(0, cur.offsetLeft - n.offsetLeft - n.clientWidth + cur.offsetWidth + 40); }
   RENDER[v] && RENDER[v]();
+  fills();
 }
+// The filled part of every slider
+function fills() { for (const r of $$('input[type=range]')) r.style.setProperty('--fill', (r.value - r.min) / (r.max - r.min) * 100 + '%'); }
+for (const ev of ['input', 'click', 'change']) document.addEventListener(ev, fills);
 function go(v) { if (location.hash === '#' + v) show(v); else location.hash = v; }
 window.addEventListener('hashchange', () => show(location.hash.slice(1)));
 
@@ -133,14 +139,13 @@ function opts(id, get, set) {
 const logPos = (v, lo, hi) => Math.round(1000 * Math.log(v / lo) / Math.log(hi / lo));
 const logVal = (p, lo, hi) => lo * Math.pow(hi / lo, p / 1000);
 
-/* units menu */
-function paintUnits() { for (const b of $$('#units-menu button')) b.setAttribute('aria-pressed', String(b.dataset.u === S.units)); }
-$('#units-menu').addEventListener('click', e => {
-  const b = e.target.closest('button[data-u]'); if (!b) return;
-  S.units = b.dataset.u; store.set('units', S.units); paintUnits(); $('#units-menu').open = false; show(S.view);
-});
-document.addEventListener('click', e => { const m = $('#units-menu'); if (m.open && !m.contains(e.target)) m.open = false; });
-paintUnits();
+/* units */
+const paintUnits = opts('units', () => S.units, v => { S.units = v; shared.set('units', v); $('.menu').open = false; show(S.view); });
+document.addEventListener('click', e => { const m = $('.menu'); if (m.open && !m.contains(e.target)) m.open = false; });
+const STCLS = { operating: 'active', building: 'dev', commissioning: 'dev', retired: 'retired' };
+const pill = t => `<span class="status st-${STCLS[t.status]}"><i></i>${esc(statusWord(t))}</span>`;
+const dot = t => `<i class="dot" style="background:${gcss(t)}"></i>`;
+const wide = (k, v) => `<div class="fact wide"><span>${k}</span><b>${v}</b></div>`;
 
 function telOptions(sel, list, current) {
   sel.innerHTML = list.map(t => `<option value="${t.id}" ${t.id === current ? 'selected' : ''}>${esc(t.short)}${t.status === 'building' ? ' (being built)' : t.status === 'retired' ? ' (retired)' : ''}</option>`).join('');
