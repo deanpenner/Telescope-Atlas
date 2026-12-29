@@ -398,3 +398,9 @@ footer { font-size: 13px; }
   .crow { gap: 8px 16px; } .cell b, .cell.top b { font-size: 21px; } .pick select:first-child { font-size: 19px; }
   .brow b { font-size: 18px; } .brow { grid-template-columns: minmax(116px, 1fr) minmax(0, 1.3fr) 66px; } .vpick { justify-content: center; }
 }
+
+/* The dp/ mark sits where it does on deanpenner.com, on every project, so it never moves. The empty box keeps its place in the header row. */
+.brand { position: absolute; top: 26px; left: clamp(20px, 5vw, 72px); margin: 0; }
+.bar { padding-top: 16px; padding-bottom: 24px; }
+.bar::before { content: ""; width: var(--dp-w, 185px); height: 41px; flex: none; margin-right: auto; }
+@media (max-width: 760px) { .bar { padding-top: 15px; padding-bottom: 17px; } }
