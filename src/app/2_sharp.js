@@ -133,14 +133,14 @@ function smudgeNote(canvas, fwhm, field) {
   if (fwhm < field * 2.5) return;
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = 'rgba(11,16,25,.78)'; ctx.fillRect(0, N - 58, N, 58);
-  ctx.fillStyle = '#e6ecf5'; ctx.font = '500 14px Geist, system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#e6ecf5'; ctx.font = '500 14px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText('All one smudge: the blur is', N / 2, N - 34);
   ctx.fillText(`${sig(fwhm / field, 2)} times wider than this picture`, N / 2, N - 14);
 }
 function blocked(canvas, lines) {
   canvas.width = N; canvas.height = N;
   const ctx = canvas.getContext('2d'); ctx.fillStyle = '#0b1019'; ctx.fillRect(0, 0, N, N);
-  ctx.fillStyle = '#c6cfdd'; ctx.font = '500 15px Geist, system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#c6cfdd'; ctx.font = '500 15px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
   lines.forEach((l, i) => ctx.fillText(l, N / 2, N / 2 - (lines.length - 1) * 11 + i * 22));
 }
 
@@ -233,14 +233,14 @@ function drawLadder() {
     const L = narrow ? 70 : 96, R = 18, top = 46, rh = 22, H = top + rows.length * rh + 30;
     const lo = -5, hi = 4.3, X = v => L + (Math.log10(v) - lo) / (hi - lo) * (W - L - R);
     let g = '';
-    ANGLE_TICKS.forEach(([v, lab], i) => { const x = X(v); g += `<line x1="${x}" y1="${top - 6}" x2="${x}" y2="${H - 26}" stroke="var(--line)"/>` + (narrow && i % 2 ? '' : txt(x, H - 10, lab, { a: 'middle', fs: 11.5, fill: 'var(--muted)', mono: true })); });
+    ANGLE_TICKS.forEach(([v, lab], i) => { const x = X(v); g += `<line x1="${x}" y1="${top - 6}" x2="${x}" y2="${H - 26}" stroke="var(--line)"/>` + (narrow && i % 2 ? '' : txt(x, H - 10, lab, { a: 'middle', fs: 11.5, fill: 'var(--muted)' })); });
     const refs = SKY_OBJECTS.filter(o => ['moon', 'jupiter', 'pluto', 'betel', 'm87'].includes(o.id));
     refs.forEach((o, i) => { const x = X(o.as); g += `<line x1="${x}" y1="${top - 8 - (i % 2) * 16}" x2="${x}" y2="${H - 26}" stroke="var(--faint)" stroke-dasharray="3 3"/>` + txt(x + 3, top - 12 - (i % 2) * 16, narrow ? (o.name === 'Full Moon' ? 'Moon' : o.name.split(' ')[0].replace('’s', '')) : o.name, { fs: 12, fill: 'var(--muted)' }); });
     rows.forEach((r, i) => {
       const y = top + i * rh + rh / 2, x = X(r.v), hi2 = r.t.id === S.sh.a || r.t.id === S.sh.b;
       if (hi2) g += `<rect x="0" y="${y - rh / 2 + 1}" width="${W}" height="${rh - 2}" fill="var(--wash)"/>`;
       g += txt(0, y + 4.5, r.t.short, { fs: 13, w: hi2 ? 600 : 400 }) + `<circle cx="${x}" cy="${y}" r="5" fill="${gcss(r.t)}" stroke="var(--bg)" stroke-width="2"/>` +
-        txt(x + (x > W - 90 ? -9 : 9), y + 4, fmtAngle(r.v), { fs: 11.5, mono: true, fill: 'var(--muted)', a: x > W - 90 ? 'end' : 'start' });
+        txt(x + (x > W - 90 ? -9 : 9), y + 4, fmtAngle(r.v), { fs: 11.5, fill: 'var(--muted)', a: x > W - 90 ? 'end' : 'start' });
     });
     el.innerHTML = svgEl(W, H, g);
   });

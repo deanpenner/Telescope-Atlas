@@ -18,7 +18,8 @@ const BG_STARS = (() => { const r = rng(3), a = []; for (let i = 0; i < 140; i++
 function drawField() {
   fieldPicker();
   if (S.fd.zoomTo) { S.fd.zoom = fitZoom(S.fd.zoomTo); S.fd.zoomTo = null; }
-  const cv = $('#fd-sky'), W = clamp(cv.clientWidth || 720, 320, 720), H = W * 52 / 72;
+  const cv = $('#fd-sky'), W = clamp(cv.clientWidth || 1100, 300, 1100), H = W * (W < 600 ? 0.9 : 42 / 72); // taller on a phone
+  cv.style.aspectRatio = `${W} / ${H}`;
   cv.width = W * 2; cv.height = H * 2;
   const ctx = cv.getContext('2d'); ctx.setTransform(2, 0, 0, 2, 0, 0);
   ctx.fillStyle = '#0b1019'; ctx.fillRect(0, 0, W, H);
@@ -35,8 +36,8 @@ function drawField() {
   const mr = O.MOON_DIAM_DEG / 2 * k;
   ctx.fillStyle = 'rgba(205,208,214,.9)'; ctx.beginPath(); ctx.arc(cx, cy, Math.max(mr, 1.2), 0, Math.PI * 2); ctx.fill();
   if (mr > 30) { const r = rng(5); ctx.fillStyle = 'rgba(150,154,162,.55)'; for (let i = 0; i < 14; i++) { const a = r() * 6.28, d = r() * 0.8 * mr, s = (0.05 + r() * 0.16) * mr; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, s, 0, Math.PI * 2); ctx.fill(); } }
-  ctx.font = '500 13px Geist, system-ui, sans-serif'; ctx.fillStyle = 'rgba(220,228,240,.9)'; ctx.textAlign = 'left';
-  if (mr > 8 && mr < 400) { ctx.textAlign = 'center'; ctx.strokeStyle = '#0b1019'; ctx.lineWidth = 4; ctx.strokeText('Full Moon', cx, cy + mr + 17); ctx.fillText('Full Moon', cx, cy + mr + 17); ctx.textAlign = 'left'; }
+  ctx.font = '500 13px Inter, system-ui, sans-serif'; ctx.fillStyle = 'rgba(220,228,240,.9)'; ctx.textAlign = 'left';
+  const moonLabel = mr > 8 && mr < 400;
   if (1.6 * k > 20 && 1.6 * k < 900) ctx.fillText('Andromeda Galaxy', cx + and.x * k - 1.2 * k, cy + and.y * k + 0.95 * k);
   if (k > 18 && k < 500) ctx.fillText('Pleiades', cx + 5.6 * k, cy - 2.6 * k);
   // footprints, biggest first
@@ -66,7 +67,7 @@ function drawField() {
   }
   // labels: beside each footprint's top-left corner; tiny or huge ones listed at the top-left
   let ly = 22; const used = [];
-  ctx.font = '500 13.5px Geist, system-ui, sans-serif'; ctx.textAlign = 'left';
+  ctx.font = '500 13.5px Inter, system-ui, sans-serif'; ctx.textAlign = 'left';
   for (const p of svgParts) {
     const tiny = p.wpx < 5, h = (p.f.h || p.f.d || Math.sqrt(p.f.deg2)) * k, huge = p.wpx > W * 1.2;
     let x = cx - p.wpx / 2, y = cy - h / 2 - 6, label = p.t.short;
@@ -76,10 +77,13 @@ function drawField() {
       label = tiny ? `${p.t.short}: zoom in` : huge ? `${p.t.short}: zoom out` : p.t.short;
       x = 14; y = ly; ly += 19;
     }
+    const lw = ctx.measureText(label).width;
+    ctx.fillStyle = 'rgba(11,16,25,.82)'; ctx.fillRect(x - 4, y - 13, lw + 8, 18);
     ctx.fillStyle = tiny ? 'rgba(244,196,92,.95)' : 'rgba(150,200,250,1)';
-    ctx.fillText(label, x, y); used.push({ x, y, w: ctx.measureText(label).width });
+    ctx.fillText(label, x, y); used.push({ x, y, w: lw });
   }
-  ctx.fillStyle = 'rgba(200,210,225,.6)'; ctx.font = '12px Geist, system-ui, sans-serif'; ctx.textAlign = 'right';
+  if (moonLabel) { ctx.font = '500 13px Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; const mw = ctx.measureText('Full Moon').width, my = cy + mr + 17; ctx.fillStyle = 'rgba(11,16,25,.82)'; ctx.fillRect(cx - mw / 2 - 4, my - 13, mw + 8, 18); ctx.fillStyle = 'rgba(225,230,238,.95)'; ctx.fillText('Full Moon', cx, my); }
+  ctx.fillStyle = 'rgba(200,210,225,.6)'; ctx.font = '12px Inter, system-ui, sans-serif'; ctx.textAlign = 'right';
   ctx.fillText('Andromeda and the Pleiades moved here for size', W - 12, H - 12);
   $('#fd-zoom').value = logPos(S.fd.zoom, ZOOM_LO, ZOOM_HI);
   $('#fd-zoom-v').textContent = fmtAngle(S.fd.zoom * 3600);

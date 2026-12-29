@@ -84,7 +84,7 @@ function renderSceneOn(canvas, t, key, lam) {
 }
 function drawChallenges() {
   const done = S.ch.done;
-  $('#ch-score').textContent = `${Object.keys(done).length} of ${CH.length} done`;
+  $("#ch-score").textContent = `${Object.keys(done).length} of ${CH.length} done`;
   $('#ch-list').innerHTML = CH.map((c, i) => `<button data-i="${i}" aria-pressed="${i === S.ch.i}" class="${done[c.id] ? 'done' : ''}"><span class="mark">${done[c.id] ? '✓' : String(i + 1)}</span><span>${esc(c.title)}</span></button>`).join('');
   const c = CH[S.ch.i], pick = S.ch.pick;
   const tried = S.ch.tried || (S.ch.tried = {});
@@ -104,7 +104,10 @@ function drawChallenges() {
         ${ok ? `<p class="insight">${esc(c.insight)}${others.length ? ` ${esc(others.join(' and '))} could too.` : ''}</p>` : ''}`;
     }
   }
+  const needs = judge(c, byId.eye).map(x => `<div><span>${esc(x.k)}</span><b>${esc(x.need)}</b></div>`).join('');
   $('#ch-main').innerHTML = `<h2>${esc(c.title)}</h2><p class="ch-need">${esc(c.goal)}</p>
+    <div class="needs" aria-label="What the job needs">${needs}</div>
+    <div class="legend">${legend(CH_TELS)}</div>
     <div class="picker" role="group" aria-label="Pick a telescope">${CH_TELS.map(t => `<button data-id="${t.id}" aria-pressed="${pick === t.id}">${dot(t)}${esc(t.short)}${triedHere[t.id] ? `<em class="${triedHere[t.id] === 'ok' ? 'tick-ok">✓' : 'tick-no" aria-label="tried">✗'}</em>` : ''}</button>`).join('')}<button data-id="none" aria-pressed="${pick === 'none'}">None can</button></div>
     <div id="ch-res">${res}</div>
     ${done[c.id] && S.ch.i < CH.length - 1 ? '<div class="row-acts"><button class="primary" id="ch-next">Next</button></div>' : ''}`;

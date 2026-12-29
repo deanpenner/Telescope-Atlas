@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23fff'/%3E%3Cpath d='M20 5 12 27' stroke='%23c99532' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200&family=Jost:wght@300;400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* atlas.css: the look shared by Rocket Atlas and Telescope Atlas. The two repositories hold identical copies; change both together.
    A project's own style.css adds its accent, support and data colours, and anything only it draws. */
@@ -323,6 +323,93 @@ footer a { color: var(--ink2); }
   .bar .tools .hlink, .bar .menu summary { font-size: 14px; padding-left: 0; padding-right: 0; }
 }
 
+/* The movie dashboard's type and spacing: a centred title over one wide picture, light Jost for titles and numbers,
+   Inter for everything else, thin lines and room in place of boxes and heavy rules. */
+:root { --font: Inter, system-ui, "Segoe UI", sans-serif; --mono: var(--font); --title: Jost, Inter, sans-serif; --colw: 1200px; --pad: clamp(20px, 5vw, 64px); --sp-block: 96px; --sp-section: 56px; --track: #e9eaec; }
+body { font-weight: 400; }
+.brand { font-family: "Geist", system-ui, sans-serif; }
+.accent-line { display: none; }
+.view { padding-top: 44px; }
+.view h1, .view h2, .view h3, .brief h2, .big { font-family: var(--title); font-weight: 300; letter-spacing: 0; }
+.view h3 { font-size: 30px; line-height: 1.15; }
+.view > .head { flex-direction: column; align-items: center; gap: 18px; text-align: center; margin-bottom: 22px; }
+.head h1 { font-size: clamp(40px, 6vw, 72px); line-height: 1.05; max-width: none; }
+/* choices are plain words: the chosen one in ink over a short line */
+.tabbar, .tabs { border-bottom: 0; justify-content: center; align-items: center; }
+.tabbar { gap: 8px 40px; } .tabs { gap: 4px 28px; }
+.tabbar > .field { padding-bottom: 0; }
+.tabs button, .tabs button[aria-pressed="true"] { background: none; color: var(--ink2); padding: 8px 0 7px; min-height: 40px; border-bottom: 1.5px solid transparent; border-radius: 0; }
+.tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.tabs button .ct { font-size: 13px; opacity: .7; }
+.seg { border-bottom: 0; } .seg button { border-bottom-width: 1.5px; margin: 0; border-radius: 0; } .seg button[aria-pressed="true"] { font-weight: 400; }
+button, .btn { border-radius: 999px; padding-left: 18px; padding-right: 18px; }
+button.icon, .chip { border-radius: 0; } button.quiet, .hlink { padding-left: 0; padding-right: 0; border-radius: 0; }
+button.primary { min-height: 44px; padding: 0 22px; }
+select, input[type=number] { border-width: 0 0 1px; } select { padding-left: 0; }
+.menu-body { border-radius: 10px; }
+input[type=range]::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -8px; } input[type=range]::-moz-range-thumb { width: 18px; height: 18px; }
+.field .slider b, .stepper span { font: 300 22px/1 var(--title); }
+/* the lesson card is type on the page */
+.brief { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 14px 0 28px; }
+.brief-nav { margin-left: -6px; font-size: 13px; }
+.brief h2 { font-size: clamp(28px, 3.4vw, 40px); }
+
+/* The one picked in the lineup: its name, a line about it, and its figures large and light over their place among the rest */
+#lu-detail { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+#lu-detail .detail { text-align: center; }
+#lu-detail .meta, #lu-detail .row-acts, #lu-detail .cbar2, #lu-detail .legend, .lineup + .figfoot { justify-content: center; }
+#lu-detail .blurb { margin: 0 auto; max-width: 58ch; text-wrap: balance; }
+.detail h2 { font-size: clamp(36px, 4.6vw, 56px); letter-spacing: 0; }
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 36px 48px; }
+.minis { max-width: 760px; margin: 48px auto 0 !important; gap: 28px 48px !important; }
+.figures .fact { grid-column: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 0; border: 0; align-content: start; align-items: baseline; }
+.figures .fact > b { grid-column: 1 / -1; order: -2; font: 300 clamp(34px, 3.6vw, 46px)/1.1 var(--title); text-align: left; }
+.figures .fact > b.na { font: 300 24px/1.1 var(--title); min-height: 46px; display: flex; align-items: end; contain: none; }
+.figures .fact .strip { grid-column: 1 / -1; order: -1; }
+.figures .fact > span { font-size: 14px; color: var(--ink2); }
+.figures .fact > small { font-size: 13px; }
+.facts, .bars, .crow.pic + .crow, #cmp-rows .crow:first-child { border-top: 1px solid var(--line); }
+.fact.wide b { font-weight: 400; }
+table.data th { border-bottom: 1px solid var(--edge); }
+
+/* lists carry hairlines only */
+.view .srow, .view .budget, .view .flist, .view .ch-list, .view .checks { border-top: 1px solid var(--line); } .view .sheet th { border-bottom: 1px solid var(--edge); }
+.flist button, .ch-list button, .picker button { border-radius: 0; padding-left: 0; padding-right: 0; }
+.cbar, .cfg-draw { justify-content: center; } .pane select, .pane .cap b { font-family: var(--title); font-weight: 300; } .pane select { font-size: 22px; }
+.dvbar { height: 8px; border-radius: 4px; }
+
+/* bars: thick, rounded, on a pale track */
+.brow { border-bottom: 0; padding: 9px 0; } .bars { border-top: 0; }
+.brow .track { height: 14px; border-radius: 7px; background: var(--track); } .brow .track i { border-radius: 7px; min-width: 14px; }
+.brow b { font: 300 20px/1.2 var(--title); } .brow > span > b { font: 400 15px/1.3 var(--font); }
+.meter { height: 8px; border-radius: 4px; background: var(--track); } .meter i { border-radius: 4px; }
+
+/* Compare: every column stands under its picture; the name of a figure sits above its row */
+.ctable { min-width: calc(var(--n, 4) * 128px); }
+.crow { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 10px 32px; border-top: 0 !important; padding: 22px 0 0 !important; }
+.crow > span:first-child { grid-column: 1 / -1; font-size: 14px; color: var(--ink2); border-bottom: 1px solid var(--line); padding-bottom: 8px; margin: 0; }
+.crow.chosen { padding: 0 0 8px !important; } .crow.chosen > span:first-child, .crow.pic > span:first-child { display: none; }
+.crow.pic { padding: 0 0 8px !important; } .crow.pic .cmp-fig { grid-column: 1 / -1; }
+.cell b, .cell.top b { font: 300 26px/1.3 var(--title); } .cell .meter { margin-top: 4px; } .cell b.na { font: 400 14px/34px var(--font); }
+.pick select:first-child { font: 300 24px/1.2 var(--title); }
+#cmp-table details.more { margin-top: 34px; } #cmp-table details.more > summary { max-width: calc(100vw - 2 * var(--pad)); }
+#cmp-add { border: 0; color: var(--ink2); }
+
+/* the one number that answers the view */
+.keyblock { background: none; color: var(--ink); padding: 0 0 18px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; }
+.keyblock .kl { order: 2; color: var(--ink2); } .keyblock .small { order: 3; color: var(--ink2); }
+.big { font-size: clamp(52px, 6.4vw, 84px); line-height: 1; margin: 0 0 8px; }
+.notes.sec { margin-top: 120px !important; }
+details.more { border-top: 1px solid var(--line); padding-top: 6px; margin-top: 36px; } details.more + details.more { margin-top: 0; }
+footer { font-size: 13px; }
+@media (max-width: 600px) {
+  .view { padding-top: 24px; } :root { --sp-block: 64px; } .view h3 { font-size: 26px; }
+  .tabs { justify-content: safe center; gap: 4px 20px; } .tabbar .tabs button { padding-left: 0; padding-right: 0; }
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 24px; } .figures .fact > b { font-size: 30px; } .figures .fact > b.na { font-size: 19px; min-height: 34px; }
+  .crow { gap: 8px 16px; } .cell b, .cell.top b { font-size: 21px; } .pick select:first-child { font-size: 19px; }
+  .brow b { font-size: 18px; } .brow { grid-template-columns: minmax(116px, 1fr) minmax(0, 1.3fr) 66px; } .vpick { justify-content: center; }
+}
+
 /* Telescope Atlas: its colours and the parts only it draws. The shared look is in atlas.css.
    Azure is the main colour and gold the support; five more colours are kept for the light a telescope catches. */
 :root {
@@ -414,6 +501,74 @@ input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--ink); marg
   .bands td:nth-child(3), .bands th:nth-child(3) { display: none; }
 }
 
+/* v2: one order on every view, centred down the page: title and one line, the controls, one large picture,
+   its figures, then each further section with a centred heading and a one-line takeaway. */
+.view > .head p.lede { margin: 0; font-size: 17px; color: var(--ink2); max-width: 60ch; text-wrap: balance; }
+.view > .head { gap: 12px; margin-bottom: 26px; }
+.view h3.sh { text-align: center; margin: 0 0 8px; }
+.view h3.sh + .take, .sec > .take { text-align: center; margin: 0 auto 22px; color: var(--ink2); font-size: 16px; max-width: 60ch; text-wrap: balance; }
+#v-depth .duo.sec { align-items: start; } #v-depth .keyblock { border-bottom: 0; }
+.sec { margin-top: var(--sp-block) !important; }
+.cbar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 36px; margin: 0 auto 26px; max-width: 980px; }
+.cbar .field.row { flex-direction: row; align-items: center; gap: 10px; }
+.cbar .field.row > span:first-child { font-size: 14px; color: var(--ink2); white-space: nowrap; }
+.cbar .grow { flex: 1 1 320px; max-width: 460px; } .cbar .grow .slider { flex: 1; }
+.legend.lkey, #lu-legend { justify-content: center; }
+.stage { margin-top: 26px; }
+.stage .under { max-width: 560px; margin: 16px auto 0; }
+
+/* Sharpness: the two views large, the dials in one row beneath, the figures under them */
+.stage .panes { max-width: 1000px; margin: 0 auto; gap: 24px; }
+.pane select { text-align: center; text-align-last: center; font: 300 24px/1.2 var(--title); padding: 0 18px; background-position: right 2px center; }
+.pane .cap { justify-content: center; gap: 0 12px; }
+.pane .cap b { font: 300 30px/1.2 var(--title); letter-spacing: 0; }
+.dials { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 56px; max-width: 1000px; margin: 30px auto 0; }
+.dials .field + .seg, .dials .field + .checks-row { margin-top: 8px; }
+.readout { max-width: 1000px; margin: 30px auto 0; }
+.readout .sheet th, .readout .sheet td { padding-right: 24px; }
+
+/* Field: the sky across the column, the outlines to show as a list in columns beneath */
+#fd-sky { max-width: 1100px; margin: 0 auto; }
+.flist { border-top: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); column-gap: 40px; }
+.flist .fhead { display: none; }
+.flist button { grid-template-columns: 16px 10px minmax(0, 1fr) auto; }
+.flist button span:last-child { display: none; }
+#v-field .group { margin-top: 36px; } #v-field .subhead { text-align: center; margin-bottom: 10px; }
+
+/* Lineup: the picked one is in full colour, the rest step back */
+.lu-item .shape { transition: opacity .15s; }
+.lu-dim .lu-item:not(.on) .shape { opacity: .42; }
+.lu-item:hover .shape { opacity: 1 !important; }
+.minis { max-width: 900px; margin: 56px auto 0 !important; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px 40px !important; }
+.minis p { text-align: center; font-size: 14px; margin-top: 10px; }
+.minis p.mini-title { font: 300 22px/1.2 var(--title); color: var(--ink); text-align: center; margin: 0 0 12px; }
+
+/* Depth */
+#v-depth .duo { margin-top: 0; align-items: center; }
+#dp-canvas { max-width: 520px; justify-self: end; }
+#v-depth .keyblock { max-width: 460px; }
+#v-depth .facts.text { max-width: 460px; }
+#dp-chart { max-width: 1000px; margin: 0 auto; }
+
+/* Challenges: what the job needs, then the choice, then the verdict right under it */
+.needs { display: flex; flex-wrap: wrap; gap: 18px 44px; margin: 22px 0 6px; }
+.needs div { display: flex; flex-direction: column-reverse; gap: 2px; }
+.needs b { font: 300 26px/1.15 var(--title); }
+.needs span { font-size: 13.5px; color: var(--ink2); }
+.ch-main .legend { margin-top: 18px; }
+.picker { margin-top: 10px; }
+#ch-res h3 { margin-top: 8px; }
+
+@media (max-width: 860px) { .dials { grid-template-columns: minmax(0, 1fr); } #dp-canvas { justify-self: center; } }
+@media (max-width: 600px) {
+  .view > .head p.lede { font-size: 15.5px; }
+  .pane select { font-size: 19px; } .pane .cap b { font-size: 24px; } .pane .cap span { font-size: 12.5px; }
+  .stage .panes { gap: 12px; }
+  .minis { grid-template-columns: minmax(0, 1fr); }
+  .cbar { gap: 8px 20px; } .cbar .grow { flex-basis: 100%; }
+  .needs b { font-size: 21px; } .needs { gap: 14px 28px; }
+}
+
 </style>
 </head>
 <body>
@@ -441,7 +596,7 @@ input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--ink); marg
 
 <main>
 <section class="view" id="v-lineup">
-  <div class="head"><h1>Telescopes to scale</h1></div>
+  <div class="head"><h1>Telescopes to scale</h1><p class="lede">Every mirror and dish drawn to one scale, beside a person.</p></div>
   <div class="tabbar">
     <div class="tabs" id="lu-kind" role="group" aria-label="Which telescopes"><button data-v="large">Large mirrors<span class="ct"></span></button><button data-v="small">Small mirrors<span class="ct"></span></button><button data-v="radio">Radio dishes<span class="ct"></span></button></div>
     <label class="field row"><span>Sort</span><select id="lu-sort"><option value="size">Size</option><option value="year">First light</option></select></label>
@@ -454,50 +609,45 @@ input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--ink); marg
 </section>
 
 <section class="view" id="v-compare" hidden>
-  <div class="head"><h1>Side by side</h1><select id="cmp-add" aria-label="Add a telescope"></select></div>
+  <div class="head"><h1>Side by side</h1><p class="lede">Up to four telescopes. The best in each row is in black.</p><select id="cmp-add" aria-label="Add a telescope"></select></div>
   <div class="table-wrap"><div class="ctable" id="cmp-table"><div class="crow chosen" id="cmp-picks"></div><div class="crow pic"><span></span><div class="cmp-fig" id="cmp-fig"></div></div><div id="cmp-rows"></div></div></div>
-  <div class="sec"><h3>Sharp or wide, never both</h3><div class="fig" id="cp-scatter"></div><div class="legend lkey" style="margin-top:10px"></div></div>
+  <div class="sec"><h3 class="sh">Sharp or wide, never both</h3><p class="take">Each dot is one telescope. None sits in the top left corner.</p><div class="fig" id="cp-scatter"></div><div class="legend lkey" style="margin-top:10px"></div></div>
 </section>
 
 <section class="view" id="v-sharpness" hidden>
-  <div class="head"><h1>Sharpness</h1></div>
+  <div class="head"><h1>Sharpness</h1><p class="lede">The same target through two telescopes, side by side.</p></div>
   <div class="tabbar"><div class="tabs" id="sh-target" role="group" aria-label="Target"><button data-v="double">Double star</button><button data-v="moon">Moon</button><button data-v="galaxy">Galaxy</button><button data-v="bh">Black hole</button></div></div>
-  <div class="duo">
-    <div>
-      <div class="panes">
-        <div class="pane"><select id="sh-a" aria-label="First telescope"></select><canvas id="sh-ca" width="300" height="300" role="img" aria-label="Simulated view through the first telescope"></canvas><div class="cap" id="sh-capa"></div></div>
-        <div class="pane"><select id="sh-b" aria-label="Second telescope"></select><canvas id="sh-cb" width="300" height="300" role="img" aria-label="Simulated view through the second telescope"></canvas><div class="cap" id="sh-capb"></div></div>
-      </div>
+  <div class="stage">
+    <div class="panes">
+      <div class="pane"><select id="sh-a" aria-label="First telescope"></select><canvas id="sh-ca" width="300" height="300" role="img" aria-label="Simulated view through the first telescope"></canvas><div class="cap" id="sh-capa"></div></div>
+      <div class="pane"><select id="sh-b" aria-label="Second telescope"></select><canvas id="sh-cb" width="300" height="300" role="img" aria-label="Simulated view through the second telescope"></canvas><div class="cap" id="sh-capb"></div></div>
     </div>
-    <div>
-      <label class="field"><span>Wavelength</span><span class="slider"><input type="range" id="sh-lam" min="0" max="1000" step="1"><b id="sh-lam-v"></b></span></label>
-      <div class="seg wrap" id="sh-lamp" role="group" aria-label="Wavelength presets"></div>
-      <label class="field" id="sh-sep-row"><span>Gap between the stars</span><span class="slider"><input type="range" id="sh-sep" min="0" max="1000" step="1"><b id="sh-sep-v"></b></span></label>
-      <div class="checks-row"><label><input type="checkbox" id="sh-air">Air</label><label><input type="checkbox" id="sh-ao">Adaptive optics</label></div>
-      <div id="sh-read" style="margin-top:14px"></div>
+    <div class="dials">
+      <div><label class="field"><span>Wavelength</span><span class="slider"><input type="range" id="sh-lam" min="0" max="1000" step="1"><b id="sh-lam-v"></b></span></label>
+      <div class="seg wrap" id="sh-lamp" role="group" aria-label="Wavelength presets"></div></div>
+      <div><label class="field" id="sh-sep-row"><span>Gap between the stars</span><span class="slider"><input type="range" id="sh-sep" min="0" max="1000" step="1"><b id="sh-sep-v"></b></span></label>
+      <div class="checks-row"><label><input type="checkbox" id="sh-air">Air</label><label><input type="checkbox" id="sh-ao">Adaptive optics</label></div></div>
     </div>
+    <div id="sh-read" class="readout"></div>
   </div>
-  <div class="sec"><h3>Sharpest detail</h3><div class="fig" id="sh-ladder"></div><div class="legend lkey" style="margin-top:10px"></div></div>
+  <div class="sec"><h3 class="sh">Sharpest detail</h3><p class="take">Every telescope at its best, against things in the sky. Left is sharper.</p><div class="fig" id="sh-ladder"></div><div class="legend lkey" style="margin-top:10px"></div></div>
   <details class="more" id="sh-trust"><summary>How sharpness is worked out</summary><div id="sh-formula"></div><div id="sh-trust-body"></div></details>
 </section>
 
 <section class="view" id="v-field" hidden>
-  <div class="head"><h1>Field of view</h1></div>
-  <div class="duo">
-    <div class="stick">
-      <canvas id="fd-sky" width="720" height="520" role="img" aria-label="Telescope fields of view drawn against the full Moon" style="aspect-ratio:72/52"></canvas>
-      <label class="field" style="margin-top:14px"><span>Zoom</span><span class="slider"><input type="range" id="fd-zoom" min="0" max="1000" step="1"><b id="fd-zoom-v"></b></span></label>
-      <div class="legend lkey" style="margin-top:10px"></div>
-    </div>
-    <div class="flist" id="fd-picks" role="group" aria-label="Outlines to show"></div>
+  <div class="head"><h1>Field of view</h1><p class="lede">How much sky each camera takes in, drawn against the full Moon.</p></div>
+  <div class="stage">
+    <canvas id="fd-sky" width="720" height="520" role="img" aria-label="Telescope fields of view drawn against the full Moon" style="aspect-ratio:72/42"></canvas>
+    <div class="under"><label class="field"><span>Zoom</span><span class="slider"><input type="range" id="fd-zoom" min="0" max="1000" step="1"><b id="fd-zoom-v"></b></span></label></div>
   </div>
+  <div class="group"><p class="subhead">Show</p><div class="flist" id="fd-picks" role="group" aria-label="Outlines to show"></div><div class="legend lkey" style="margin-top:14px"></div></div>
   <div class="sec">
-    <div class="head"><h3>Wide or sharp: one camera, bigger or smaller pixels</h3><label class="field row"><span>Camera</span><select id="px-cam"></select></label></div>
+    <h3 class="sh">Wide or sharp</h3><p class="take">One camera, bigger or smaller pixels: more sky or more detail, never both.</p>
+    <div class="cbar"><label class="field row"><span>Camera</span><select id="px-cam"></select></label><label class="field row grow"><span>Sky per pixel</span><span class="slider"><input type="range" id="px-scale" min="0" max="1000" step="1"><b id="px-scale-v"></b></span></label></div>
     <div class="duo even" style="margin-top:0">
       <div class="fig" id="px-fig"></div>
       <div>
-        <label class="field"><span>Sky per pixel</span><span class="slider"><input type="range" id="px-scale" min="0" max="1000" step="1"><b id="px-scale-v"></b></span></label>
-        <div class="facts text" id="px-read" style="margin-top:18px"></div>
+        <div class="facts text" id="px-read"></div>
         <p class="note" id="px-note"></p>
       </div>
     </div>
@@ -505,48 +655,45 @@ input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--ink); marg
 </section>
 
 <section class="view" id="v-depth" hidden>
-  <div class="head"><h1>Depth</h1><div class="controls"><label class="field row"><span>Telescope</span><select id="dp-tel"></select></label><div class="seg" id="dp-band" role="group" aria-label="Light"><button data-v="vis">Visible</button><button data-v="nir">Near infrared</button><button data-v="mir">Infrared</button></div></div></div>
+  <div class="head"><h1>Depth</h1><p class="lede">How faint a star each telescope can find, and how long it takes.</p></div>
+  <div class="cbar"><label class="field row"><span>Telescope</span><select id="dp-tel"></select></label><div class="seg" id="dp-band" role="group" aria-label="Light"><button data-v="vis">Visible</button><button data-v="nir">Near infrared</button><button data-v="mir">Infrared</button></div><label class="field row grow"><span>Exposure</span><span class="slider"><input type="range" id="dp-t" min="0" max="1000" step="1"><b id="dp-t-v" style="min-width:5.5em"></b></span></label></div>
   <div class="duo even">
-    <div>
-      <canvas id="dp-canvas" width="300" height="300" role="img" aria-label="Simulated deep exposure of a patch of sky" style="aspect-ratio:1"></canvas>
-      <label class="field" style="margin-top:14px"><span>Exposure</span><span class="slider"><input type="range" id="dp-t" min="0" max="1000" step="1"><b id="dp-t-v" style="min-width:5.5em"></b></span></label>
-    </div>
+    <canvas id="dp-canvas" width="300" height="300" role="img" aria-label="Simulated deep exposure of a patch of sky" style="aspect-ratio:1"></canvas>
     <div>
       <div class="keyblock"><div class="kl">Faintest star, in magnitudes</div><div class="big" id="dp-lim"></div><div class="small">Higher is fainter</div></div>
       <div class="facts text" id="dp-read" style="margin-top:24px"></div>
-      <h3 style="margin-top:32px">Longer exposure, fainter stars</h3>
-      <div class="fig" id="dp-chart"></div>
     </div>
   </div>
+  <div class="sec"><h3 class="sh">Longer exposure, fainter stars</h3><p class="take">Waiting longer always helps, but each extra magnitude costs about six times the wait.</p><div class="fig" id="dp-chart"></div></div>
   <div class="duo even sec">
-    <div><h3>How faint is that?</h3><div class="fig" id="dp-ladder"></div></div>
+    <div><h3 class="sh">How faint is that?</h3><div class="fig" id="dp-ladder"></div></div>
     <div id="dp-why"></div>
   </div>
   <details class="more" id="dp-trust"><summary>How depth is worked out</summary><div id="dp-trust-body"></div></details>
 </section>
 
 <section class="view" id="v-light" hidden>
-  <div class="head"><h1>Light, and the air in its way</h1></div>
+  <div class="head"><h1>Light, and the air in its way</h1><p class="lede">What each telescope catches, and how far down each kind of light gets.</p></div>
   <div class="fig" id="lt-fig"></div>
   <div class="duo even sec">
     <div>
-      <h3>Hotter is shorter</h3>
+      <h3 class="sh">Hotter is shorter</h3>
       <label class="field"><span>Temperature</span><span class="slider"><input type="range" id="lt-temp" min="0" max="1000" step="1"><b id="lt-temp-v" style="min-width:7em"></b></span></label>
       <div class="seg wrap" id="lt-temp-p" role="group" aria-label="Examples"></div>
       <div class="facts text" id="lt-temp-out" style="margin-top:18px"></div>
     </div>
     <div>
-      <h3>Farther is redder</h3>
+      <h3 class="sh">Farther is redder</h3>
       <label class="field"><span>Redshift</span><span class="slider"><input type="range" id="lt-z" min="0" max="1000" step="1"><b id="lt-z-v"></b></span></label>
       <div class="seg wrap" id="lt-z-p" role="group" aria-label="Examples"></div>
       <div class="facts text" id="lt-z-out" style="margin-top:18px"></div>
     </div>
   </div>
-  <div class="sec"><h3>What each light shows</h3><table class="sheet bands" id="lt-bands"></table></div>
+  <details class="more sec"><summary>What each light shows</summary><table class="sheet bands" id="lt-bands"></table></details>
 </section>
 
 <section class="view" id="v-challenges" hidden>
-  <div class="head"><h1>Pick the right telescope</h1><span class="small" id="ch-score"></span></div>
+  <div class="head"><h1>Pick the right telescope</h1><p class="lede" id="ch-score"></p></div>
   <div class="ch">
     <div class="ch-list" id="ch-list"></div>
     <div class="ch-main" id="ch-main"></div>
@@ -1415,35 +1562,47 @@ function sortRow(list) {
   return list.sort((a, b) => (a.shape.t === 'globe') - (b.shape.t === 'globe') || extent(b) - extent(a));
 }
 function drawLineup() {
-  const box = $('#lu-scroll'), H = box.clientHeight, bw = box.clientWidth; if (!bw) return;
-  const kind = KINDS[S.lu.kind], list = sortRow(kind.list()), radio = S.lu.kind === 'radio';
-  const top = 26, bottom = 56, plotH = H - top - bottom, y0 = top + plotH, minSlot = 78, gap = 16;
-  const slots = s => list.map(t => Math.max(minSlot, t.shape.t === 'globe' ? 60 : extent(t) * s) + gap);
-  const total = s => slots(s).reduce((a, b) => a + b, 0) + 90;
-  let s = plotH / Math.max(...list.map(tallness));
-  // shrink a little if that is all it takes to fit without scrolling
-  for (let k = 1; k > 0.62 && total(s) > bw; k -= 0.02) if (total(s * 0.62) <= bw) s *= 0.98; else break;
-  const W = Math.max(bw, total(s)), sl = slots(s), maxM = plotH / s;
+  const box = $('#lu-scroll'), bw = box.clientWidth; if (!bw) return;
+  const kind = KINDS[S.lu.kind], list = sortRow(kind.list()), narrow = bw < 720;
+  // On a phone the whole row is shrunk to the screen width, with names on two staggered lines, so nothing scrolls
+  const gap = narrow ? 2 : 16, minSlot = narrow ? 28 : 78;
+  const top = 16, bottom = narrow ? 92 : 56;
+  const slots = s => list.map(t => Math.max(minSlot, t.shape.t === 'globe' ? (narrow ? 34 : 60) : extent(t) * s) + gap);
+  const total = s => slots(s).reduce((a, b) => a + b, 0) + (narrow ? 36 : 90);
+  const maxTall = Math.max(...list.map(tallness));
+  // the picture is as tall as the tallest one drawn, so no empty band sits above it
+  let plotH = clamp(innerHeight * 0.52, 360, 500) - top - bottom;
+  let s = narrow ? (bw * 0.9) / maxTall : plotH / maxTall;
+  if (narrow) while (total(s) > bw && s > 0.01) s *= 0.97;
+  else for (let k = 1; k > 0.62 && total(s) > bw; k -= 0.02) if (total(s * 0.62) <= bw) s *= 0.98; else break; // shrink a little if that is all it takes to fit
+  plotH = Math.max(narrow ? 40 : 200, maxTall * s) + 6;
+  const H = top + plotH + bottom; box.style.height = H + 'px';
+  const y0 = top + plotH, W = Math.max(bw, total(s)), sl = slots(s), maxM = plotH / s;
+  const step = narrow && kind.step * s < 22 ? kind.step * 2 : kind.step;
   let x = (W - total(s)) / 2, g = '';
-  for (let m = 0; m <= maxM + 1e-6; m += kind.step) g += `<line x1="0" x2="${W}" y1="${y0 - m * s}" y2="${y0 - m * s}" stroke="var(--line)" ${m ? 'stroke-dasharray="2 5"' : ''}/>`;
+  for (let m = 0; m <= maxM + 1e-6; m += step) g += `<line x1="0" x2="${W}" y1="${y0 - m * s}" y2="${y0 - m * s}" stroke="var(--line)" ${m ? 'stroke-dasharray="2 5"' : ''}/>`;
   let items = '';
   list.forEach((t, i) => {
     const cx = x + sl[i] / 2, sel = S.lu.sel === t.id, globe = t.shape.t === 'globe';
-    const h = globe ? 52 : Math.max(tallness(t) * s, 4), w = globe ? 52 : Math.max(extent(t) * s, 4);
-    items += `<g class="lu-item" data-id="${t.id}" tabindex="0" role="button" aria-label="${esc(t.short)}, ${esc(sizeLabel(t))}">` +
-      `<rect class="hit" x="${x + 2}" y="${top - 10}" width="${sl[i] - 4}" height="${plotH + 58}" fill="transparent"/>` +
-      (sel ? `<rect x="${cx - w / 2 - 7}" y="${y0 - h - 7}" width="${w + 14}" height="${h + 14}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 4" pointer-events="none"/>` : '') +
-      shapeSVG(t, cx, y0 - h / 2, s, true) +
-      txt(cx, y0 + 26, t.short, { a: 'middle', fs: 13, w: sel ? 500 : 400, fill: sel ? 'var(--ink)' : 'var(--muted)' }) +
-      txt(cx, y0 + 43, sizeLabel(t), { a: 'middle', fs: 12, fill: 'var(--muted)' }) + '</g>';
+    const h = globe ? (narrow ? 30 : 52) : Math.max(tallness(t) * s, 4);
+    const ly = y0 + 24 + (narrow && i % 2 ? 36 : 0);
+    items += `<g class="lu-item${sel ? ' on' : ''}" data-id="${t.id}" tabindex="0" role="button" aria-pressed="${sel}" aria-label="${esc(t.short)}, ${esc(sizeLabel(t))}">` +
+      `<rect class="hit" x="${x + 2}" y="${top - 10}" width="${sl[i] - 4}" height="${plotH + bottom}" fill="transparent"/>` +
+      `<g class="shape">${shapeSVG(t, cx, y0 - h / 2, s, true)}</g>` +
+      (narrow && i % 2 ? `<line x1="${cx}" x2="${cx}" y1="${y0 + 4}" y2="${ly - 14}" stroke="var(--line)"/>` : '') +
+      txt(cx, ly, t.short, { a: 'middle', fs: narrow ? 12 : 13, w: sel ? 600 : 400, fill: sel ? 'var(--ink)' : 'var(--muted)' }) +
+      txt(cx, ly + 16, sizeLabel(t), { a: 'middle', fs: narrow ? 11 : 12, fill: 'var(--muted)' }) +
+      (sel ? `<rect x="${cx - 16}" y="${ly + 24}" width="32" height="2" fill="var(--ink)"/>` : '') + '</g>';
     x += sl[i];
   });
-  const px = x + 45;
-  items += person(px, y0, s) + txt(px, y0 + 26, 'A person', { a: 'middle', fs: 13, fill: 'var(--muted)' });
-  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Mirrors and dishes drawn to one scale, with a person for size">${g}<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--faint)" stroke-width="1.5"/>${items}</svg>`;
+  const px = x + (narrow ? 18 : 45);
+  items += person(px, y0, s) + txt(px, y0 + 24, narrow ? '' : 'A person', { a: 'middle', fs: 13, fill: 'var(--muted)' });
+  box.innerHTML = `<svg width="${W}" height="${H}" class="lu-dim" role="img" aria-label="Mirrors and dishes drawn to one scale, with a person for size">${g}<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--faint)" stroke-width="1.5"/>${items}</svg>`;
   const u = S.units === 'us' ? 3.28084 : 1; let ax = '';
-  for (let m = 0; m <= maxM + 1e-6; m += kind.step) ax += txt(38, y0 - m * s + 4, sig(m * u, m * u >= 100 ? 3 : 2), { a: 'end', fs: 12, fill: 'var(--muted)' });
-  $('#lu-axis').innerHTML = `<svg width="44" height="${H}" aria-hidden="true">${ax}${txt(38, y0 + 26, u === 1 ? 'm' : 'ft', { a: 'end', fs: 12, fill: 'var(--muted)' })}</svg>`;
+  for (let m = 0; m <= maxM + 1e-6; m += step) ax += txt(narrow ? 26 : 38, y0 - m * s + 4, sig(m * u, m * u >= 100 ? 3 : 2), { a: 'end', fs: 12, fill: 'var(--muted)' });
+  $('#lu-axis').innerHTML = `<svg width="${narrow ? 32 : 44}" height="${H}" aria-hidden="true">${ax}${txt(narrow ? 26 : 38, y0 + 24, u === 1 ? 'm' : 'ft', { a: 'end', fs: 12, fill: 'var(--muted)' })}</svg>`;
+  $('.lineup .scrollhint')?.remove();
+  $('#lu-scroll').setAttribute('aria-label', narrow ? 'Telescope lineup' : 'Telescope lineup, scrolls sideways when it is wider than the page');
 }
 function legend(list) {
   const has = new Set((list || T).map(t => t.group));
@@ -1460,15 +1619,17 @@ $('#lu-sort').addEventListener('change', e => { S.lu.sort = e.target.value; draw
 function miniField(t) {
   const f = mainField(t);
   if (!f) return '';
-  const W = 260, H = 130, moonDeg = O.MOON_DIAM_DEG;
+  const W = 420, H = 240, moonDeg = O.MOON_DIAM_DEG;
   const fw = f.w || f.d || Math.sqrt(f.deg2), fh = f.h || f.d || Math.sqrt(f.deg2);
-  const span = Math.max(moonDeg * 1.25, fw * 1.15, fh * 1.15);
-  const k = Math.min((W - 20) / span, (H - 20) / span);
-  const cx = W / 2, cy = H / 2;
-  let fp = footprint(f, cx, cy, k, 'var(--mark)', 1.6);
-  const mr = moonDeg / 2 * k;
-  const g = `<rect width="${W}" height="${H}" fill="var(--sky)"/><circle cx="${cx}" cy="${cy}" r="${Math.max(mr, 0.8)}" fill="#c9ccd3" fill-opacity=".85"/>${fp}`;
-  return svgEl(W, H, g);
+  const span = Math.max(moonDeg * 1.4, fw * 1.2, fh * 1.2);
+  const k = Math.min((W - 24) / span, (H - 48) / span);
+  const cx = W / 2, cy = H / 2 - 8;
+  const fp = footprint(f, cx, cy, k, 'var(--mark)', 2);
+  const mr = moonDeg / 2 * k, small = Math.max(fw, fh) * k < 14;
+  let g = `<rect width="${W}" height="${H}" fill="var(--sky)"/><circle cx="${cx}" cy="${cy}" r="${Math.max(mr, 0.8)}" fill="#c9ccd3" fill-opacity=".85"/>${fp}`;
+  if (small) g += `<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="var(--mark)" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+  g += `<text x="14" y="${H - 14}" font-size="13" fill="#c9d3e2" style="stroke:none">${esc(f.inst)}</text><text x="${W - 14}" y="${H - 14}" font-size="13" fill="#9aa6b8" text-anchor="end" style="stroke:none">Full Moon for size</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.short)}’s field of view beside the full Moon">${g}</svg>`;
 }
 // Draw a camera footprint centred at (cx, cy), k pixels per degree.
 function footprint(f, cx, cy, k, col, sw) {
@@ -1507,17 +1668,25 @@ function footprint(f, cx, cy, k, col, sw) {
   return '';
 }
 function miniSpectrum(t) {
-  const W = 260, H = 130, lo = -18, hi = 1.3;
-  const X = l => (Math.log10(l) - lo) / (hi - lo) * W;
+  const W = 420, H = 220, lo = -18, hi = 1.3, L = 6, R = 6;
+  const X = l => L + (Math.log10(l) - lo) / (hi - lo) * (W - L - R);
+  const col = id => id === 'uv' ? 'var(--b-xray)' : id === 'radio' ? 'var(--b-radio)' : `var(--b-${id})`;
+  const short = { gamma: 'Gamma', xray: 'X-ray', uv: 'UV', vis: 'Visible', ir: 'Infrared', radio: 'Radio' };
   let g = '';
-  for (const b of BANDS) {
-    const col = b.id === 'uv' ? 'var(--b-xray)' : b.id === 'ir' ? 'var(--b-ir)' : b.id === 'vis' ? 'var(--b-vis)' : b.id === 'gamma' ? 'var(--b-gamma)' : b.id === 'xray' ? 'var(--b-xray)' : 'var(--b-radio)';
-    g += `<rect x="${X(b.from)}" y="50" width="${X(b.to) - X(b.from)}" height="12" fill="${col}" opacity="${b.id === 'uv' ? 0.35 : 0.55}"/>`;
-  }
+  const y = 84, h = 34;
+  BANDS.forEach((b, i) => {
+    const x0 = X(b.from), x1 = X(b.to), inside = t.lam[1] > b.from && t.lam[0] < b.to;
+    g += `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${h}" fill="${col(b.id)}" opacity="${inside ? 0.9 : 0.22}"/>`;
+    const mid = (Math.max(x0, L) + Math.min(x1, W - R)) / 2, low = b.id === 'uv' || b.id === 'vis';
+    g += txt(mid, low ? y + h + (b.id === 'uv' ? 20 : 38) : y + h + 20, short[b.id], { a: 'middle', fs: 12.5, fill: inside ? 'var(--ink)' : 'var(--muted)', w: inside ? 500 : 400 });
+    if (low) g += `<line x1="${mid}" x2="${mid}" y1="${y + h + 2}" y2="${y + h + (b.id === 'uv' ? 8 : 26)}" stroke="var(--line)"/>`;
+  });
   const x0 = X(t.lam[0]), x1 = Math.max(X(t.lam[1]), x0 + 3);
-  g += `<rect x="${x0}" y="40" width="${x1 - x0}" height="32" fill="none" stroke="var(--ink)" stroke-width="1.8"/>`;
-  g += txt(0, 92, 'gamma', { fs: 11, fill: 'var(--muted)' }) + txt(X(5.5e-7), 92, 'visible', { fs: 11, fill: 'var(--muted)', a: 'middle' }) + txt(W, 92, 'radio', { fs: 11, fill: 'var(--muted)', a: 'end' });
-  return svgEl(W, H, g);
+  g += `<path d="M${x0} ${y - 12}V${y - 20}H${x1}V${y - 12}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
+  const mx = clamp((x0 + x1) / 2, 90, W - 90);
+  g += txt(mx, y - 30, `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}`, { a: 'middle', fs: 15, fill: 'var(--ink)' });
+  g += txt(L, H - 14, 'Shorter waves', { fs: 12, fill: 'var(--muted)' }) + txt(W - R, H - 14, 'Longer waves', { fs: 12, fill: 'var(--muted)', a: 'end' });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The light ${esc(t.short)} catches">${g}</svg>`;
 }
 
 // One row of the data sheet: where this telescope sits among all of them, on a log scale, better to the right
@@ -1533,7 +1702,7 @@ function drawDetail() {
   const t = byId[S.lu.sel]; if (!t) return;
   const h = headline(t), f = mainField(t), field = miniField(t);
   const src = (t.src || []).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}</a>`).join(', ');
-  const more = [['Mirror or dish', esc(t.mirror)], ['Where', esc(placeLine(t))], ['Status', `${t.year ? esc(t.yearText || yearLine(t)).replace(/^./, c => c.toUpperCase()) + '. ' : ''}${esc(t.statusNote)}`]];
+  const more = [['Light', `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}`], ['Mirror or dish', esc(t.mirror)], ['Where', esc(placeLine(t))], ['Status', `${t.year ? esc(t.yearText || yearLine(t)).replace(/^./, c => c.toUpperCase()) + '. ' : ''}${esc(t.statusNote)}`]];
   if (t.cost) more.push(['Cost', esc(t.cost)]);
   if (t.published && t.published.length) more.push(['Published depth', t.published.map(esc).join('<br>')]);
   if (t.famous && t.famous.length) more.push(['Known for', t.famous.map(esc).join('<br>')]);
@@ -1543,17 +1712,15 @@ function drawDetail() {
       <h2>${esc(t.name)}</h2>
       <div class="meta">${pill(t)}<span class="mk">${esc(t.op)}</span></div>
       <p class="blurb">${esc(firstLine(t.diff))}</p>
-      <div class="minis">${field ? `<div>${field}<p>Its view beside the full Moon</p></div>` : ''}<div>${miniSpectrum(t)}<p>The light it catches</p></div></div>
       <div class="row-acts"><button class="btn" data-go="cp">Compare</button><button class="btn" data-go="sh">Sharpness</button>${f ? '<button class="btn" data-go="fd">Field</button>' : ''}</div>
     </div>
     <div class="panel">
-      <div class="facts">
+      <div class="figures">
         ${factRow('Collecting area', t, x => x.area == null ? null : totalArea(x), t.area == null ? '– Dishes differ in size' : est(t, 'area') + fmtM2(totalArea(t)))}
         ${factRow('Sharpest detail', t, x => headline(x).fwhm, est(t, 'res') + fmtAngle(h.fwhm), 'min')}
         ${factRow('Field of view', t, x => mainField(x) ? mainField(x).deg2 : null, f ? (f.est ? `<span class="est" title="${esc(f.est)}">≈</span> ` : '') + fmtArea2(f.deg2) : '– One small target at a time')}
-        ${wide('Light', `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}`)}
-        ${wide('Place', t.plat === 'space' ? 'Space' : t.alt ? 'Ground, ' + fmtLen(t.alt, 3) + ' up' : 'Ground')}
       </div>
+      <div class="minis">${field ? `<div><p class="mini-title">What it sees at once</p>${field}</div>` : ''}<div><p class="mini-title">The light it catches</p>${miniSpectrum(t)}</div></div>
       <details class="more"><summary>More</summary>${firstLine(t.diff) !== t.diff ? `<p>${esc(t.diff)}</p>` : ''}<div class="facts text" style="margin-top:12px">${more.map(([k, v]) => wide(k, v)).join('')}</div></details>
     </div>`;
 }
@@ -1705,14 +1872,14 @@ function smudgeNote(canvas, fwhm, field) {
   if (fwhm < field * 2.5) return;
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = 'rgba(11,16,25,.78)'; ctx.fillRect(0, N - 58, N, 58);
-  ctx.fillStyle = '#e6ecf5'; ctx.font = '500 14px Geist, system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#e6ecf5'; ctx.font = '500 14px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText('All one smudge: the blur is', N / 2, N - 34);
   ctx.fillText(`${sig(fwhm / field, 2)} times wider than this picture`, N / 2, N - 14);
 }
 function blocked(canvas, lines) {
   canvas.width = N; canvas.height = N;
   const ctx = canvas.getContext('2d'); ctx.fillStyle = '#0b1019'; ctx.fillRect(0, 0, N, N);
-  ctx.fillStyle = '#c6cfdd'; ctx.font = '500 15px Geist, system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#c6cfdd'; ctx.font = '500 15px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
   lines.forEach((l, i) => ctx.fillText(l, N / 2, N / 2 - (lines.length - 1) * 11 + i * 22));
 }
 
@@ -1805,14 +1972,14 @@ function drawLadder() {
     const L = narrow ? 70 : 96, R = 18, top = 46, rh = 22, H = top + rows.length * rh + 30;
     const lo = -5, hi = 4.3, X = v => L + (Math.log10(v) - lo) / (hi - lo) * (W - L - R);
     let g = '';
-    ANGLE_TICKS.forEach(([v, lab], i) => { const x = X(v); g += `<line x1="${x}" y1="${top - 6}" x2="${x}" y2="${H - 26}" stroke="var(--line)"/>` + (narrow && i % 2 ? '' : txt(x, H - 10, lab, { a: 'middle', fs: 11.5, fill: 'var(--muted)', mono: true })); });
+    ANGLE_TICKS.forEach(([v, lab], i) => { const x = X(v); g += `<line x1="${x}" y1="${top - 6}" x2="${x}" y2="${H - 26}" stroke="var(--line)"/>` + (narrow && i % 2 ? '' : txt(x, H - 10, lab, { a: 'middle', fs: 11.5, fill: 'var(--muted)' })); });
     const refs = SKY_OBJECTS.filter(o => ['moon', 'jupiter', 'pluto', 'betel', 'm87'].includes(o.id));
     refs.forEach((o, i) => { const x = X(o.as); g += `<line x1="${x}" y1="${top - 8 - (i % 2) * 16}" x2="${x}" y2="${H - 26}" stroke="var(--faint)" stroke-dasharray="3 3"/>` + txt(x + 3, top - 12 - (i % 2) * 16, narrow ? (o.name === 'Full Moon' ? 'Moon' : o.name.split(' ')[0].replace('’s', '')) : o.name, { fs: 12, fill: 'var(--muted)' }); });
     rows.forEach((r, i) => {
       const y = top + i * rh + rh / 2, x = X(r.v), hi2 = r.t.id === S.sh.a || r.t.id === S.sh.b;
       if (hi2) g += `<rect x="0" y="${y - rh / 2 + 1}" width="${W}" height="${rh - 2}" fill="var(--wash)"/>`;
       g += txt(0, y + 4.5, r.t.short, { fs: 13, w: hi2 ? 600 : 400 }) + `<circle cx="${x}" cy="${y}" r="5" fill="${gcss(r.t)}" stroke="var(--bg)" stroke-width="2"/>` +
-        txt(x + (x > W - 90 ? -9 : 9), y + 4, fmtAngle(r.v), { fs: 11.5, mono: true, fill: 'var(--muted)', a: x > W - 90 ? 'end' : 'start' });
+        txt(x + (x > W - 90 ? -9 : 9), y + 4, fmtAngle(r.v), { fs: 11.5, fill: 'var(--muted)', a: x > W - 90 ? 'end' : 'start' });
     });
     el.innerHTML = svgEl(W, H, g);
   });
@@ -1851,7 +2018,8 @@ const BG_STARS = (() => { const r = rng(3), a = []; for (let i = 0; i < 140; i++
 function drawField() {
   fieldPicker();
   if (S.fd.zoomTo) { S.fd.zoom = fitZoom(S.fd.zoomTo); S.fd.zoomTo = null; }
-  const cv = $('#fd-sky'), W = clamp(cv.clientWidth || 720, 320, 720), H = W * 52 / 72;
+  const cv = $('#fd-sky'), W = clamp(cv.clientWidth || 1100, 300, 1100), H = W * (W < 600 ? 0.9 : 42 / 72); // taller on a phone
+  cv.style.aspectRatio = `${W} / ${H}`;
   cv.width = W * 2; cv.height = H * 2;
   const ctx = cv.getContext('2d'); ctx.setTransform(2, 0, 0, 2, 0, 0);
   ctx.fillStyle = '#0b1019'; ctx.fillRect(0, 0, W, H);
@@ -1868,8 +2036,8 @@ function drawField() {
   const mr = O.MOON_DIAM_DEG / 2 * k;
   ctx.fillStyle = 'rgba(205,208,214,.9)'; ctx.beginPath(); ctx.arc(cx, cy, Math.max(mr, 1.2), 0, Math.PI * 2); ctx.fill();
   if (mr > 30) { const r = rng(5); ctx.fillStyle = 'rgba(150,154,162,.55)'; for (let i = 0; i < 14; i++) { const a = r() * 6.28, d = r() * 0.8 * mr, s = (0.05 + r() * 0.16) * mr; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, s, 0, Math.PI * 2); ctx.fill(); } }
-  ctx.font = '500 13px Geist, system-ui, sans-serif'; ctx.fillStyle = 'rgba(220,228,240,.9)'; ctx.textAlign = 'left';
-  if (mr > 8 && mr < 400) { ctx.textAlign = 'center'; ctx.strokeStyle = '#0b1019'; ctx.lineWidth = 4; ctx.strokeText('Full Moon', cx, cy + mr + 17); ctx.fillText('Full Moon', cx, cy + mr + 17); ctx.textAlign = 'left'; }
+  ctx.font = '500 13px Inter, system-ui, sans-serif'; ctx.fillStyle = 'rgba(220,228,240,.9)'; ctx.textAlign = 'left';
+  const moonLabel = mr > 8 && mr < 400;
   if (1.6 * k > 20 && 1.6 * k < 900) ctx.fillText('Andromeda Galaxy', cx + and.x * k - 1.2 * k, cy + and.y * k + 0.95 * k);
   if (k > 18 && k < 500) ctx.fillText('Pleiades', cx + 5.6 * k, cy - 2.6 * k);
   // footprints, biggest first
@@ -1899,7 +2067,7 @@ function drawField() {
   }
   // labels: beside each footprint's top-left corner; tiny or huge ones listed at the top-left
   let ly = 22; const used = [];
-  ctx.font = '500 13.5px Geist, system-ui, sans-serif'; ctx.textAlign = 'left';
+  ctx.font = '500 13.5px Inter, system-ui, sans-serif'; ctx.textAlign = 'left';
   for (const p of svgParts) {
     const tiny = p.wpx < 5, h = (p.f.h || p.f.d || Math.sqrt(p.f.deg2)) * k, huge = p.wpx > W * 1.2;
     let x = cx - p.wpx / 2, y = cy - h / 2 - 6, label = p.t.short;
@@ -1909,10 +2077,13 @@ function drawField() {
       label = tiny ? `${p.t.short}: zoom in` : huge ? `${p.t.short}: zoom out` : p.t.short;
       x = 14; y = ly; ly += 19;
     }
+    const lw = ctx.measureText(label).width;
+    ctx.fillStyle = 'rgba(11,16,25,.82)'; ctx.fillRect(x - 4, y - 13, lw + 8, 18);
     ctx.fillStyle = tiny ? 'rgba(244,196,92,.95)' : 'rgba(150,200,250,1)';
-    ctx.fillText(label, x, y); used.push({ x, y, w: ctx.measureText(label).width });
+    ctx.fillText(label, x, y); used.push({ x, y, w: lw });
   }
-  ctx.fillStyle = 'rgba(200,210,225,.6)'; ctx.font = '12px Geist, system-ui, sans-serif'; ctx.textAlign = 'right';
+  if (moonLabel) { ctx.font = '500 13px Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; const mw = ctx.measureText('Full Moon').width, my = cy + mr + 17; ctx.fillStyle = 'rgba(11,16,25,.82)'; ctx.fillRect(cx - mw / 2 - 4, my - 13, mw + 8, 18); ctx.fillStyle = 'rgba(225,230,238,.95)'; ctx.fillText('Full Moon', cx, my); }
+  ctx.fillStyle = 'rgba(200,210,225,.6)'; ctx.font = '12px Inter, system-ui, sans-serif'; ctx.textAlign = 'right';
   ctx.fillText('Andromeda and the Pleiades moved here for size', W - 12, H - 12);
   $('#fd-zoom').value = logPos(S.fd.zoom, ZOOM_LO, ZOOM_HI);
   $('#fd-zoom-v').textContent = fmtAngle(S.fd.zoom * 3600);
@@ -2042,8 +2213,8 @@ function drawDepthChart() {
     lo = Math.floor(lo); hi = Math.ceil(hi);
     const y = m => top + (hi - m) / (hi - lo) * (H - top - B);
     let g = '';
-    for (let m = lo; m <= hi; m += (hi - lo > 12 ? 4 : 2)) g += `<line x1="${L}" x2="${W - R}" y1="${y(m)}" y2="${y(m)}" stroke="var(--line)"/>` + txt(L - 6, y(m) + 4, String(m), { a: 'end', fs: 11.5, mono: true, fill: 'var(--muted)' });
-    for (const [s, lab] of [[1, '1 s'], [60, '1 min'], [3600, '1 h'], [86400, '1 day'], [86400 * 30, '30 days']]) g += txt(lx(s), H - 12, lab, { a: 'middle', fs: 11.5, mono: true, fill: 'var(--muted)' });
+    for (let m = lo; m <= hi; m += (hi - lo > 12 ? 4 : 2)) g += `<line x1="${L}" x2="${W - R}" y1="${y(m)}" y2="${y(m)}" stroke="var(--line)"/>` + txt(L - 6, y(m) + 4, String(m), { a: 'end', fs: 11.5, fill: 'var(--muted)' });
+    for (const [s, lab] of [[1, '1 s'], [60, '1 min'], [3600, '1 h'], [86400, '1 day'], [86400 * 30, '30 days']]) g += txt(lx(s), H - 12, lab, { a: 'middle', fs: 11.5, fill: 'var(--muted)' });
     const labels = [];
     for (const s of all) {
       const t = byId[s.id], sel = s.id === S.dp.tel;
@@ -2054,34 +2225,36 @@ function drawDepthChart() {
     for (const l of labels) g += txt(W - R + 6, l.y + 4, l.name, { fs: 12.5, w: l.sel ? 600 : 400, fill: l.sel ? 'var(--acc-text)' : 'var(--muted)' });
     const cur = limitFor(byId[S.dp.tel], band, S.dp.t);
     if (!byId[S.dp.tel].visualLimit) g += `<circle cx="${lx(S.dp.t)}" cy="${y(cur)}" r="5" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>`;
-    g += txt(L - 30, 10, 'mag', { fs: 11, fill: 'var(--muted)', mono: true });
+    g += txt(L - 30, 10, 'mag', { fs: 11, fill: 'var(--muted)' });
     el.innerHTML = svgEl(W, H, g);
   });
 }
 function drawMagLadder(lim) {
   const el = $('#dp-ladder');
   onSize(el, () => {
-    const W = Math.max(300, el.clientWidth), H = 400, x0 = 44, top = 14, bot = 14;
-    const y = m => top + (m + 28) / (33 + 28) * (H - top - bot);
+    const W = Math.max(300, el.clientWidth), H = 440, x0 = 44, top = 14, bot = 14;
+    // the bright end (Sun to Sirius) gets a third of the height, the faint end, where telescopes work, two thirds
+    const split = 0, k1 = (H - top - bot) * 0.3 / 28, k2 = (H - top - bot) * 0.7 / 33;
+    const y = m => m < split ? top + (m + 28) * k1 : top + 28 * k1 + (m - split) * k2;
     let g = `<line x1="${x0}" x2="${x0}" y1="${y(-28)}" y2="${y(33)}" stroke="var(--rule)" stroke-width="1.5"/>`;
-    for (let m = -25; m <= 30; m += 5) g += `<line x1="${x0 - 5}" x2="${x0}" y1="${y(m)}" y2="${y(m)}" stroke="var(--rule)"/>` + txt(x0 - 9, y(m) + 4, String(m).replace('-', '−'), { a: 'end', fs: 11.5, mono: true, fill: 'var(--muted)' });
+    for (const m of [-25, -15, -5, 0, 5, 10, 15, 20, 25, 30]) g += `<line x1="${x0 - 5}" x2="${x0}" y1="${y(m)}" y2="${y(m)}" stroke="var(--rule)"/>` + txt(x0 - 9, y(m) + 4, String(m).replace('-', '−'), { a: 'end', fs: 11.5, fill: 'var(--muted)' });
     // labels: keep 16 px apart, pushing down then back up from the bottom
     const items = MAG_LADDER.map(o => ({ o, y: y(o.m) }));
     for (let i = 1; i < items.length; i++) items[i].y = Math.max(items[i].y, items[i - 1].y + 16);
     items[items.length - 1].y = Math.min(items[items.length - 1].y, H - 4);
     for (let i = items.length - 2; i >= 0; i--) items[i].y = Math.min(items[i].y, items[i + 1].y - 16);
     for (const it of items) g += `<line x1="${x0}" x2="${x0 + 14}" y1="${y(it.o.m)}" y2="${it.y}" stroke="var(--faint)"/>` + txt(x0 + 18, it.y + 4, `${it.o.name}, ${String(sig(it.o.m, 3)).replace('-', '−')}`, { fs: 13 });
-    const yl = y(lim), lab = `${byId[S.dp.tel].short}: ${sig(lim, 3)}`;
-    g += `<path d="M${x0 - 2} ${yl}l-9 -6v12z" fill="var(--acc)"/>` + txt(x0 - 14, yl + 4, '', {}) +
-      `<line x1="${W - 120}" x2="${W}" y1="${yl}" y2="${yl}" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="5 4"/>` + txt(W - 2, yl - 6, lab, { a: 'end', fs: 12.5, w: 600, fill: 'var(--acc-text)' });
-    el.innerHTML = svgEl(W, H, g);
+    const yl = Math.min(y(lim), H - bot), lab = `${byId[S.dp.tel].short} reaches ${sig(lim, 3)}`;
+    const band = `<rect x="${x0}" y="${yl}" width="${W - x0}" height="${H - yl}" fill="var(--wash)"/><line x1="${x0}" x2="${W}" y1="${yl}" y2="${yl}" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+    g += `<path d="M${x0 - 2} ${yl}l-9 -6v12z" fill="var(--acc)"/>` + txt(W - 2, yl - 6, lab, { a: 'end', fs: 12.5, w: 600, fill: 'var(--acc-text)' });
+    el.innerHTML = svgEl(W, H, band + g);
   });
 }
 function drawWhy() {
   const a = byId.keck, b = byId.hubble, band = 'nir';
   const pa = dParams(a, band), pb = dParams(b, band), h = 3600;
   const ma = O.limitingMag(pa, h, 5), mb = O.limitingMag(pb, h, 5);
-  $('#dp-why').innerHTML = `<h3>Small in space beats big on the ground</h3>
+  $('#dp-why').innerHTML = `<h3 class="sh">Small in space beats big on the ground</h3>
     <table class="sheet"><thead><tr><th>1 hour, near infrared</th><th class="r">Keck, 10 m</th><th class="r">Hubble, 2.4 m</th></tr></thead><tbody>
         <tr><td>Collecting area</td><td class="r num">${fmtM2(pa.area)}</td><td class="r num">${fmtM2(pb.area)}</td></tr>
     <tr><td>Sky glow, against Hubble’s</td><td class="r num">${sig(Math.pow(10, 0.4 * (pb.sky - pa.sky)), 2)}×</td><td class="r num">1×</td></tr>
@@ -2137,7 +2310,7 @@ function drawLight() {
       if (x1 - x0 > (narrow ? 44 : 60)) g += txt((x0 + x1) / 2, bandH + 6, narrow ? b.name.split(' ')[0] : b.name, { a: 'middle', fs: 12.5, fill: 'var(--muted)' });
     }
     // wavelength ticks
-    for (let e = -14; e <= 0; e += narrow ? 3 : 2) { const x = X(Math.pow(10, e)); g += `<line x1="${x}" x2="${x}" y1="${y0}" y2="${H - 22}" stroke="var(--line)"/>` + txt(x, H - 6, fmtLam(Math.pow(10, e)), { a: 'middle', fs: 11.5, mono: true, fill: 'var(--muted)' }); }
+    for (let e = -14; e <= 0; e += narrow ? 3 : 2) { const x = X(Math.pow(10, e)); g += `<line x1="${x}" x2="${x}" y1="${y0}" y2="${H - 22}" stroke="var(--line)"/>` + txt(x, H - 6, fmtLam(Math.pow(10, e)), { a: 'middle', fs: 11.5, fill: 'var(--muted)' }); }
     // a telescope bar
     const bar = (t, y) => {
       const x0 = X(Math.max(t.lam[0], Math.pow(10, LX0))), x1 = Math.max(X(t.lam[1]), x0 + 3), hi = S.lt.hi === t.id;
@@ -2154,7 +2327,7 @@ function drawLight() {
     g += `<rect x="${L}" y="${yAir}" width="${W - L - R}" height="${airH}" fill="var(--wash)" opacity=".6"/>`;
     g += `<path d="${path}" fill="var(--faint)" fill-opacity=".38" stroke="var(--muted)" stroke-width="1.2"/>`;
     for (const [h, lab] of [[0, 'Sea level'], [5, '5 km, high mountains'], [13, '13 km, airliners'], [40, '40 km, balloons'], [150, '150 km, space']]) {
-      g += `<line x1="${L}" x2="${W - R}" y1="${hy(h)}" y2="${hy(h)}" stroke="var(--line)" stroke-dasharray="${h ? '3 4' : '0'}"/>` + txt(L - 6, hy(h) + 4, narrow ? lab.split(',')[0] : lab.split(',')[0], { a: 'end', fs: 11.5, fill: 'var(--muted)', mono: true });
+      g += `<line x1="${L}" x2="${W - R}" y1="${hy(h)}" y2="${hy(h)}" stroke="var(--line)" stroke-dasharray="${h ? '3 4' : '0'}"/>` + txt(L - 6, hy(h) + 4, narrow ? lab.split(',')[0] : lab.split(',')[0], { a: 'end', fs: 11.5, fill: 'var(--muted)' });
       if (!narrow && h && h < 150) g += txt(X(4e-3), hy(h) - 4, lab.split(', ')[1], { fs: 11.5, fill: 'var(--muted)' });
     }
     g += txt(X(1e-9), hy(30) + 4, narrow ? 'Stopped' : 'Stopped by the air', { a: 'middle', fs: 13, w: 500, fill: 'var(--ink)' });
@@ -2166,7 +2339,7 @@ function drawLight() {
     const pk = O.wienPeak(S.lt.temp);
     if (pk > Math.pow(10, LX0) && pk < Math.pow(10, LX1)) {
       const right = X(pk) > W * 0.7;
-      g += `<line x1="${X(pk)}" x2="${X(pk)}" y1="${y0}" y2="${H - 22}" stroke="var(--gold)" stroke-width="2"/>` + txt(right ? X(pk) - 5 : X(pk) + 5, y0 + 10, `${sig(S.lt.temp, 3)} K peaks here`, { fs: 12, w: 600, fill: 'var(--gold)', a: right ? 'end' : 'start' });
+      g = `<line x1="${X(pk)}" x2="${X(pk)}" y1="${y0}" y2="${H - 22}" stroke="var(--gold)" stroke-width="2" stroke-opacity=".8"/>` + g + txt(right ? X(pk) - 5 : X(pk) + 5, y0 + 10, `${sig(S.lt.temp, 3)} K peaks here`, { fs: 12, w: 600, fill: 'var(--gold)', a: right ? 'end' : 'start' });
     }
     if (S.lt.z > 0) {
       const a = 5e-7, b = O.observed(a, S.lt.z);
@@ -2227,14 +2400,16 @@ function drawCompare() {
     { k: 'Faintest star, 1 hour', v: t => t.depth ? limitFor(t, bandFor(t), 3600) : t.visualLimit || null, best: 'max', bar: false, rank: !!common, f: t => 'mag ' + sig(t.depth ? limitFor(t, bandFor(t), 3600) : t.visualLimit, 3), sub: t => t.depth ? DEPTH_BANDS[bandFor(t)].name.toLowerCase() : 'by eye', na: 'Not in magnitudes' }
   ];
   const row = (label, cells) => `<div class="crow" style="--n:${n}"><span>${label}</span>${cells}</div>`;
-  $('#cmp-rows').innerHTML = rows.map(r => {
+  const open = $('#cmp-rows details')?.open || S.lesson >= 0 && LESSONS[S.lesson].more;   // three rows in sight, the rest behind More; a lesson about one of those opens it
+  const line = r => {
     const vals = ts.map(r.v), ok = vals.filter(x => x != null), top = ok.length ? Math[r.best](...ok) : null;
     return row(r.k, ts.map((t, i) => { const v = vals[i], share = v == null ? 0 : r.best === 'max' ? v / top : top / v;
       return `<div class="cell ${v != null && v === top && r.rank !== false ? 'top' : ''}">${v == null ? `<b class="na">– ${r.na}</b>` : `<b>${r.f(t)}</b>${r.sub ? `<small>${r.sub(t)}</small>` : ''}`}${r.bar === false ? '' : `<div class="meter"><i style="width:${v == null ? 0 : Math.max(1, share * 100)}%"></i></div>`}</div>`; }).join(''));
-  }).join('') +
+  };
+  $('#cmp-rows').innerHTML = rows.slice(0, 3).map(line).join('') + `<details class="more"${open ? ' open' : ''}><summary>More</summary>` + rows.slice(3).map(line).join('') +
     row('Catches', ts.map(t => `<div class="cell legend" style="flex-direction:column;align-items:flex-start;gap:2px"><span>${dot(t)}${esc(grp(t).name)}</span><small>${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}</small></div>`).join('')) +
     row('Place', ts.map(t => `<div class="cell"><b>${t.plat === 'space' ? 'Space' : 'Ground'}</b>${t.alt ? `<small>${fmtLen(t.alt, 3)} up</small>` : ''}</div>`).join('')) +
-    row('Status', ts.map(t => `<div class="cell">${pill(t)}</div>`).join(''));
+    row('Status', ts.map(t => `<div class="cell">${pill(t)}</div>`).join('')) + '</details>';
   drawScatter();
 }
 // The mirrors themselves, one scale, each above its own column of figures
@@ -2261,9 +2436,9 @@ function drawScatter() {
     const X = v => L + (Math.log10(v) - xl[0]) / (xl[1] - xl[0]) * (W - L - R);
     const Y = v => top + (yl[1] - Math.log10(v)) / (yl[1] - yl[0]) * (H - top - B);
     let g = '';
-    ANGLE_TICKS.forEach(([v, lab], i) => { g += `<line x1="${X(v)}" x2="${X(v)}" y1="${top}" y2="${H - B}" stroke="var(--line)"/>` + (narrow && i % 2 ? '' : txt(X(v), H - B + 16, lab, { a: 'middle', fs: 11, mono: true, fill: 'var(--muted)' })); });
+    ANGLE_TICKS.forEach(([v, lab], i) => { g += `<line x1="${X(v)}" x2="${X(v)}" y1="${top}" y2="${H - B}" stroke="var(--line)"/>` + (narrow && i % 2 ? '' : txt(X(v), H - B + 16, lab, { a: 'middle', fs: 11, fill: 'var(--muted)' })); });
     for (const [v, lab] of [[1e4, '10,000 deg²'], [100, '100 deg²'], [1, '1 deg²'], [1 / 3600 * 10, '10 arcmin²'], [1 / 3600 / 10, '360 arcsec²'], [1 / 3600 / 3600 * 3.6, '3.6 arcsec²']])
-      g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>` + txt(L + 4, Y(v) - 4, lab, { fs: 11, mono: true, fill: 'var(--muted)' });
+      g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>` + txt(L + 4, Y(v) - 4, lab, { fs: 11, fill: 'var(--muted)' });
     g += txt(L, H - 6, '← sharper', { fs: 12, fill: 'var(--muted)' }) + txt(W - R, H - 6, 'blurrier →', { fs: 12, fill: 'var(--muted)', a: 'end' });
     g += txt(W - R, top + 12, '↑ wider', { fs: 12, fill: 'var(--muted)', a: 'end' });
     // full Moon reference
@@ -2371,7 +2546,7 @@ function renderSceneOn(canvas, t, key, lam) {
 }
 function drawChallenges() {
   const done = S.ch.done;
-  $('#ch-score').textContent = `${Object.keys(done).length} of ${CH.length} done`;
+  $("#ch-score").textContent = `${Object.keys(done).length} of ${CH.length} done`;
   $('#ch-list').innerHTML = CH.map((c, i) => `<button data-i="${i}" aria-pressed="${i === S.ch.i}" class="${done[c.id] ? 'done' : ''}"><span class="mark">${done[c.id] ? '✓' : String(i + 1)}</span><span>${esc(c.title)}</span></button>`).join('');
   const c = CH[S.ch.i], pick = S.ch.pick;
   const tried = S.ch.tried || (S.ch.tried = {});
@@ -2391,7 +2566,10 @@ function drawChallenges() {
         ${ok ? `<p class="insight">${esc(c.insight)}${others.length ? ` ${esc(others.join(' and '))} could too.` : ''}</p>` : ''}`;
     }
   }
+  const needs = judge(c, byId.eye).map(x => `<div><span>${esc(x.k)}</span><b>${esc(x.need)}</b></div>`).join('');
   $('#ch-main').innerHTML = `<h2>${esc(c.title)}</h2><p class="ch-need">${esc(c.goal)}</p>
+    <div class="needs" aria-label="What the job needs">${needs}</div>
+    <div class="legend">${legend(CH_TELS)}</div>
     <div class="picker" role="group" aria-label="Pick a telescope">${CH_TELS.map(t => `<button data-id="${t.id}" aria-pressed="${pick === t.id}">${dot(t)}${esc(t.short)}${triedHere[t.id] ? `<em class="${triedHere[t.id] === 'ok' ? 'tick-ok">✓' : 'tick-no" aria-label="tried">✗'}</em>` : ''}</button>`).join('')}<button data-id="none" aria-pressed="${pick === 'none'}">None can</button></div>
     <div id="ch-res">${res}</div>
     ${done[c.id] && S.ch.i < CH.length - 1 ? '<div class="row-acts"><button class="primary" id="ch-next">Next</button></div>' : ''}`;
@@ -2429,7 +2607,7 @@ const LESSONS = [
     text: () => `Linked dishes are as sharp as the distance between them. ALMA spans 16 km; the Event Horizon Telescope spans the Earth.` },
   { v: 'field', title: 'Wide or sharp: field of view', set() { S.fd.picks = ['hubble', 'jwst', 'euclid', 'roman', 'rubin']; S.fd.zoom = 14; },
     text: () => `Hubble’s camera covers 1/${sig(1 / O.fullMoons(0.00315), 2)} of the full Moon; Rubin’s covers ${sig(O.fullMoons(9.6), 2)} Moons. Zoom in to find Hubble and Webb.` },
-  { v: 'compare', title: 'Survey speed: area times field', set() { S.cp.picks = ['hubble', 'euclid', 'rubin', 'keck']; },
+  { v: 'compare', more: true, title: 'Survey speed: area times field', set() { S.cp.picks = ['hubble', 'euclid', 'rubin', 'keck']; },
     text: () => `Mapping the sky takes a big mirror and a wide field together. Rubin is about ${sig(surveySpeed(byId.rubin) / surveySpeed(byId.keck), 2)} times faster than Keck.` },
   { v: 'light', title: 'Different light, different universe', set() { S.lt.temp = 20; S.lt.z = 0; },
     text: () => `Hotter things glow in shorter light. Dust at 20 K peaks at ${fmtLam(O.wienPeak(20))}, where ALMA looks. Try the others.`, scroll: '#lt-temp' },

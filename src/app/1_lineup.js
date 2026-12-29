@@ -118,35 +118,47 @@ function sortRow(list) {
   return list.sort((a, b) => (a.shape.t === 'globe') - (b.shape.t === 'globe') || extent(b) - extent(a));
 }
 function drawLineup() {
-  const box = $('#lu-scroll'), H = box.clientHeight, bw = box.clientWidth; if (!bw) return;
-  const kind = KINDS[S.lu.kind], list = sortRow(kind.list()), radio = S.lu.kind === 'radio';
-  const top = 26, bottom = 56, plotH = H - top - bottom, y0 = top + plotH, minSlot = 78, gap = 16;
-  const slots = s => list.map(t => Math.max(minSlot, t.shape.t === 'globe' ? 60 : extent(t) * s) + gap);
-  const total = s => slots(s).reduce((a, b) => a + b, 0) + 90;
-  let s = plotH / Math.max(...list.map(tallness));
-  // shrink a little if that is all it takes to fit without scrolling
-  for (let k = 1; k > 0.62 && total(s) > bw; k -= 0.02) if (total(s * 0.62) <= bw) s *= 0.98; else break;
-  const W = Math.max(bw, total(s)), sl = slots(s), maxM = plotH / s;
+  const box = $('#lu-scroll'), bw = box.clientWidth; if (!bw) return;
+  const kind = KINDS[S.lu.kind], list = sortRow(kind.list()), narrow = bw < 720;
+  // On a phone the whole row is shrunk to the screen width, with names on two staggered lines, so nothing scrolls
+  const gap = narrow ? 2 : 16, minSlot = narrow ? 28 : 78;
+  const top = 16, bottom = narrow ? 92 : 56;
+  const slots = s => list.map(t => Math.max(minSlot, t.shape.t === 'globe' ? (narrow ? 34 : 60) : extent(t) * s) + gap);
+  const total = s => slots(s).reduce((a, b) => a + b, 0) + (narrow ? 36 : 90);
+  const maxTall = Math.max(...list.map(tallness));
+  // the picture is as tall as the tallest one drawn, so no empty band sits above it
+  let plotH = clamp(innerHeight * 0.52, 360, 500) - top - bottom;
+  let s = narrow ? (bw * 0.9) / maxTall : plotH / maxTall;
+  if (narrow) while (total(s) > bw && s > 0.01) s *= 0.97;
+  else for (let k = 1; k > 0.62 && total(s) > bw; k -= 0.02) if (total(s * 0.62) <= bw) s *= 0.98; else break; // shrink a little if that is all it takes to fit
+  plotH = Math.max(narrow ? 40 : 200, maxTall * s) + 6;
+  const H = top + plotH + bottom; box.style.height = H + 'px';
+  const y0 = top + plotH, W = Math.max(bw, total(s)), sl = slots(s), maxM = plotH / s;
+  const step = narrow && kind.step * s < 22 ? kind.step * 2 : kind.step;
   let x = (W - total(s)) / 2, g = '';
-  for (let m = 0; m <= maxM + 1e-6; m += kind.step) g += `<line x1="0" x2="${W}" y1="${y0 - m * s}" y2="${y0 - m * s}" stroke="var(--line)" ${m ? 'stroke-dasharray="2 5"' : ''}/>`;
+  for (let m = 0; m <= maxM + 1e-6; m += step) g += `<line x1="0" x2="${W}" y1="${y0 - m * s}" y2="${y0 - m * s}" stroke="var(--line)" ${m ? 'stroke-dasharray="2 5"' : ''}/>`;
   let items = '';
   list.forEach((t, i) => {
     const cx = x + sl[i] / 2, sel = S.lu.sel === t.id, globe = t.shape.t === 'globe';
-    const h = globe ? 52 : Math.max(tallness(t) * s, 4), w = globe ? 52 : Math.max(extent(t) * s, 4);
-    items += `<g class="lu-item" data-id="${t.id}" tabindex="0" role="button" aria-label="${esc(t.short)}, ${esc(sizeLabel(t))}">` +
-      `<rect class="hit" x="${x + 2}" y="${top - 10}" width="${sl[i] - 4}" height="${plotH + 58}" fill="transparent"/>` +
-      (sel ? `<rect x="${cx - w / 2 - 7}" y="${y0 - h - 7}" width="${w + 14}" height="${h + 14}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 4" pointer-events="none"/>` : '') +
-      shapeSVG(t, cx, y0 - h / 2, s, true) +
-      txt(cx, y0 + 26, t.short, { a: 'middle', fs: 13, w: sel ? 500 : 400, fill: sel ? 'var(--ink)' : 'var(--muted)' }) +
-      txt(cx, y0 + 43, sizeLabel(t), { a: 'middle', fs: 12, fill: 'var(--muted)' }) + '</g>';
+    const h = globe ? (narrow ? 30 : 52) : Math.max(tallness(t) * s, 4);
+    const ly = y0 + 24 + (narrow && i % 2 ? 36 : 0);
+    items += `<g class="lu-item${sel ? ' on' : ''}" data-id="${t.id}" tabindex="0" role="button" aria-pressed="${sel}" aria-label="${esc(t.short)}, ${esc(sizeLabel(t))}">` +
+      `<rect class="hit" x="${x + 2}" y="${top - 10}" width="${sl[i] - 4}" height="${plotH + bottom}" fill="transparent"/>` +
+      `<g class="shape">${shapeSVG(t, cx, y0 - h / 2, s, true)}</g>` +
+      (narrow && i % 2 ? `<line x1="${cx}" x2="${cx}" y1="${y0 + 4}" y2="${ly - 14}" stroke="var(--line)"/>` : '') +
+      txt(cx, ly, t.short, { a: 'middle', fs: narrow ? 12 : 13, w: sel ? 600 : 400, fill: sel ? 'var(--ink)' : 'var(--muted)' }) +
+      txt(cx, ly + 16, sizeLabel(t), { a: 'middle', fs: narrow ? 11 : 12, fill: 'var(--muted)' }) +
+      (sel ? `<rect x="${cx - 16}" y="${ly + 24}" width="32" height="2" fill="var(--ink)"/>` : '') + '</g>';
     x += sl[i];
   });
-  const px = x + 45;
-  items += person(px, y0, s) + txt(px, y0 + 26, 'A person', { a: 'middle', fs: 13, fill: 'var(--muted)' });
-  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Mirrors and dishes drawn to one scale, with a person for size">${g}<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--faint)" stroke-width="1.5"/>${items}</svg>`;
+  const px = x + (narrow ? 18 : 45);
+  items += person(px, y0, s) + txt(px, y0 + 24, narrow ? '' : 'A person', { a: 'middle', fs: 13, fill: 'var(--muted)' });
+  box.innerHTML = `<svg width="${W}" height="${H}" class="lu-dim" role="img" aria-label="Mirrors and dishes drawn to one scale, with a person for size">${g}<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--faint)" stroke-width="1.5"/>${items}</svg>`;
   const u = S.units === 'us' ? 3.28084 : 1; let ax = '';
-  for (let m = 0; m <= maxM + 1e-6; m += kind.step) ax += txt(38, y0 - m * s + 4, sig(m * u, m * u >= 100 ? 3 : 2), { a: 'end', fs: 12, fill: 'var(--muted)' });
-  $('#lu-axis').innerHTML = `<svg width="44" height="${H}" aria-hidden="true">${ax}${txt(38, y0 + 26, u === 1 ? 'm' : 'ft', { a: 'end', fs: 12, fill: 'var(--muted)' })}</svg>`;
+  for (let m = 0; m <= maxM + 1e-6; m += step) ax += txt(narrow ? 26 : 38, y0 - m * s + 4, sig(m * u, m * u >= 100 ? 3 : 2), { a: 'end', fs: 12, fill: 'var(--muted)' });
+  $('#lu-axis').innerHTML = `<svg width="${narrow ? 32 : 44}" height="${H}" aria-hidden="true">${ax}${txt(narrow ? 26 : 38, y0 + 24, u === 1 ? 'm' : 'ft', { a: 'end', fs: 12, fill: 'var(--muted)' })}</svg>`;
+  $('.lineup .scrollhint')?.remove();
+  $('#lu-scroll').setAttribute('aria-label', narrow ? 'Telescope lineup' : 'Telescope lineup, scrolls sideways when it is wider than the page');
 }
 function legend(list) {
   const has = new Set((list || T).map(t => t.group));
@@ -163,15 +175,17 @@ $('#lu-sort').addEventListener('change', e => { S.lu.sort = e.target.value; draw
 function miniField(t) {
   const f = mainField(t);
   if (!f) return '';
-  const W = 260, H = 130, moonDeg = O.MOON_DIAM_DEG;
+  const W = 420, H = 240, moonDeg = O.MOON_DIAM_DEG;
   const fw = f.w || f.d || Math.sqrt(f.deg2), fh = f.h || f.d || Math.sqrt(f.deg2);
-  const span = Math.max(moonDeg * 1.25, fw * 1.15, fh * 1.15);
-  const k = Math.min((W - 20) / span, (H - 20) / span);
-  const cx = W / 2, cy = H / 2;
-  let fp = footprint(f, cx, cy, k, 'var(--mark)', 1.6);
-  const mr = moonDeg / 2 * k;
-  const g = `<rect width="${W}" height="${H}" fill="var(--sky)"/><circle cx="${cx}" cy="${cy}" r="${Math.max(mr, 0.8)}" fill="#c9ccd3" fill-opacity=".85"/>${fp}`;
-  return svgEl(W, H, g);
+  const span = Math.max(moonDeg * 1.4, fw * 1.2, fh * 1.2);
+  const k = Math.min((W - 24) / span, (H - 48) / span);
+  const cx = W / 2, cy = H / 2 - 8;
+  const fp = footprint(f, cx, cy, k, 'var(--mark)', 2);
+  const mr = moonDeg / 2 * k, small = Math.max(fw, fh) * k < 14;
+  let g = `<rect width="${W}" height="${H}" fill="var(--sky)"/><circle cx="${cx}" cy="${cy}" r="${Math.max(mr, 0.8)}" fill="#c9ccd3" fill-opacity=".85"/>${fp}`;
+  if (small) g += `<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="var(--mark)" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+  g += `<text x="14" y="${H - 14}" font-size="13" fill="#c9d3e2" style="stroke:none">${esc(f.inst)}</text><text x="${W - 14}" y="${H - 14}" font-size="13" fill="#9aa6b8" text-anchor="end" style="stroke:none">Full Moon for size</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.short)}’s field of view beside the full Moon">${g}</svg>`;
 }
 // Draw a camera footprint centred at (cx, cy), k pixels per degree.
 function footprint(f, cx, cy, k, col, sw) {
@@ -210,17 +224,25 @@ function footprint(f, cx, cy, k, col, sw) {
   return '';
 }
 function miniSpectrum(t) {
-  const W = 260, H = 130, lo = -18, hi = 1.3;
-  const X = l => (Math.log10(l) - lo) / (hi - lo) * W;
+  const W = 420, H = 220, lo = -18, hi = 1.3, L = 6, R = 6;
+  const X = l => L + (Math.log10(l) - lo) / (hi - lo) * (W - L - R);
+  const col = id => id === 'uv' ? 'var(--b-xray)' : id === 'radio' ? 'var(--b-radio)' : `var(--b-${id})`;
+  const short = { gamma: 'Gamma', xray: 'X-ray', uv: 'UV', vis: 'Visible', ir: 'Infrared', radio: 'Radio' };
   let g = '';
-  for (const b of BANDS) {
-    const col = b.id === 'uv' ? 'var(--b-xray)' : b.id === 'ir' ? 'var(--b-ir)' : b.id === 'vis' ? 'var(--b-vis)' : b.id === 'gamma' ? 'var(--b-gamma)' : b.id === 'xray' ? 'var(--b-xray)' : 'var(--b-radio)';
-    g += `<rect x="${X(b.from)}" y="50" width="${X(b.to) - X(b.from)}" height="12" fill="${col}" opacity="${b.id === 'uv' ? 0.35 : 0.55}"/>`;
-  }
+  const y = 84, h = 34;
+  BANDS.forEach((b, i) => {
+    const x0 = X(b.from), x1 = X(b.to), inside = t.lam[1] > b.from && t.lam[0] < b.to;
+    g += `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${h}" fill="${col(b.id)}" opacity="${inside ? 0.9 : 0.22}"/>`;
+    const mid = (Math.max(x0, L) + Math.min(x1, W - R)) / 2, low = b.id === 'uv' || b.id === 'vis';
+    g += txt(mid, low ? y + h + (b.id === 'uv' ? 20 : 38) : y + h + 20, short[b.id], { a: 'middle', fs: 12.5, fill: inside ? 'var(--ink)' : 'var(--muted)', w: inside ? 500 : 400 });
+    if (low) g += `<line x1="${mid}" x2="${mid}" y1="${y + h + 2}" y2="${y + h + (b.id === 'uv' ? 8 : 26)}" stroke="var(--line)"/>`;
+  });
   const x0 = X(t.lam[0]), x1 = Math.max(X(t.lam[1]), x0 + 3);
-  g += `<rect x="${x0}" y="40" width="${x1 - x0}" height="32" fill="none" stroke="var(--ink)" stroke-width="1.8"/>`;
-  g += txt(0, 92, 'gamma', { fs: 11, fill: 'var(--muted)' }) + txt(X(5.5e-7), 92, 'visible', { fs: 11, fill: 'var(--muted)', a: 'middle' }) + txt(W, 92, 'radio', { fs: 11, fill: 'var(--muted)', a: 'end' });
-  return svgEl(W, H, g);
+  g += `<path d="M${x0} ${y - 12}V${y - 20}H${x1}V${y - 12}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
+  const mx = clamp((x0 + x1) / 2, 90, W - 90);
+  g += txt(mx, y - 30, `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}`, { a: 'middle', fs: 15, fill: 'var(--ink)' });
+  g += txt(L, H - 14, 'Shorter waves', { fs: 12, fill: 'var(--muted)' }) + txt(W - R, H - 14, 'Longer waves', { fs: 12, fill: 'var(--muted)', a: 'end' });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The light ${esc(t.short)} catches">${g}</svg>`;
 }
 
 // One row of the data sheet: where this telescope sits among all of them, on a log scale, better to the right
@@ -236,7 +258,7 @@ function drawDetail() {
   const t = byId[S.lu.sel]; if (!t) return;
   const h = headline(t), f = mainField(t), field = miniField(t);
   const src = (t.src || []).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}</a>`).join(', ');
-  const more = [['Mirror or dish', esc(t.mirror)], ['Where', esc(placeLine(t))], ['Status', `${t.year ? esc(t.yearText || yearLine(t)).replace(/^./, c => c.toUpperCase()) + '. ' : ''}${esc(t.statusNote)}`]];
+  const more = [['Light', `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}`], ['Mirror or dish', esc(t.mirror)], ['Where', esc(placeLine(t))], ['Status', `${t.year ? esc(t.yearText || yearLine(t)).replace(/^./, c => c.toUpperCase()) + '. ' : ''}${esc(t.statusNote)}`]];
   if (t.cost) more.push(['Cost', esc(t.cost)]);
   if (t.published && t.published.length) more.push(['Published depth', t.published.map(esc).join('<br>')]);
   if (t.famous && t.famous.length) more.push(['Known for', t.famous.map(esc).join('<br>')]);
@@ -246,17 +268,15 @@ function drawDetail() {
       <h2>${esc(t.name)}</h2>
       <div class="meta">${pill(t)}<span class="mk">${esc(t.op)}</span></div>
       <p class="blurb">${esc(firstLine(t.diff))}</p>
-      <div class="minis">${field ? `<div>${field}<p>Its view beside the full Moon</p></div>` : ''}<div>${miniSpectrum(t)}<p>The light it catches</p></div></div>
       <div class="row-acts"><button class="btn" data-go="cp">Compare</button><button class="btn" data-go="sh">Sharpness</button>${f ? '<button class="btn" data-go="fd">Field</button>' : ''}</div>
     </div>
     <div class="panel">
-      <div class="facts">
+      <div class="figures">
         ${factRow('Collecting area', t, x => x.area == null ? null : totalArea(x), t.area == null ? '– Dishes differ in size' : est(t, 'area') + fmtM2(totalArea(t)))}
         ${factRow('Sharpest detail', t, x => headline(x).fwhm, est(t, 'res') + fmtAngle(h.fwhm), 'min')}
         ${factRow('Field of view', t, x => mainField(x) ? mainField(x).deg2 : null, f ? (f.est ? `<span class="est" title="${esc(f.est)}">≈</span> ` : '') + fmtArea2(f.deg2) : '– One small target at a time')}
-        ${wide('Light', `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}`)}
-        ${wide('Place', t.plat === 'space' ? 'Space' : t.alt ? 'Ground, ' + fmtLen(t.alt, 3) + ' up' : 'Ground')}
       </div>
+      <div class="minis">${field ? `<div><p class="mini-title">What it sees at once</p>${field}</div>` : ''}<div><p class="mini-title">The light it catches</p>${miniSpectrum(t)}</div></div>
       <details class="more"><summary>More</summary>${firstLine(t.diff) !== t.diff ? `<p>${esc(t.diff)}</p>` : ''}<div class="facts text" style="margin-top:12px">${more.map(([k, v]) => wide(k, v)).join('')}</div></details>
     </div>`;
 }

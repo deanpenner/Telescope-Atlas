@@ -31,7 +31,7 @@ function drawLight() {
       if (x1 - x0 > (narrow ? 44 : 60)) g += txt((x0 + x1) / 2, bandH + 6, narrow ? b.name.split(' ')[0] : b.name, { a: 'middle', fs: 12.5, fill: 'var(--muted)' });
     }
     // wavelength ticks
-    for (let e = -14; e <= 0; e += narrow ? 3 : 2) { const x = X(Math.pow(10, e)); g += `<line x1="${x}" x2="${x}" y1="${y0}" y2="${H - 22}" stroke="var(--line)"/>` + txt(x, H - 6, fmtLam(Math.pow(10, e)), { a: 'middle', fs: 11.5, mono: true, fill: 'var(--muted)' }); }
+    for (let e = -14; e <= 0; e += narrow ? 3 : 2) { const x = X(Math.pow(10, e)); g += `<line x1="${x}" x2="${x}" y1="${y0}" y2="${H - 22}" stroke="var(--line)"/>` + txt(x, H - 6, fmtLam(Math.pow(10, e)), { a: 'middle', fs: 11.5, fill: 'var(--muted)' }); }
     // a telescope bar
     const bar = (t, y) => {
       const x0 = X(Math.max(t.lam[0], Math.pow(10, LX0))), x1 = Math.max(X(t.lam[1]), x0 + 3), hi = S.lt.hi === t.id;
@@ -48,7 +48,7 @@ function drawLight() {
     g += `<rect x="${L}" y="${yAir}" width="${W - L - R}" height="${airH}" fill="var(--wash)" opacity=".6"/>`;
     g += `<path d="${path}" fill="var(--faint)" fill-opacity=".38" stroke="var(--muted)" stroke-width="1.2"/>`;
     for (const [h, lab] of [[0, 'Sea level'], [5, '5 km, high mountains'], [13, '13 km, airliners'], [40, '40 km, balloons'], [150, '150 km, space']]) {
-      g += `<line x1="${L}" x2="${W - R}" y1="${hy(h)}" y2="${hy(h)}" stroke="var(--line)" stroke-dasharray="${h ? '3 4' : '0'}"/>` + txt(L - 6, hy(h) + 4, narrow ? lab.split(',')[0] : lab.split(',')[0], { a: 'end', fs: 11.5, fill: 'var(--muted)', mono: true });
+      g += `<line x1="${L}" x2="${W - R}" y1="${hy(h)}" y2="${hy(h)}" stroke="var(--line)" stroke-dasharray="${h ? '3 4' : '0'}"/>` + txt(L - 6, hy(h) + 4, narrow ? lab.split(',')[0] : lab.split(',')[0], { a: 'end', fs: 11.5, fill: 'var(--muted)' });
       if (!narrow && h && h < 150) g += txt(X(4e-3), hy(h) - 4, lab.split(', ')[1], { fs: 11.5, fill: 'var(--muted)' });
     }
     g += txt(X(1e-9), hy(30) + 4, narrow ? 'Stopped' : 'Stopped by the air', { a: 'middle', fs: 13, w: 500, fill: 'var(--ink)' });
@@ -60,7 +60,7 @@ function drawLight() {
     const pk = O.wienPeak(S.lt.temp);
     if (pk > Math.pow(10, LX0) && pk < Math.pow(10, LX1)) {
       const right = X(pk) > W * 0.7;
-      g += `<line x1="${X(pk)}" x2="${X(pk)}" y1="${y0}" y2="${H - 22}" stroke="var(--gold)" stroke-width="2"/>` + txt(right ? X(pk) - 5 : X(pk) + 5, y0 + 10, `${sig(S.lt.temp, 3)} K peaks here`, { fs: 12, w: 600, fill: 'var(--gold)', a: right ? 'end' : 'start' });
+      g = `<line x1="${X(pk)}" x2="${X(pk)}" y1="${y0}" y2="${H - 22}" stroke="var(--gold)" stroke-width="2" stroke-opacity=".8"/>` + g + txt(right ? X(pk) - 5 : X(pk) + 5, y0 + 10, `${sig(S.lt.temp, 3)} K peaks here`, { fs: 12, w: 600, fill: 'var(--gold)', a: right ? 'end' : 'start' });
     }
     if (S.lt.z > 0) {
       const a = 5e-7, b = O.observed(a, S.lt.z);

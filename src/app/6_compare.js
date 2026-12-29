@@ -22,14 +22,16 @@ function drawCompare() {
     { k: 'Faintest star, 1 hour', v: t => t.depth ? limitFor(t, bandFor(t), 3600) : t.visualLimit || null, best: 'max', bar: false, rank: !!common, f: t => 'mag ' + sig(t.depth ? limitFor(t, bandFor(t), 3600) : t.visualLimit, 3), sub: t => t.depth ? DEPTH_BANDS[bandFor(t)].name.toLowerCase() : 'by eye', na: 'Not in magnitudes' }
   ];
   const row = (label, cells) => `<div class="crow" style="--n:${n}"><span>${label}</span>${cells}</div>`;
-  $('#cmp-rows').innerHTML = rows.map(r => {
+  const open = $('#cmp-rows details')?.open || S.lesson >= 0 && LESSONS[S.lesson].more;   // three rows in sight, the rest behind More; a lesson about one of those opens it
+  const line = r => {
     const vals = ts.map(r.v), ok = vals.filter(x => x != null), top = ok.length ? Math[r.best](...ok) : null;
     return row(r.k, ts.map((t, i) => { const v = vals[i], share = v == null ? 0 : r.best === 'max' ? v / top : top / v;
       return `<div class="cell ${v != null && v === top && r.rank !== false ? 'top' : ''}">${v == null ? `<b class="na">– ${r.na}</b>` : `<b>${r.f(t)}</b>${r.sub ? `<small>${r.sub(t)}</small>` : ''}`}${r.bar === false ? '' : `<div class="meter"><i style="width:${v == null ? 0 : Math.max(1, share * 100)}%"></i></div>`}</div>`; }).join(''));
-  }).join('') +
+  };
+  $('#cmp-rows').innerHTML = rows.slice(0, 3).map(line).join('') + `<details class="more"${open ? ' open' : ''}><summary>More</summary>` + rows.slice(3).map(line).join('') +
     row('Catches', ts.map(t => `<div class="cell legend" style="flex-direction:column;align-items:flex-start;gap:2px"><span>${dot(t)}${esc(grp(t).name)}</span><small>${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}</small></div>`).join('')) +
     row('Place', ts.map(t => `<div class="cell"><b>${t.plat === 'space' ? 'Space' : 'Ground'}</b>${t.alt ? `<small>${fmtLen(t.alt, 3)} up</small>` : ''}</div>`).join('')) +
-    row('Status', ts.map(t => `<div class="cell">${pill(t)}</div>`).join(''));
+    row('Status', ts.map(t => `<div class="cell">${pill(t)}</div>`).join('')) + '</details>';
   drawScatter();
 }
 // The mirrors themselves, one scale, each above its own column of figures
@@ -56,9 +58,9 @@ function drawScatter() {
     const X = v => L + (Math.log10(v) - xl[0]) / (xl[1] - xl[0]) * (W - L - R);
     const Y = v => top + (yl[1] - Math.log10(v)) / (yl[1] - yl[0]) * (H - top - B);
     let g = '';
-    ANGLE_TICKS.forEach(([v, lab], i) => { g += `<line x1="${X(v)}" x2="${X(v)}" y1="${top}" y2="${H - B}" stroke="var(--line)"/>` + (narrow && i % 2 ? '' : txt(X(v), H - B + 16, lab, { a: 'middle', fs: 11, mono: true, fill: 'var(--muted)' })); });
+    ANGLE_TICKS.forEach(([v, lab], i) => { g += `<line x1="${X(v)}" x2="${X(v)}" y1="${top}" y2="${H - B}" stroke="var(--line)"/>` + (narrow && i % 2 ? '' : txt(X(v), H - B + 16, lab, { a: 'middle', fs: 11, fill: 'var(--muted)' })); });
     for (const [v, lab] of [[1e4, '10,000 deg²'], [100, '100 deg²'], [1, '1 deg²'], [1 / 3600 * 10, '10 arcmin²'], [1 / 3600 / 10, '360 arcsec²'], [1 / 3600 / 3600 * 3.6, '3.6 arcsec²']])
-      g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>` + txt(L + 4, Y(v) - 4, lab, { fs: 11, mono: true, fill: 'var(--muted)' });
+      g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>` + txt(L + 4, Y(v) - 4, lab, { fs: 11, fill: 'var(--muted)' });
     g += txt(L, H - 6, '← sharper', { fs: 12, fill: 'var(--muted)' }) + txt(W - R, H - 6, 'blurrier →', { fs: 12, fill: 'var(--muted)', a: 'end' });
     g += txt(W - R, top + 12, '↑ wider', { fs: 12, fill: 'var(--muted)', a: 'end' });
     // full Moon reference

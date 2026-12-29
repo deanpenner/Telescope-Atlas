@@ -87,8 +87,8 @@ function drawDepthChart() {
     lo = Math.floor(lo); hi = Math.ceil(hi);
     const y = m => top + (hi - m) / (hi - lo) * (H - top - B);
     let g = '';
-    for (let m = lo; m <= hi; m += (hi - lo > 12 ? 4 : 2)) g += `<line x1="${L}" x2="${W - R}" y1="${y(m)}" y2="${y(m)}" stroke="var(--line)"/>` + txt(L - 6, y(m) + 4, String(m), { a: 'end', fs: 11.5, mono: true, fill: 'var(--muted)' });
-    for (const [s, lab] of [[1, '1 s'], [60, '1 min'], [3600, '1 h'], [86400, '1 day'], [86400 * 30, '30 days']]) g += txt(lx(s), H - 12, lab, { a: 'middle', fs: 11.5, mono: true, fill: 'var(--muted)' });
+    for (let m = lo; m <= hi; m += (hi - lo > 12 ? 4 : 2)) g += `<line x1="${L}" x2="${W - R}" y1="${y(m)}" y2="${y(m)}" stroke="var(--line)"/>` + txt(L - 6, y(m) + 4, String(m), { a: 'end', fs: 11.5, fill: 'var(--muted)' });
+    for (const [s, lab] of [[1, '1 s'], [60, '1 min'], [3600, '1 h'], [86400, '1 day'], [86400 * 30, '30 days']]) g += txt(lx(s), H - 12, lab, { a: 'middle', fs: 11.5, fill: 'var(--muted)' });
     const labels = [];
     for (const s of all) {
       const t = byId[s.id], sel = s.id === S.dp.tel;
@@ -99,34 +99,36 @@ function drawDepthChart() {
     for (const l of labels) g += txt(W - R + 6, l.y + 4, l.name, { fs: 12.5, w: l.sel ? 600 : 400, fill: l.sel ? 'var(--acc-text)' : 'var(--muted)' });
     const cur = limitFor(byId[S.dp.tel], band, S.dp.t);
     if (!byId[S.dp.tel].visualLimit) g += `<circle cx="${lx(S.dp.t)}" cy="${y(cur)}" r="5" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>`;
-    g += txt(L - 30, 10, 'mag', { fs: 11, fill: 'var(--muted)', mono: true });
+    g += txt(L - 30, 10, 'mag', { fs: 11, fill: 'var(--muted)' });
     el.innerHTML = svgEl(W, H, g);
   });
 }
 function drawMagLadder(lim) {
   const el = $('#dp-ladder');
   onSize(el, () => {
-    const W = Math.max(300, el.clientWidth), H = 400, x0 = 44, top = 14, bot = 14;
-    const y = m => top + (m + 28) / (33 + 28) * (H - top - bot);
+    const W = Math.max(300, el.clientWidth), H = 440, x0 = 44, top = 14, bot = 14;
+    // the bright end (Sun to Sirius) gets a third of the height, the faint end, where telescopes work, two thirds
+    const split = 0, k1 = (H - top - bot) * 0.3 / 28, k2 = (H - top - bot) * 0.7 / 33;
+    const y = m => m < split ? top + (m + 28) * k1 : top + 28 * k1 + (m - split) * k2;
     let g = `<line x1="${x0}" x2="${x0}" y1="${y(-28)}" y2="${y(33)}" stroke="var(--rule)" stroke-width="1.5"/>`;
-    for (let m = -25; m <= 30; m += 5) g += `<line x1="${x0 - 5}" x2="${x0}" y1="${y(m)}" y2="${y(m)}" stroke="var(--rule)"/>` + txt(x0 - 9, y(m) + 4, String(m).replace('-', '−'), { a: 'end', fs: 11.5, mono: true, fill: 'var(--muted)' });
+    for (const m of [-25, -15, -5, 0, 5, 10, 15, 20, 25, 30]) g += `<line x1="${x0 - 5}" x2="${x0}" y1="${y(m)}" y2="${y(m)}" stroke="var(--rule)"/>` + txt(x0 - 9, y(m) + 4, String(m).replace('-', '−'), { a: 'end', fs: 11.5, fill: 'var(--muted)' });
     // labels: keep 16 px apart, pushing down then back up from the bottom
     const items = MAG_LADDER.map(o => ({ o, y: y(o.m) }));
     for (let i = 1; i < items.length; i++) items[i].y = Math.max(items[i].y, items[i - 1].y + 16);
     items[items.length - 1].y = Math.min(items[items.length - 1].y, H - 4);
     for (let i = items.length - 2; i >= 0; i--) items[i].y = Math.min(items[i].y, items[i + 1].y - 16);
     for (const it of items) g += `<line x1="${x0}" x2="${x0 + 14}" y1="${y(it.o.m)}" y2="${it.y}" stroke="var(--faint)"/>` + txt(x0 + 18, it.y + 4, `${it.o.name}, ${String(sig(it.o.m, 3)).replace('-', '−')}`, { fs: 13 });
-    const yl = y(lim), lab = `${byId[S.dp.tel].short}: ${sig(lim, 3)}`;
-    g += `<path d="M${x0 - 2} ${yl}l-9 -6v12z" fill="var(--acc)"/>` + txt(x0 - 14, yl + 4, '', {}) +
-      `<line x1="${W - 120}" x2="${W}" y1="${yl}" y2="${yl}" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="5 4"/>` + txt(W - 2, yl - 6, lab, { a: 'end', fs: 12.5, w: 600, fill: 'var(--acc-text)' });
-    el.innerHTML = svgEl(W, H, g);
+    const yl = Math.min(y(lim), H - bot), lab = `${byId[S.dp.tel].short} reaches ${sig(lim, 3)}`;
+    const band = `<rect x="${x0}" y="${yl}" width="${W - x0}" height="${H - yl}" fill="var(--wash)"/><line x1="${x0}" x2="${W}" y1="${yl}" y2="${yl}" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+    g += `<path d="M${x0 - 2} ${yl}l-9 -6v12z" fill="var(--acc)"/>` + txt(W - 2, yl - 6, lab, { a: 'end', fs: 12.5, w: 600, fill: 'var(--acc-text)' });
+    el.innerHTML = svgEl(W, H, band + g);
   });
 }
 function drawWhy() {
   const a = byId.keck, b = byId.hubble, band = 'nir';
   const pa = dParams(a, band), pb = dParams(b, band), h = 3600;
   const ma = O.limitingMag(pa, h, 5), mb = O.limitingMag(pb, h, 5);
-  $('#dp-why').innerHTML = `<h3>Small in space beats big on the ground</h3>
+  $('#dp-why').innerHTML = `<h3 class="sh">Small in space beats big on the ground</h3>
     <table class="sheet"><thead><tr><th>1 hour, near infrared</th><th class="r">Keck, 10 m</th><th class="r">Hubble, 2.4 m</th></tr></thead><tbody>
         <tr><td>Collecting area</td><td class="r num">${fmtM2(pa.area)}</td><td class="r num">${fmtM2(pb.area)}</td></tr>
     <tr><td>Sky glow, against Hubble’s</td><td class="r num">${sig(Math.pow(10, 0.4 * (pb.sky - pa.sky)), 2)}×</td><td class="r num">1×</td></tr>

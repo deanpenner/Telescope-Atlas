@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23fff'/%3E%3Cpath d='M20 5 12 27' stroke='%23c99532' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200&family=Jost:wght@300;400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 {{STYLE}}
 </style>
@@ -37,7 +37,7 @@
 
 <main>
 <section class="view" id="v-lineup">
-  <div class="head"><h1>Telescopes to scale</h1></div>
+  <div class="head"><h1>Telescopes to scale</h1><p class="lede">Every mirror and dish drawn to one scale, beside a person.</p></div>
   <div class="tabbar">
     <div class="tabs" id="lu-kind" role="group" aria-label="Which telescopes"><button data-v="large">Large mirrors<span class="ct"></span></button><button data-v="small">Small mirrors<span class="ct"></span></button><button data-v="radio">Radio dishes<span class="ct"></span></button></div>
     <label class="field row"><span>Sort</span><select id="lu-sort"><option value="size">Size</option><option value="year">First light</option></select></label>
@@ -50,50 +50,45 @@
 </section>
 
 <section class="view" id="v-compare" hidden>
-  <div class="head"><h1>Side by side</h1><select id="cmp-add" aria-label="Add a telescope"></select></div>
+  <div class="head"><h1>Side by side</h1><p class="lede">Up to four telescopes. The best in each row is in black.</p><select id="cmp-add" aria-label="Add a telescope"></select></div>
   <div class="table-wrap"><div class="ctable" id="cmp-table"><div class="crow chosen" id="cmp-picks"></div><div class="crow pic"><span></span><div class="cmp-fig" id="cmp-fig"></div></div><div id="cmp-rows"></div></div></div>
-  <div class="sec"><h3>Sharp or wide, never both</h3><div class="fig" id="cp-scatter"></div><div class="legend lkey" style="margin-top:10px"></div></div>
+  <div class="sec"><h3 class="sh">Sharp or wide, never both</h3><p class="take">Each dot is one telescope. None sits in the top left corner.</p><div class="fig" id="cp-scatter"></div><div class="legend lkey" style="margin-top:10px"></div></div>
 </section>
 
 <section class="view" id="v-sharpness" hidden>
-  <div class="head"><h1>Sharpness</h1></div>
+  <div class="head"><h1>Sharpness</h1><p class="lede">The same target through two telescopes, side by side.</p></div>
   <div class="tabbar"><div class="tabs" id="sh-target" role="group" aria-label="Target"><button data-v="double">Double star</button><button data-v="moon">Moon</button><button data-v="galaxy">Galaxy</button><button data-v="bh">Black hole</button></div></div>
-  <div class="duo">
-    <div>
-      <div class="panes">
-        <div class="pane"><select id="sh-a" aria-label="First telescope"></select><canvas id="sh-ca" width="300" height="300" role="img" aria-label="Simulated view through the first telescope"></canvas><div class="cap" id="sh-capa"></div></div>
-        <div class="pane"><select id="sh-b" aria-label="Second telescope"></select><canvas id="sh-cb" width="300" height="300" role="img" aria-label="Simulated view through the second telescope"></canvas><div class="cap" id="sh-capb"></div></div>
-      </div>
+  <div class="stage">
+    <div class="panes">
+      <div class="pane"><select id="sh-a" aria-label="First telescope"></select><canvas id="sh-ca" width="300" height="300" role="img" aria-label="Simulated view through the first telescope"></canvas><div class="cap" id="sh-capa"></div></div>
+      <div class="pane"><select id="sh-b" aria-label="Second telescope"></select><canvas id="sh-cb" width="300" height="300" role="img" aria-label="Simulated view through the second telescope"></canvas><div class="cap" id="sh-capb"></div></div>
     </div>
-    <div>
-      <label class="field"><span>Wavelength</span><span class="slider"><input type="range" id="sh-lam" min="0" max="1000" step="1"><b id="sh-lam-v"></b></span></label>
-      <div class="seg wrap" id="sh-lamp" role="group" aria-label="Wavelength presets"></div>
-      <label class="field" id="sh-sep-row"><span>Gap between the stars</span><span class="slider"><input type="range" id="sh-sep" min="0" max="1000" step="1"><b id="sh-sep-v"></b></span></label>
-      <div class="checks-row"><label><input type="checkbox" id="sh-air">Air</label><label><input type="checkbox" id="sh-ao">Adaptive optics</label></div>
-      <div id="sh-read" style="margin-top:14px"></div>
+    <div class="dials">
+      <div><label class="field"><span>Wavelength</span><span class="slider"><input type="range" id="sh-lam" min="0" max="1000" step="1"><b id="sh-lam-v"></b></span></label>
+      <div class="seg wrap" id="sh-lamp" role="group" aria-label="Wavelength presets"></div></div>
+      <div><label class="field" id="sh-sep-row"><span>Gap between the stars</span><span class="slider"><input type="range" id="sh-sep" min="0" max="1000" step="1"><b id="sh-sep-v"></b></span></label>
+      <div class="checks-row"><label><input type="checkbox" id="sh-air">Air</label><label><input type="checkbox" id="sh-ao">Adaptive optics</label></div></div>
     </div>
+    <div id="sh-read" class="readout"></div>
   </div>
-  <div class="sec"><h3>Sharpest detail</h3><div class="fig" id="sh-ladder"></div><div class="legend lkey" style="margin-top:10px"></div></div>
+  <div class="sec"><h3 class="sh">Sharpest detail</h3><p class="take">Every telescope at its best, against things in the sky. Left is sharper.</p><div class="fig" id="sh-ladder"></div><div class="legend lkey" style="margin-top:10px"></div></div>
   <details class="more" id="sh-trust"><summary>How sharpness is worked out</summary><div id="sh-formula"></div><div id="sh-trust-body"></div></details>
 </section>
 
 <section class="view" id="v-field" hidden>
-  <div class="head"><h1>Field of view</h1></div>
-  <div class="duo">
-    <div class="stick">
-      <canvas id="fd-sky" width="720" height="520" role="img" aria-label="Telescope fields of view drawn against the full Moon" style="aspect-ratio:72/52"></canvas>
-      <label class="field" style="margin-top:14px"><span>Zoom</span><span class="slider"><input type="range" id="fd-zoom" min="0" max="1000" step="1"><b id="fd-zoom-v"></b></span></label>
-      <div class="legend lkey" style="margin-top:10px"></div>
-    </div>
-    <div class="flist" id="fd-picks" role="group" aria-label="Outlines to show"></div>
+  <div class="head"><h1>Field of view</h1><p class="lede">How much sky each camera takes in, drawn against the full Moon.</p></div>
+  <div class="stage">
+    <canvas id="fd-sky" width="720" height="520" role="img" aria-label="Telescope fields of view drawn against the full Moon" style="aspect-ratio:72/42"></canvas>
+    <div class="under"><label class="field"><span>Zoom</span><span class="slider"><input type="range" id="fd-zoom" min="0" max="1000" step="1"><b id="fd-zoom-v"></b></span></label></div>
   </div>
+  <div class="group"><p class="subhead">Show</p><div class="flist" id="fd-picks" role="group" aria-label="Outlines to show"></div><div class="legend lkey" style="margin-top:14px"></div></div>
   <div class="sec">
-    <div class="head"><h3>Wide or sharp: one camera, bigger or smaller pixels</h3><label class="field row"><span>Camera</span><select id="px-cam"></select></label></div>
+    <h3 class="sh">Wide or sharp</h3><p class="take">One camera, bigger or smaller pixels: more sky or more detail, never both.</p>
+    <div class="cbar"><label class="field row"><span>Camera</span><select id="px-cam"></select></label><label class="field row grow"><span>Sky per pixel</span><span class="slider"><input type="range" id="px-scale" min="0" max="1000" step="1"><b id="px-scale-v"></b></span></label></div>
     <div class="duo even" style="margin-top:0">
       <div class="fig" id="px-fig"></div>
       <div>
-        <label class="field"><span>Sky per pixel</span><span class="slider"><input type="range" id="px-scale" min="0" max="1000" step="1"><b id="px-scale-v"></b></span></label>
-        <div class="facts text" id="px-read" style="margin-top:18px"></div>
+        <div class="facts text" id="px-read"></div>
         <p class="note" id="px-note"></p>
       </div>
     </div>
@@ -101,48 +96,45 @@
 </section>
 
 <section class="view" id="v-depth" hidden>
-  <div class="head"><h1>Depth</h1><div class="controls"><label class="field row"><span>Telescope</span><select id="dp-tel"></select></label><div class="seg" id="dp-band" role="group" aria-label="Light"><button data-v="vis">Visible</button><button data-v="nir">Near infrared</button><button data-v="mir">Infrared</button></div></div></div>
+  <div class="head"><h1>Depth</h1><p class="lede">How faint a star each telescope can find, and how long it takes.</p></div>
+  <div class="cbar"><label class="field row"><span>Telescope</span><select id="dp-tel"></select></label><div class="seg" id="dp-band" role="group" aria-label="Light"><button data-v="vis">Visible</button><button data-v="nir">Near infrared</button><button data-v="mir">Infrared</button></div><label class="field row grow"><span>Exposure</span><span class="slider"><input type="range" id="dp-t" min="0" max="1000" step="1"><b id="dp-t-v" style="min-width:5.5em"></b></span></label></div>
   <div class="duo even">
-    <div>
-      <canvas id="dp-canvas" width="300" height="300" role="img" aria-label="Simulated deep exposure of a patch of sky" style="aspect-ratio:1"></canvas>
-      <label class="field" style="margin-top:14px"><span>Exposure</span><span class="slider"><input type="range" id="dp-t" min="0" max="1000" step="1"><b id="dp-t-v" style="min-width:5.5em"></b></span></label>
-    </div>
+    <canvas id="dp-canvas" width="300" height="300" role="img" aria-label="Simulated deep exposure of a patch of sky" style="aspect-ratio:1"></canvas>
     <div>
       <div class="keyblock"><div class="kl">Faintest star, in magnitudes</div><div class="big" id="dp-lim"></div><div class="small">Higher is fainter</div></div>
       <div class="facts text" id="dp-read" style="margin-top:24px"></div>
-      <h3 style="margin-top:32px">Longer exposure, fainter stars</h3>
-      <div class="fig" id="dp-chart"></div>
     </div>
   </div>
+  <div class="sec"><h3 class="sh">Longer exposure, fainter stars</h3><p class="take">Waiting longer always helps, but each extra magnitude costs about six times the wait.</p><div class="fig" id="dp-chart"></div></div>
   <div class="duo even sec">
-    <div><h3>How faint is that?</h3><div class="fig" id="dp-ladder"></div></div>
+    <div><h3 class="sh">How faint is that?</h3><div class="fig" id="dp-ladder"></div></div>
     <div id="dp-why"></div>
   </div>
   <details class="more" id="dp-trust"><summary>How depth is worked out</summary><div id="dp-trust-body"></div></details>
 </section>
 
 <section class="view" id="v-light" hidden>
-  <div class="head"><h1>Light, and the air in its way</h1></div>
+  <div class="head"><h1>Light, and the air in its way</h1><p class="lede">What each telescope catches, and how far down each kind of light gets.</p></div>
   <div class="fig" id="lt-fig"></div>
   <div class="duo even sec">
     <div>
-      <h3>Hotter is shorter</h3>
+      <h3 class="sh">Hotter is shorter</h3>
       <label class="field"><span>Temperature</span><span class="slider"><input type="range" id="lt-temp" min="0" max="1000" step="1"><b id="lt-temp-v" style="min-width:7em"></b></span></label>
       <div class="seg wrap" id="lt-temp-p" role="group" aria-label="Examples"></div>
       <div class="facts text" id="lt-temp-out" style="margin-top:18px"></div>
     </div>
     <div>
-      <h3>Farther is redder</h3>
+      <h3 class="sh">Farther is redder</h3>
       <label class="field"><span>Redshift</span><span class="slider"><input type="range" id="lt-z" min="0" max="1000" step="1"><b id="lt-z-v"></b></span></label>
       <div class="seg wrap" id="lt-z-p" role="group" aria-label="Examples"></div>
       <div class="facts text" id="lt-z-out" style="margin-top:18px"></div>
     </div>
   </div>
-  <div class="sec"><h3>What each light shows</h3><table class="sheet bands" id="lt-bands"></table></div>
+  <details class="more sec"><summary>What each light shows</summary><table class="sheet bands" id="lt-bands"></table></details>
 </section>
 
 <section class="view" id="v-challenges" hidden>
-  <div class="head"><h1>Pick the right telescope</h1><span class="small" id="ch-score"></span></div>
+  <div class="head"><h1>Pick the right telescope</h1><p class="lede" id="ch-score"></p></div>
   <div class="ch">
     <div class="ch-list" id="ch-list"></div>
     <div class="ch-main" id="ch-main"></div>
