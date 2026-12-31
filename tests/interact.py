@@ -59,8 +59,8 @@ async def main():
         await pg.click('#dp-trust summary'); await pg.wait_for_timeout(100)
         # light
         await pg.goto(URL + '#light'); await pg.wait_for_timeout(300)
-        for k in range(6): await pg.click(f'#lt-temp-p button >> nth={k}'); await pg.wait_for_timeout(50)
-        for k in range(4): await pg.click(f'#lt-z-p button >> nth={k}'); await pg.wait_for_timeout(50)
+        for k in range(6): await pg.select_option('#lt-temp-p', index=k + (1 if await pg.evaluate("document.querySelector('#lt-temp-p').options[0].value===''") else 0)); await pg.wait_for_timeout(50)
+        for k in range(4): await pg.select_option('#lt-z-p', index=k + (1 if await pg.evaluate("document.querySelector('#lt-z-p').options[0].value===''") else 0)); await pg.wait_for_timeout(50)
         print('redshift text:', (await pg.inner_text('#lt-z-out'))[:200])
         # compare
         await pg.goto(URL + '#compare'); await pg.wait_for_timeout(300)

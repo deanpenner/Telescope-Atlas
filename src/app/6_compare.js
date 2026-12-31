@@ -14,13 +14,10 @@ function drawCompare() {
   const withDepth = ts.filter(t => t.depth);
   const common = ['vis', 'nir', 'mir'].find(b => withDepth.length && withDepth.every(t => t.depth[b]));
   const bandFor = t => common || Object.keys(t.depth)[0]; // each in its own light when they share none, and then no winner
-  // one area unit for the whole row, so a bigger number always means more sky
-  const fmins = ts.map(t => mainField(t)).filter(Boolean).map(f => f.deg2), fmin = fmins.length ? Math.min(...fmins) : 1;
-  const fieldUnit = fmin * 3600 < 1 ? 'arcsec' : fmin < 1 ? 'arcmin' : 'deg';
   const rows = [
     { k: 'Collecting area', v: totalArea, best: 'max', say: 'collects',  f: t => est(t, 'area') + fmtM2(totalArea(t)), na: 'Varies' },
     { k: 'Sharpest detail', v: t => headline(t).fwhm, best: 'min', say: 'is sharper',  f: t => fmtAngle(headline(t).fwhm) },
-    { k: 'Field of view', v: t => mainField(t) ? mainField(t).deg2 : null, best: 'max', say: 'sees more sky',  f: t => fmtAreaIn(mainField(t).deg2, fieldUnit), na: 'None' },
+    { k: 'Field of view, in full Moons', v: t => mainField(t) ? mainField(t).deg2 : null, best: 'max', say: 'sees more sky',  f: t => fmtMoons(mainField(t).deg2), sub: t => fmtArea2(mainField(t).deg2), na: 'None' },
     { k: 'Survey speed', v: survey, best: 'max', say: 'is faster',  f: t => sig(survey(t), 2) + ' m² deg²', na: 'None' },
     { k: 'Faintest star, 1 hour', v: t => t.depth ? limitFor(t, bandFor(t), 3600) : t.visualLimit || null, best: 'max', bar: false, rank: !!common, f: t => 'mag ' + sig(t.depth ? limitFor(t, bandFor(t), 3600) : t.visualLimit, 3), sub: t => t.depth ? DEPTH_BANDS[bandFor(t)].name.toLowerCase() : 'by eye', na: 'Not in magnitudes' }
   ];
@@ -35,7 +32,7 @@ function drawCompare() {
       const ratio = v == null ? 0 : 1 / share, behind = v != null && v !== top && r.say && r.rank !== false && r.bar !== false ? `<small>${ratio < 1.1 ? `About the same as ${esc(lead.short)}` : `${esc(lead.short)} ${r.say === 'collects' ? `collects ${sig(ratio, 2)}× more` : `${r.say.replace('is ', 'is ' + sig(ratio, 2) + '× ').replace('sees', 'sees ' + sig(ratio, 2) + '×')}`}`}</small>` : '';
       return `<div class="cell ${v != null && v === top && r.rank !== false ? 'top' : ''}">${v == null ? `<b class="na">– ${r.na}</b>` : `<b>${r.f(t)}</b>${r.sub ? `<small>${r.sub(t)}</small>` : ''}`}${r.bar === false ? '' : `<div class="meter"><i style="width:${bar}%"></i></div>`}${behind}</div>`; }).join(''));
   };
-  $('#cmp-rows').innerHTML = rows.slice(0, 3).map(line).join('') + '<p class="scale-note">Bars step by tens: each quarter of a bar is ten times more.</p>' + `<details class="more"${open ? ' open' : ''}><summary>More</summary>` + rows.slice(3).map(line).join('') +
+  $('#cmp-rows').innerHTML = rows.slice(0, 3).map(line).join('') + '<p class="scale-note">Bars step by tens: each quarter of a bar is ten times more. <button class="quiet" data-units>What these units mean</button></p>' + `<details class="more"${open ? ' open' : ''}><summary>More</summary>` + rows.slice(3).map(line).join('') +
     row('Catches', ts.map(t => `<div class="cell legend" style="flex-direction:column;align-items:flex-start;gap:2px"><span>${dot(t)}${esc(grp(t).name)}</span><small>${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}</small></div>`).join('')) +
     row('Place', ts.map(t => `<div class="cell"><b>${t.plat === 'space' ? 'Space' : 'Ground'}</b>${t.alt ? `<small>${fmtLen(t.alt, 3)} up</small>` : ''}</div>`).join('')) +
     row('Status', ts.map(t => `<div class="cell">${pill(t)}</div>`).join('')) + '</details>';

@@ -71,17 +71,18 @@ function drawLight() {
     el.innerHTML = svgEl(W, H, g);
   });
 }
+function presetOpts(list, on) { const hit = list.some(([, v]) => on(v)); return (hit ? '' : '<option value="" selected>Your own</option>') + list.map(([n, v]) => `<option value="${v}"${on(v) ? ' selected' : ''}>${esc(n)}</option>`).join(''); }
 function seeList(l) { return TELS.filter(t => seesLam(t, l)).map(t => t.short); }
 function drawLightText() {
   $('#lt-temp').value = logPos(S.lt.temp, 2, 1e8);
   $('#lt-temp-v').textContent = `${sig(S.lt.temp, 3)} K`;
-  $('#lt-temp-p').innerHTML = TEMP_PRESETS.map(([n, v]) => `<button data-v="${v}" aria-pressed="${Math.abs(S.lt.temp - v) / v < 0.01}">${esc(n)}</button>`).join('');
+  $('#lt-temp-p').innerHTML = presetOpts(TEMP_PRESETS, v => Math.abs(S.lt.temp - v) / v < 0.01);
   const pk = O.wienPeak(S.lt.temp), b = bandOf(pk), who = seeList(pk), h = O.absorbHeight(pk);
   $('#lt-temp-out').innerHTML = wide('Glows brightest at', `${fmtLam(pk)}, ${esc(b.name.toLowerCase())}`) +
     wide('Through the air?', h < 0.5 ? 'Yes, to the ground' : h < 6 ? `Only above ${sig(h, 2)} km` : `No, stopped ${sig(h, 2)} km up`) + wide('Its peak caught by', esc(who.join(', ') || 'None here'));
   $('#lt-z').value = Math.round(S.lt.z / 15 * 1000);
   $('#lt-z-v').textContent = sig(S.lt.z, 3);
-  $('#lt-z-p').innerHTML = Z_PRESETS.map(([n, v]) => `<button data-v="${v}" aria-pressed="${Math.abs(S.lt.z - v) < 0.01}">${esc(n)}</button>`).join('');
+  $('#lt-z-p').innerHTML = presetOpts(Z_PRESETS, v => Math.abs(S.lt.z - v) < 0.01);
   const z = S.lt.z, back = O.lookback(z);
   const vis = 5e-7 * (1 + z);
   $('#lt-z-out').innerHTML = wide('Light left', z < 0.005 ? 'Just now' : `${sig(back, 3)} billion years ago`) +
@@ -94,8 +95,8 @@ function drawBandTable() {
 }
 $('#lt-temp').addEventListener('input', e => { S.lt.temp = logVal(+e.target.value, 2, 1e8); drawLightText(); drawLight(); });
 $('#lt-z').addEventListener('input', e => { S.lt.z = +e.target.value / 1000 * 15; drawLightText(); drawLight(); });
-$('#lt-temp-p').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; S.lt.temp = +b.dataset.v; drawLightText(); drawLight(); });
-$('#lt-z-p').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; S.lt.z = +b.dataset.v; drawLightText(); drawLight(); });
+$('#lt-temp-p').addEventListener('change', e => { if (!e.target.value) return; S.lt.temp = +e.target.value; drawLightText(); drawLight(); });
+$('#lt-z-p').addEventListener('change', e => { if (e.target.value === '') return; S.lt.z = +e.target.value; drawLightText(); drawLight(); });
 const ltPick = (g, kb) => { S.lt.hi = S.lt.hi === g.dataset.id ? null : g.dataset.id; drawLight(); const el = $(`.lt-bar[data-id="${g.dataset.id}"]`); if (kb && el) el.focus({ preventScroll: true }); };
 $('#lt-fig').addEventListener('click', e => { const g = e.target.closest('.lt-bar'); if (g) ltPick(g); });
 $('#lt-fig').addEventListener('keydown', e => { const g = e.target.closest('.lt-bar'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ltPick(g, true); } });

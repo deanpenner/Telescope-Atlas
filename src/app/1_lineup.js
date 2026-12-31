@@ -128,15 +128,16 @@ function drawLineup() {
   const slots = s => list.map(t => Math.max(minSlot, t.shape.t === 'globe' ? (narrow ? 34 : 60) : extent(t) * s) + gap);
   const total = s => slots(s).reduce((a, b) => a + b, 0) + (narrow ? 36 : 90);
   const maxTall = Math.max(...list.map(tallness));
-  let plotH = (innerWidth >= 1600 ? clamp(innerHeight * 0.6, 360, 640) : clamp(innerHeight * 0.5, 340, 500)) - top - bottom;
+  const boxTop = box.getBoundingClientRect().top + scrollY;
+  let plotH = narrow ? 200 : clamp(innerHeight - boxTop - 270, 220, innerWidth >= 1600 ? 600 : 480) - top - bottom;
   let s = narrow ? (bw * 0.9) / maxTall : plotH / maxTall;
   const floorS = (narrow ? (need <= bw ? 60 : 110) : 100) / maxTall; // the tallest one is never drawn shorter than this
   if (total(s) > bw) { let lo = floorS, hi = s; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (total(m) <= bw) lo = m; else hi = m; } s = Math.max(lo, floorS); }
   const scrolls = total(s) > bw + 1;
-  plotH = Math.max(narrow ? 100 : 140, maxTall * s) + 6;
+  plotH = Math.max(narrow ? 40 : 140, maxTall * s) + 6;
   const H = top + plotH + bottom; box.style.height = H + 'px';
   const y0 = top + plotH, W = Math.max(bw, total(s)), sl = slots(s), maxM = plotH / s;
-  const step = (() => { const raw = maxM / clamp(Math.floor(plotH / 36), 2, 6), p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 5, 10].map(m => m * p).find(v => v >= raw) * 1; })();
+  const step = (() => { const raw = maxM / clamp(Math.floor(plotH / 36), 2, 6), p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(v => v >= raw) * 1; })();
   let x = (W - total(s)) / 2 + (scrolls ? (narrow ? 36 : 90) : 0), g = '';
   for (let m = 0; m <= maxM + 1e-6; m += step) g += `<line x1="0" x2="${W}" y1="${y0 - m * s}" y2="${y0 - m * s}" stroke="var(--line)" ${m ? 'stroke-dasharray="2 5"' : ''}/>`;
   let items = '';
@@ -146,6 +147,7 @@ function drawLineup() {
     const ly = y0 + 24 + (narrow && i % 2 ? 36 : 0);
     items += `<g class="lu-item${sel ? ' on' : ''}" data-id="${t.id}" tabindex="0" role="button" aria-pressed="${sel}" aria-label="${esc(t.short)}, ${esc(sizeLabel(t))}">` +
       `<rect class="hit" x="${x + 2}" y="${top - 10}" width="${sl[i] - 4}" height="${plotH + bottom}" fill="transparent"/>` +
+      `<rect class="band" x="${x + 2}" y="${Math.max(top - 10, y0 - h - 14)}" width="${sl[i] - 4}" height="${y0 + 6 - Math.max(top - 10, y0 - h - 14)}" rx="8"/>` +
       `<g class="shape">${shapeSVG(t, cx, y0 - h / 2, s, true)}</g>` +
       (narrow && i % 2 ? `<line x1="${cx}" x2="${cx}" y1="${y0 + 4}" y2="${ly - 14}" stroke="var(--line)"/>` : '') +
       txt(cx, ly, t.short, { a: 'middle', fs: narrow ? 12 : 13, w: sel ? 600 : 400, fill: sel ? 'var(--ink)' : 'var(--muted)' }) +
@@ -269,18 +271,20 @@ function drawDetail() {
   if (t.famous && t.famous.length) more.push(['Known for', t.famous.map(esc).join('<br>')]);
   if (src) more.push(['Sources', src]);
   $('#lu-detail').innerHTML = `
+    <div class="lu-sum">
     <div class="panel detail">
       <h2>${esc(t.name)}</h2>
       <div class="meta">${pill(t)}<span class="mk">${esc(t.op)}</span></div>
       <p class="blurb">${esc(firstLine(t.diff))}</p>
       <div class="row-acts"><button class="btn" data-go="cp">Compare ${esc(t.short)}</button><button class="btn" data-go="sh">Test its sharpness</button>${f ? '<button class="btn" data-go="fd">Show its field</button>' : ''}</div>
     </div>
-    <div class="panel">
       <div class="figures">
         ${factRow('Collecting area', t, x => x.area == null ? null : totalArea(x), t.area == null ? '– Dishes differ in size' : est(t, 'area') + fmtM2(totalArea(t)), 'max')}
-        ${factRow('Sharpest detail', t, x => headline(x).fwhm, est(t, 'res') + fmtAngle(h.fwhm), 'min', ['Blurrier', 'Sharper'])}
-        ${factRow('Field of view', t, x => mainField(x) ? mainField(x).deg2 : null, f ? (f.est ? `<span class="est" title="${esc(f.est)}">≈</span> ` : '') + fmtArea2(f.deg2) : '– One small target at a time', 'max')}
+        ${factRow('Sharpest detail', t, x => headline(x).fwhm, est(t, 'res') + fmtAngle(h.fwhm), 'min')}
+        ${factRow(f ? `Field of view, ${fmtArea2(f.deg2)}` : 'Field of view', t, x => mainField(x) ? mainField(x).deg2 : null, f ? (f.est ? `<span class="est" title="${esc(f.est)}">≈</span> ` : '') + fmtMoons(f.deg2) : '– One small target at a time', 'max')}
       </div>
+    </div>
+    <div class="panel">
       <p class="units-hint"><button class="quiet" data-units>What these units mean</button></p>
       <div class="minis">${field ? `<div><p class="mini-title">What it sees at once</p>${field}</div>` : ''}<div><p class="mini-title">The light it catches</p>${miniSpectrum(t)}</div></div>
       <details class="more"><summary>More</summary>${firstLine(t.diff) !== t.diff ? `<p>${esc(t.diff)}</p>` : ''}<div class="facts text" style="margin-top:12px">${more.map(([k, v]) => wide(k, v)).join('')}</div></details>

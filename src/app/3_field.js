@@ -57,8 +57,8 @@ function drawField(hoverOnly) {
   // the Moon at true size
   const mr = O.MOON_DIAM_DEG / 2 * k;
   const inside = mr > Math.hypot(W, H) / 2; // zoomed in so far that the picture is all Moon
-  ctx.fillStyle = inside ? 'rgba(205,208,214,.16)' : mr > 120 ? 'rgba(205,208,214,.3)' : 'rgba(205,208,214,.9)'; // a large Moon steps back so outlines on it stay clear ctx.beginPath(); ctx.arc(cx, cy, Math.max(mr, 1.2), 0, Math.PI * 2); ctx.fill();
-  if (inside) { ctx.font = '12px Inter, system-ui, sans-serif'; ctx.fillStyle = 'rgba(200,210,225,.7)'; ctx.textAlign = 'left'; ctx.fillText('This whole picture is inside the full Moon', 12, H - 12); }
+  ctx.fillStyle = inside ? 'rgba(205,208,214,.16)' : mr > 120 ? 'rgba(205,208,214,.3)' : 'rgba(205,208,214,.9)'; ctx.beginPath(); ctx.arc(cx, cy, Math.max(mr, 1.2), 0, Math.PI * 2); ctx.fill();
+  if (inside) { ctx.font = '13px Inter, system-ui, sans-serif'; ctx.fillStyle = 'rgba(200,210,225,.7)'; ctx.textAlign = 'left'; ctx.fillText('This whole picture is inside the full Moon', 12, H - 12); }
   if (mr > 30 && mr <= 120) { const r = rng(5); ctx.fillStyle = 'rgba(150,154,162,.55)'; for (let i = 0; i < 14; i++) { const a = r() * 6.28, d = r() * 0.8 * mr, s = (0.05 + r() * 0.16) * mr; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, s, 0, Math.PI * 2); ctx.fill(); } }
   ctx.font = '500 13px Inter, system-ui, sans-serif'; ctx.fillStyle = 'rgba(220,228,240,.9)'; ctx.textAlign = 'left';
   const moonLabel = mr > 8 && mr < 400;
@@ -111,7 +111,7 @@ function drawField(hoverOnly) {
     fdLabels.push({ id: p.t.id, x: x - 4, y: y - 15, w: lw + 8, h: 22 });
   }
   if (moonLabel) { ctx.font = '500 13px Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; const mw = ctx.measureText('Full Moon').width, my = cy + mr + 17; ctx.fillStyle = 'rgba(11,16,25,.82)'; ctx.fillRect(cx - mw / 2 - 4, my - 13, mw + 8, 18); ctx.fillStyle = 'rgba(225,230,238,.95)'; ctx.fillText('Full Moon', cx, my); }
-  ctx.fillStyle = 'rgba(200,210,225,.6)'; ctx.font = '12px Inter, system-ui, sans-serif'; ctx.textAlign = 'right';
+  ctx.fillStyle = 'rgba(200,210,225,.6)'; ctx.font = '13px Inter, system-ui, sans-serif'; ctx.textAlign = 'right';
   ctx.fillText('Andromeda and the Pleiades moved here for size', W - 12, H - 12);
   $('#fd-zoom').value = zPos(S.fd.zoom);
   $('#fd-zoom-v').textContent = fmtAngle(S.fd.zoom * 3600);

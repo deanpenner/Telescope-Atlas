@@ -45,12 +45,12 @@
 
 <main>
 <section class="view" id="v-lineup">
-  <div class="head"><h1>Lineup, to scale</h1><p class="lede">Every mirror and dish drawn to one scale, beside a person.</p><button class="primary" id="lu-start" data-lessons>Start the lessons</button></div>
+  <div class="head"><h1>Lineup, to scale</h1><p class="lede">Every mirror and dish drawn to one scale, beside a person.</p></div>
   <div class="tabbar">
     <div class="tabs" id="lu-kind" role="group" aria-label="Which telescopes"><button data-v="large">Large mirrors<span class="ct"></span></button><button data-v="small">Small mirrors<span class="ct"></span></button><button data-v="radio">Radio dishes<span class="ct"></span></button></div>
     <label class="field row"><span>Sort</span><select id="lu-sort"><option value="size">Size</option><option value="year">First light</option></select></label>
+    <button class="primary" id="lu-start" data-lessons>Start the lessons</button>
   </div>
-  <p class="lu-prompt">Select a telescope to see its figures</p>
   <div class="stage-wrap lineup">
     <div style="display:flex"><div id="lu-axis" style="flex:none"></div><div class="scroller" id="lu-scroll" tabindex="0" aria-label="Telescope lineup, scrolls sideways"></div></div>
   </div>
@@ -79,6 +79,7 @@
       <div class="checks-row"><label><input type="checkbox" id="sh-air">Air</label><label><input type="checkbox" id="sh-ao">Adaptive optics</label></div></div>
     </div>
     <div id="sh-read" class="readout"></div>
+    <p class="units-hint"><button class="quiet" data-units>What these units mean</button></p>
   </div>
   <div class="sec"><h2 class="sh">Sharpest detail</h2><p class="take">Every telescope at its best, against things in the sky. Left is sharper.</p><div class="fig" id="sh-ladder"></div><div class="legend lkey" style="margin-top:10px"></div></div>
   <details class="more" id="sh-trust"><summary>How sharpness is worked out</summary><div id="sh-formula"></div><div id="sh-trust-body"></div></details>
@@ -89,7 +90,7 @@
   <div class="stage">
     <canvas id="fd-sky" width="720" height="520" role="img" aria-label="Telescope fields of view drawn against the full Moon" style="aspect-ratio:72/42"></canvas>
     <div class="side"><div class="under"><label class="field"><span>Zoom: picture width</span><span class="slider"><input type="range" id="fd-zoom" min="0" max="1000" step="1" aria-label="Zoom, right is closer"><b id="fd-zoom-v"></b></span></label><div class="ends"><span>Wider</span><span>Closer</span></div></div>
-    <div class="group"><h2 class="sh">Outlines to show</h2><div class="flist" id="fd-picks" role="group" aria-label="Outlines to show"></div><div class="flist-foot"><div class="legend lkey"></div><button class="quiet" id="fd-clear">Clear all</button></div></div></div>
+    <div class="group"><h2 class="sh">Outlines to show</h2><div class="flist" id="fd-picks" role="group" aria-label="Outlines to show"></div><div class="flist-foot"><div class="legend lkey"></div><button class="quiet" id="fd-clear">Clear all</button></div></div><p class="units-hint"><button class="quiet" data-units>What these units mean</button></p></div>
   </div>
   <div class="sec">
     <h2 class="sh">Wide or sharp</h2><p class="take">One camera, bigger or smaller pixels: more sky or more detail, never both.</p>
@@ -106,12 +107,13 @@
 
 <section class="view" id="v-depth" hidden>
   <div class="head"><h1>Depth</h1><p class="lede">How faint a star each telescope can find, and how long it takes.</p></div>
-  <div class="cbar"><label class="field row"><span>Telescope</span><select id="dp-tel"></select></label><div class="seg" id="dp-band" role="group" aria-label="Light"><button data-v="vis">Visible</button><button data-v="nir">Near infrared</button><button data-v="mir">Infrared</button></div><label class="field row grow"><span>Exposure</span><span class="slider"><input type="range" id="dp-t" min="0" max="1000" step="1"><b id="dp-t-v" style="min-width:5.5em"></b></span></label></div>
-  <div class="duo even">
+  <div class="dp-stage">
+    <div class="dp-ctrl"><label class="field row"><span>Telescope</span><select id="dp-tel"></select></label><div class="seg" id="dp-band" role="group" aria-label="Light"><button data-v="vis">Visible</button><button data-v="nir">Near infrared</button><button data-v="mir">Infrared</button></div><label class="field dp-exp"><span>Exposure</span><span class="slider"><input type="range" id="dp-t" min="0" max="1000" step="1"><b id="dp-t-v"></b></span></label></div>
     <canvas id="dp-canvas" width="300" height="300" role="img" aria-label="Simulated deep exposure of a patch of sky" style="aspect-ratio:1"></canvas>
-    <div>
+    <div class="dp-out">
       <div class="keyblock"><div class="kl">Faintest star, in magnitudes</div><div class="big" id="dp-lim"></div><div class="small">Higher is fainter</div></div>
       <div class="facts text" id="dp-read" style="margin-top:24px"></div>
+      <p class="units-hint"><button class="quiet" data-units>What these units mean</button></p>
     </div>
   </div>
   <div class="sec"><h2 class="sh">Longer exposure, fainter stars</h2><p class="take">Waiting longer always helps, but each extra magnitude costs about six times the wait.</p><div class="fig" id="dp-chart"></div></div>
@@ -124,20 +126,23 @@
 
 <section class="view" id="v-light" hidden>
   <div class="head"><h1>Light, and the air</h1><p class="lede">What each telescope catches, and how far down each kind of light gets.</p></div>
+  <div class="lt-stage">
   <div class="fig" id="lt-fig"></div>
-  <div class="duo even sec">
+  <div class="lt-side">
     <div>
       <h2 class="sh">Hotter is shorter</h2>
       <label class="field"><span>Temperature</span><span class="slider"><input type="range" id="lt-temp" min="0" max="1000" step="1"><b id="lt-temp-v" style="min-width:7em"></b></span></label>
-      <div class="seg wrap" id="lt-temp-p" role="group" aria-label="Examples"></div>
+      <label class="field row ex"><span>Example</span><select id="lt-temp-p"></select></label>
       <div class="facts text" id="lt-temp-out" style="margin-top:18px"></div>
     </div>
     <div>
       <h2 class="sh">Farther is redder</h2>
       <label class="field"><span>Redshift</span><span class="slider"><input type="range" id="lt-z" min="0" max="1000" step="1"><b id="lt-z-v"></b></span></label>
-      <div class="seg wrap" id="lt-z-p" role="group" aria-label="Examples"></div>
+      <label class="field row ex"><span>Example</span><select id="lt-z-p"></select></label>
       <div class="facts text" id="lt-z-out" style="margin-top:18px"></div>
     </div>
+    <p class="units-hint"><button class="quiet" data-units>What these units mean</button></p>
+  </div>
   </div>
   <details class="more sec"><summary>What each light shows</summary><table class="sheet bands" id="lt-bands"></table></details>
 </section>
@@ -158,7 +163,7 @@
 </section>
 </main>
 
-<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v2.1, updated 31 Dec 2026</span></footer>
+<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v2.2, updated 31 Dec 2026</span></footer>
 
 <script>
 {{DATA}}

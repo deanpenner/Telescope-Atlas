@@ -51,6 +51,11 @@ function fmtArea2(deg2) {
   if (am >= 0.5) return sig(am, 2) + ' arcmin²';
   return sig(am * 3600, 2) + ' arcsec²';
 }
+function fmtMoons(deg2) {
+  const n = O.fullMoons(deg2);
+  if (n >= 1) { const v = sig(n, 2); return v + (v === '1' ? ' Moon' : ' Moons'); }
+  return '1/' + sig(1 / n, 2) + ' Moon';
+}
 function fmtAreaIn(deg2, u) {
   if (u === 'deg') return sig(deg2, 3) + ' deg²';
   if (u === 'arcmin') return sig(deg2 * 3600, 3) + ' arcmin²';

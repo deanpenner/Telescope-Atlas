@@ -189,7 +189,7 @@ function drawSharp() {
   paintTarget(); paintAir(); paintAo();
   const A = renderPane('a'), B = renderPane('b');
   for (const b of $$('#sh-lamp button')) { b.setAttribute('aria-pressed', String(Math.abs(Math.log(S.sh.lam / +b.dataset.v)) < 0.01)); const l = +b.dataset.v, none = !seesLam(byId[S.sh.a], l) && !seesLam(byId[S.sh.b], l); b.disabled = none; b.title = none ? 'Neither telescope catches this light' : ''; }
-  const off = $$('#sh-lamp button:disabled').map(b => b.textContent); $('#sh-lamp-note').hidden = !off.length; $('#sh-lamp-note').textContent = off.length ? `${off.join(' and ')}: neither telescope catches ${off.length > 1 ? 'these' : 'this'}. Pick another telescope to try ${off.length > 1 ? 'them' : 'it'}.` : '';
+  const off = $$('#sh-lamp button:disabled').map(b => b.textContent); $('#sh-lamp-note').hidden = !off.length; const low = off.map(x => x === 'X-ray' ? x : x.toLowerCase()); $('#sh-lamp-note').textContent = off.length ? `Neither telescope sees ${low.length > 1 ? low.slice(0, -1).join(', ') + ' or ' + low[low.length - 1] : low[0]} light. Pick another telescope to try ${off.length > 1 ? 'them' : 'it'}.` : '';
   const field = (A || B) ? (A || B).field : null;
   const cols = [A, B].map((r, i) => r ? r : { t: byId[S.sh[i ? 'b' : 'a']], q: null });
   const cell = (r, f) => r.q ? f(r) : '–';
