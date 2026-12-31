@@ -192,7 +192,8 @@ function miniField(t, Wd) {
   const mr = moonDeg / 2 * k, small = Math.max(fw, fh) * k < 14;
   let g = `<rect width="${W}" height="${H}" rx="8" fill="var(--sky)"/><circle cx="${cx}" cy="${cy}" r="${Math.max(mr, 0.8)}" fill="#c9ccd3" fill-opacity=".85"/>${fp}`;
   if (small) g += `<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="var(--mark)" stroke-width="1.6" stroke-dasharray="3 3"/>`;
-  g += `<text x="14" y="${H - 14}" font-size="14" fill="#c9d3e2" style="stroke:none">${esc(f.inst)}</text><text x="${W - 14}" y="${H - 14}" font-size="14" fill="#9aa6b8" text-anchor="end" style="stroke:none">Full Moon for size</text>`;
+  const tw = s => s.length * 7.6, fits = tw(f.inst) + tw('Full Moon for size') + 52 < W;
+  g += `<text x="14" y="${H - 14}" font-size="14" fill="#c9d3e2" style="stroke:none">${esc(f.inst)}</text><text x="${W - 14}" y="${fits ? H - 14 : 26}" font-size="14" fill="#9aa6b8" text-anchor="end" style="stroke:none">Full Moon for size</text>`;
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.short)}’s field of view beside the full Moon">${g}</svg>`;
 }
 // Draw a camera footprint centred at (cx, cy), k pixels per degree.
@@ -249,8 +250,9 @@ function miniSpectrum(t, Wd) {
   });
   const x0 = X(t.lam[0]), x1 = Math.max(X(t.lam[1]), x0 + 3);
   g += `<path d="M${x0} ${y - 8}V${y - 14}H${x1}V${y - 8}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
-  const mx = clamp((x0 + x1) / 2, 90, W - 90);
-  g += txt(mx, y - 22, `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}`, { a: 'middle', fs: 15, fill: 'var(--ink)' });
+  const lab = `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}`, hw = lab.length * 4.4 + 4;
+  const mx = clamp((x0 + x1) / 2, L + hw, W - R - hw);
+  g += txt(mx, y - 22, lab, { a: 'middle', fs: 15, fill: 'var(--ink)' });
   g += txt(L, H - 6, 'Shorter waves', { fs: 14, fill: 'var(--muted)' }) + txt(W - R, H - 6, 'Longer waves', { fs: 14, fill: 'var(--muted)', a: 'end' });
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="The light ${esc(t.short)} catches">${g}</svg>`;
 }
