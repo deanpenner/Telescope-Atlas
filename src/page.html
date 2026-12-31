@@ -47,7 +47,7 @@
 <section class="view" id="v-lineup">
   <div class="head"><h1>Lineup, to scale</h1><p class="lede">Every mirror and dish drawn to one scale, beside a person.</p></div>
   <div class="tabbar">
-    <div class="tabs" id="lu-kind" role="group" aria-label="Which telescopes"><button data-v="large">Large mirrors<span class="ct"></span></button><button data-v="small">Small mirrors<span class="ct"></span></button><button data-v="radio">Radio dishes<span class="ct"></span></button></div>
+    <div class="tabs" id="lu-kind" role="group" aria-label="Which telescopes"><button data-v="large">Large<span class="lw"> mirrors</span><span class="ct"></span></button><button data-v="small">Small<span class="lw"> mirrors</span><span class="ct"></span></button><button data-v="radio">Radio<span class="lw"> dishes</span><span class="ct"></span></button></div>
     <label class="field row"><span>Sort</span><select id="lu-sort"><option value="size">Size</option><option value="year">First light</option></select></label>
     <button class="primary" id="lu-start" data-lessons>Start the lessons</button>
   </div>
@@ -76,7 +76,7 @@
       <div><label class="field"><span>Wavelength</span><span class="slider"><input type="range" id="sh-lam" min="0" max="1000" step="1"><b id="sh-lam-v"></b></span></label>
       <div class="seg wrap" id="sh-lamp" role="group" aria-label="Wavelength presets"></div><p class="seg-note" id="sh-lamp-note" hidden></p></div>
       <div><label class="field" id="sh-sep-row"><span>Gap between the stars</span><span class="slider"><input type="range" id="sh-sep" min="0" max="1000" step="1"><b id="sh-sep-v"></b></span></label>
-      <div class="checks-row"><label><input type="checkbox" id="sh-air">Air</label><label><input type="checkbox" id="sh-ao">Adaptive optics</label></div></div>
+      <div class="checks-row"><label><input type="checkbox" id="sh-air">Air</label><label><input type="checkbox" id="sh-ao">Adaptive optics</label></div><p class="seg-note" id="sh-ao-note" hidden></p></div>
     </div>
     <div id="sh-read" class="readout"></div>
     <p class="units-hint"><button class="quiet" data-units>What these units mean</button></p>
@@ -127,7 +127,7 @@
 <section class="view" id="v-light" hidden>
   <div class="head"><h1>Light, and the air</h1><p class="lede">What each telescope catches, and how far down each kind of light gets.</p></div>
   <div class="lt-stage">
-  <div class="fig" id="lt-fig"></div>
+  <div><div class="fig" id="lt-fig"></div><p class="note" id="lt-few" hidden></p></div>
   <div class="lt-side">
     <div>
       <h2 class="sh">Hotter is shorter</h2>
@@ -163,7 +163,7 @@
 </section>
 </main>
 
-<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v2.2, updated 31 Dec 2026</span></footer>
+<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v2.3, updated 31 Dec 2026</span></footer>
 
 <script>
 {{DATA}}

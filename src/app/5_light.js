@@ -16,9 +16,11 @@ function drawLight() {
   const el = $('#lt-fig');
   onSize(el, () => {
     const W = Math.max(340, el.clientWidth), narrow = W < 640, L = narrow ? 64 : 84, R = 10;
-    const space = TELS.filter(t => t.plat === 'space').sort((a, b) => a.lam[0] - b.lam[0]);
-    const ground = TELS.filter(t => t.plat !== 'space').concat([byId.eye]).sort((a, b) => a.lam[0] - b.lam[0]);
-    const rowH = narrow ? 24 : 20, bandH = 30, airH = narrow ? 200 : 240;
+    const les = S.lesson >= 0 && LESSONS[S.lesson].v === 'light' ? LESSONS[S.lesson].only : null, keep = t => !les || les.includes(t.id);
+    const space = TELS.filter(t => t.plat === 'space' && keep(t)).sort((a, b) => a.lam[0] - b.lam[0]);
+    const ground = TELS.filter(t => t.plat !== 'space' && keep(t)).concat(les ? [] : [byId.eye]).sort((a, b) => a.lam[0] - b.lam[0]);
+    const rowH = narrow ? 24 : 20, bandH = 30, airH = les ? (narrow ? 130 : 170) : narrow ? 200 : 240;
+    $('#lt-few').hidden = !les; $('#lt-few').textContent = les ? `This lesson shows ${space.length + ground.length} of the telescopes. Close the lesson to see them all.` : '';
     const y0 = bandH + 14, ySpace = y0 + 18, yAir = ySpace + space.length * rowH + 24, yGround = yAir + airH + 38;
     const H = yGround + ground.length * rowH + 30;
     const X = l => lx(l, W, L, R);

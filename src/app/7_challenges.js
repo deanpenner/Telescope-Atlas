@@ -104,17 +104,18 @@ function drawChallenges() {
         ${ok ? `<p class="insight">${esc(c.insight)}${others.length ? ` ${esc(others.join(' and '))} could too.` : ''}</p>` : ''}`;
     }
   }
+  const nextBtn = done[c.id] && S.ch.i < CH.length - 1 ? '<button class="primary" id="ch-next">Next challenge</button>' : '';
   const needs = judge(c, byId.eye).map(x => `<div><span>${esc(x.k)}</span><b>${esc(x.need)}</b></div>`).join('');
   $('#ch-main').innerHTML = `<h2>${esc(c.title)}</h2><p class="ch-need">${esc(c.goal)}</p>
     <div class="needs" aria-label="What the job needs">${needs}</div>
     <p class="pick-ask">Pick the telescope that can do this</p>
     <div class="legend">${legend(CH_TELS)}</div>
     <div class="picker" role="group" aria-label="Pick a telescope">${CH_TELS.map(t => `<button data-id="${t.id}" aria-pressed="${pick === t.id}" class="${triedHere[t.id] === 'ok' ? 'was-ok' : triedHere[t.id] ? 'was-no' : ''}">${dot(t)}${esc(t.short)}${triedHere[t.id] ? `<em class="${triedHere[t.id] === 'ok' ? 'tick-ok">✓' : 'tick-no" aria-label="tried">✗'}</em>` : ''}</button>`).join('')}<button data-id="none" aria-pressed="${pick === 'none'}">None can</button></div>
-    <div id="ch-res">${res || '<p class="ch-wait">Your answer, and what it can and can’t do, will show here.</p>'}</div>
-    ${done[c.id] && S.ch.i < CH.length - 1 ? '<div class="row-acts"><button class="primary" id="ch-next">Next</button></div>' : ''}`;
+    <div id="ch-res">${res ? res.replace(/<h3[^]*?<\/h3>/, m => `<div class="res-head">${m}${nextBtn}</div>`) : '<p class="ch-wait">Your answer, and what it can and can’t do, will show here.</p>'}</div>
+    ${!res && nextBtn ? `<div class="row-acts">${nextBtn}</div>` : ''}`;
   if (pick && pick !== 'none' && c.scene) renderSceneOn($('#ch-canvas'), byId[pick], c.scene, c.needs.sharp.lam);
 }
-$('#ch-list').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; S.ch.i = +b.dataset.i; S.ch.pick = null; drawChallenges(); });
+$('#ch-list').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; S.ch.i = +b.dataset.i; S.ch.pick = null; drawChallenges(); if (innerWidth <= 860) { const h = $('#ch-main h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); scrollTo({ top: h.getBoundingClientRect().top + scrollY - 16 - (document.body.classList.contains('in-lesson') ? $('#brief').offsetHeight : 0), behavior: 'smooth' }); } } });
 $('#ch-main').addEventListener('click', e => {
   const b = e.target.closest('button[data-id]');
   if (b) {

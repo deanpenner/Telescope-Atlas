@@ -129,7 +129,7 @@ function drawLineup() {
   const total = s => slots(s).reduce((a, b) => a + b, 0) + (narrow ? 36 : 90);
   const maxTall = Math.max(...list.map(tallness));
   const boxTop = box.getBoundingClientRect().top + scrollY;
-  let plotH = narrow ? 200 : clamp(innerHeight - boxTop - 270, 220, innerWidth >= 1600 ? 600 : 480) - top - bottom;
+  let plotH = narrow ? 200 : clamp(innerHeight - boxTop - 270, innerHeight < 800 ? 150 : 220, innerWidth >= 1600 ? 600 : 480) - top - bottom;
   let s = narrow ? (bw * 0.9) / maxTall : plotH / maxTall;
   const floorS = (narrow ? (need <= bw ? 60 : 110) : 100) / maxTall; // the tallest one is never drawn shorter than this
   if (total(s) > bw) { let lo = floorS, hi = s; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (total(m) <= bw) lo = m; else hi = m; } s = Math.max(lo, floorS); }
@@ -276,18 +276,18 @@ function drawDetail() {
       <h2>${esc(t.name)}</h2>
       <div class="meta">${pill(t)}<span class="mk">${esc(t.op)}</span></div>
       <p class="blurb">${esc(firstLine(t.diff))}</p>
-      <div class="row-acts"><button class="btn" data-go="cp">Compare ${esc(t.short)}</button><button class="btn" data-go="sh">Test its sharpness</button>${f ? '<button class="btn" data-go="fd">Show its field</button>' : ''}</div>
     </div>
       <div class="figures">
         ${factRow('Collecting area', t, x => x.area == null ? null : totalArea(x), t.area == null ? '– Dishes differ in size' : est(t, 'area') + fmtM2(totalArea(t)), 'max')}
         ${factRow('Sharpest detail', t, x => headline(x).fwhm, est(t, 'res') + fmtAngle(h.fwhm), 'min')}
         ${factRow(f ? `Field of view, ${fmtArea2(f.deg2)}` : 'Field of view', t, x => mainField(x) ? mainField(x).deg2 : null, f ? (f.est ? `<span class="est" title="${esc(f.est)}">≈</span> ` : '') + fmtMoons(f.deg2) : '– One small target at a time', 'max')}
       </div>
+      <div class="row-acts"><button class="btn" data-go="cp">Compare ${esc(t.short)}</button><button class="btn" data-go="sh">Test its sharpness</button>${f ? '<button class="btn" data-go="fd">Show its field</button>' : ''}</div>
     </div>
     <div class="panel">
       <p class="units-hint"><button class="quiet" data-units>What these units mean</button></p>
       <div class="minis">${field ? `<div><p class="mini-title">What it sees at once</p>${field}</div>` : ''}<div><p class="mini-title">The light it catches</p>${miniSpectrum(t)}</div></div>
-      <details class="more"><summary>More</summary>${firstLine(t.diff) !== t.diff ? `<p>${esc(t.diff)}</p>` : ''}<div class="facts text" style="margin-top:12px">${more.map(([k, v]) => wide(k, v)).join('')}</div></details>
+      <details class="more"><summary>More</summary><p class="${firstLine(t.diff) !== t.diff ? '' : 'short-only'}">${esc(t.diff)}</p><div class="facts text" style="margin-top:12px">${more.map(([k, v]) => wide(k, v)).join('')}</div></details>
     </div>`;
 }
 $('#lu-detail').addEventListener('click', e => {

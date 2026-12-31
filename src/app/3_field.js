@@ -112,7 +112,8 @@ function drawField(hoverOnly) {
   }
   if (moonLabel) { ctx.font = '500 13px Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; const mw = ctx.measureText('Full Moon').width, my = cy + mr + 17; ctx.fillStyle = 'rgba(11,16,25,.82)'; ctx.fillRect(cx - mw / 2 - 4, my - 13, mw + 8, 18); ctx.fillStyle = 'rgba(225,230,238,.95)'; ctx.fillText('Full Moon', cx, my); }
   ctx.fillStyle = 'rgba(200,210,225,.6)'; ctx.font = '13px Inter, system-ui, sans-serif'; ctx.textAlign = 'right';
-  ctx.fillText('Andromeda and the Pleiades moved here for size', W - 12, H - 12);
+  const andIn = Math.abs(and.x * k) < W / 2 + 1.5 * k && Math.abs(and.y * k) < H / 2 + 1.5 * k, pleIn = 5.6 * k < W / 2 + 40 && 2.6 * k < H / 2 + 40;
+  if (!inside && (andIn || pleIn)) ctx.fillText(`${andIn && pleIn ? 'Andromeda and the Pleiades' : andIn ? 'Andromeda' : 'The Pleiades'} moved here for size`, W - 12, H - 12);
   $('#fd-zoom').value = zPos(S.fd.zoom);
   $('#fd-zoom-v').textContent = fmtAngle(S.fd.zoom * 3600);
   fills();

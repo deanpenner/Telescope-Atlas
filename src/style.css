@@ -426,3 +426,65 @@ body.in-lesson .view > .head { position: absolute !important; width: 1px; height
 #dp-canvas { max-width: none; justify-self: center; }
 @media (min-width: 1100px) { #dp-canvas { justify-self: start; margin: 0; } }
 #v-field .side .group h2.sh { text-align: left; }
+
+/* ===== v2.3 ===== */
+/* Lineup: three figures always in one row, and numbers that fit their column */
+@media (min-width: 861px) {
+  .lu-sum .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
+  .lu-sum .figures .fact > b { font-size: clamp(26px, 2.3vw, 46px); }
+}
+.lu-sum + .panel .short-only { display: none; }
+@media (min-width: 861px) and (max-height: 800px) {
+  .view { padding-top: 14px; }
+  .view > .head { margin-bottom: 12px; gap: 6px; }
+  .head h1 { font-size: 36px; }
+  .lu-sum .blurb { display: none; }
+  .lu-sum + .panel .short-only { display: block; }
+  #lu-detail.sec { margin-top: 18px !important; }
+  #lu-detail .row-acts { margin-top: 10px; }
+}
+/* Phone Lineup: short names fit the switch; Sort and the lessons button follow it */
+@media (max-width: 760px) {
+  #lu-kind .lw { display: none; }
+  #v-lineup .tabbar > .field { order: 2; }
+  #v-lineup .tabbar > #lu-start { order: 3; }
+  #v-lineup .tabbar { gap: 12px 16px; }
+}
+
+/* Unavailable choices stay readable */
+.seg button:disabled, .seg button.cant { color: var(--ink2) !important; text-decoration: line-through !important; text-decoration-color: var(--edge) !important; }
+.checks-row label.off { color: var(--ink2); cursor: not-allowed; }
+#sh-ao-note .quiet { min-height: 0; padding: 0; font-size: inherit; }
+
+/* Depth: picture on the left edge, controls right beside it */
+@media (min-width: 1100px) {
+  .dp-stage { grid-template-columns: min(calc(100vh - 230px), calc(100% - 408px)) 360px; justify-content: start; }
+  #dp-canvas { width: 100% !important; }
+  body.in-lesson .dp-stage { grid-template-columns: min(calc(100vh - 400px), calc(100% - 408px)) 360px; }
+}
+
+/* Lessons: Light can put the redshift slider first; lessons 4 and 5 drop the target switch on phones */
+.lt-side { display: flex; flex-direction: column; }
+@media (max-width: 1099px) { .lt-side { display: grid; } }
+body.lt-z-first .lt-side > div:nth-child(2) { order: -1; }
+body.lt-z-first .lt-side > div:nth-child(2) + div, body.lt-z-first .lt-side > div:first-child { margin-top: 0; }
+@media (min-width: 1100px) { body.lt-z-first .lt-side > div:first-child { margin-top: 34px; } }
+#lt-few { margin-top: 8px; }
+body.ls-air #v-sharpness .tabbar { display: none; }
+body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
+
+/* Challenges: straight dividers; only the current one is a filled box */
+.ch-list button { border-radius: 0 !important; }
+.ch-list [aria-pressed="true"] { border-radius: 8px !important; }
+.res-head { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
+.res-head h3 { margin: 0; }
+#ch-res .res-head { margin-top: 18px; }
+
+/* Less empty space before the closing sections */
+.notes.sec { margin-top: 72px !important; }
+@media (min-width: 861px) {
+  .lu-sum { grid-template-areas: "id figs" "id acts"; }
+  .lu-sum > .detail { grid-area: id; } .lu-sum > .figures { grid-area: figs; } .lu-sum > .row-acts { grid-area: acts; margin-top: 4px !important; }
+}
+.lu-sum > .row-acts { justify-content: flex-start; }
+@media (max-width: 860px) { .lu-sum > .row-acts { margin-top: 24px; } }

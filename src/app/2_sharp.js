@@ -214,7 +214,22 @@ function formulaFor(r) {
   return `${esc(t.short)}: ${d}; adaptive optics puts ${Math.round(q.strehl * 100)}% of the light in that core, on a ${fmtAngle(see)} haze from the air`;
 }
 const paintTarget = opts('sh-target', () => S.sh.target, v => { S.sh.target = v; if (v === 'bh') { S.sh.lam = 1.3e-3; if (!['eht'].includes(S.sh.b)) S.sh.b = 'eht'; S.sh.a = S.sh.a === 'eht' ? 'alma' : S.sh.a; } else if (S.sh.lam > 1e-4 && S.sh.lam === 1.3e-3 && v !== 'double') S.sh.lam = 5.5e-7; drawSharp(); });
-const paintAir = () => { $('#sh-air').checked = S.sh.air; }, paintAo = () => { $('#sh-ao').checked = S.sh.ao; };
+const paintAir = () => { $('#sh-air').checked = S.sh.air; };
+function paintAo() {
+  const ts = [byId[S.sh.a], byId[S.sh.b]], ground = ts.filter(t => t.plat !== 'space');
+  const withAo = ground.filter(t => t.ao), works = withAo.filter(t => S.sh.lam >= t.ao.minLambda);
+  const air = $('#sh-air'), ao = $('#sh-ao'), note = $('#sh-ao-note');
+  air.checked = S.sh.air; ao.checked = S.sh.ao;
+  air.disabled = !ground.length; ao.disabled = !ground.length || !S.sh.air || !works.length;
+  let msg = '';
+  if (!ground.length) msg = 'Both telescopes are in space, above the air.';
+  else if (!withAo.length) { msg = ground.length === 2 ? 'Neither telescope has adaptive optics.' : `${esc(ground[0].short)} has no adaptive optics.`; }
+  else if (!S.sh.air) msg = 'Adaptive optics only matters with the air on.';
+  else if (!works.length) { const lo = Math.min(...withAo.map(t => t.ao.minLambda)); msg = `Adaptive optics works from ${fmtLam(lo)} here, in infrared. <button class="quiet" id="sh-to-ir" data-l="${Math.max(lo, 2.2e-6)}">Switch to infrared</button>`; }
+  note.innerHTML = msg; note.hidden = !msg;
+  air.closest('label').classList.toggle('off', air.disabled); ao.closest('label').classList.toggle('off', ao.disabled);
+}
+$('#sh-ao-note').addEventListener('click', e => { const b = e.target.closest('#sh-to-ir'); if (b) { S.sh.lam = +b.dataset.l; drawSharp(); } });
 $('#sh-air').addEventListener('change', e => { S.sh.air = e.target.checked; drawSharp(); });
 $('#sh-ao').addEventListener('change', e => { S.sh.ao = e.target.checked; drawSharp(); });
 $('#sh-lam').addEventListener('input', e => { S.sh.lam = logVal(+e.target.value, LAM_LO, LAM_HI); drawSharp(); });

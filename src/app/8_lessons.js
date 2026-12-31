@@ -18,11 +18,11 @@ const LESSONS = [
   { v: 'compare', more: true, title: 'Survey speed: area times field', set() { S.cp.picks = innerWidth < 600 ? ['rubin', 'keck'] : ['hubble', 'euclid', 'rubin', 'keck']; },
     text: () => `Mapping the sky takes a big mirror and a wide field together. Rubin is about ${sig(surveySpeed(byId.rubin) / surveySpeed(byId.keck), 2)} times faster than Keck.` },
   { v: 'light', title: 'Different light, different universe', set() { S.lt.temp = 20; S.lt.z = 0; },
-    text: () => `Hotter things glow in shorter light. Cold dust at 20 K peaks at ${fmtLam(O.wienPeak(20))}, which the air blocks. ALMA catches the longer-wave side of the same glow. Try the others.`, scroll: '#lt-temp' },
+    text: () => `Hotter things glow in shorter light. Cold dust at 20 K peaks at ${fmtLam(O.wienPeak(20))}, which the air blocks. ALMA catches the longer-wave side of the same glow. Try the others.`, scroll: '#lt-fig', only: ['hubble', 'jwst', 'planck', 'keck', 'alma', 'vla'] },
   { v: 'light', title: 'Why some telescopes must be in space', set() { S.lt.temp = 5e7; S.lt.hi = 'chandra'; },
-    text: () => 'The grey shape is where the air stops light. X-rays never reach the ground, so Chandra has to fly.', scroll: '#lt-fig' },
+    text: () => 'The grey shape is where the air stops light. X-rays never reach the ground, so Chandra has to fly.', scroll: '#lt-fig', only: ['fermi', 'chandra', 'hubble', 'keck', 'vla'] },
   { v: 'light', title: 'Seeing far means seeing red', set() { S.lt.z = 14.44; S.lt.temp = 5772; },
-    text: () => `The expanding universe stretches light on its way here. From this galaxy, green light arrives at ${fmtLam(O.observed(5e-7, 14.44))}, so it takes an infrared telescope.`, scroll: '#lt-z' },
+    text: () => `The expanding universe stretches light on its way here. From this galaxy, green light arrives at ${fmtLam(O.observed(5e-7, 14.44))}, so it takes an infrared telescope.`, scroll: '#lt-fig', zFirst: true, only: ['hubble', 'jwst', 'roman', 'keck', 'elt'] },
   { v: 'challenges', title: 'Choosing the right telescope', set() { S.ch.i = 0; S.ch.pick = null; },
     text: () => 'Pick a telescope. A wrong one shows where it falls short.' }
 ];
@@ -31,13 +31,20 @@ function applyLesson(i) {
   l.set && l.set();
   renderBrief();
   if (S.view === l.v) show(l.v); else go(l.v);
-  setTimeout(() => { if (l.scroll) $(l.scroll).scrollIntoView({ behavior: 'smooth', block: 'center' }); else scrollTo({ top: 0, behavior: 'smooth' }); }, 80);
+  // a lesson's picture starts just under the lesson panel; on laptops the controls sit beside it, so the page stays at the top
+  setTimeout(() => { const el = l.scroll && innerWidth < 1100 && $(l.scroll); scrollTo({ top: el ? Math.max(0, el.getBoundingClientRect().top + scrollY - $('#brief').offsetHeight - 12) : 0, behavior: 'smooth' }); }, 80);
 }
 function renderBrief() {
   const b = $('#brief');
-  if (S.lesson < 0) { b.hidden = true; document.body.classList.remove('in-lesson'); return; }
+  if (S.lesson < 0) { b.hidden = true; document.body.classList.remove('in-lesson', 'lt-z-first', 'ls-air'); const cr = $('#v-sharpness .checks-row'), home = $('#sh-sep-row').parentElement; if (cr.parentElement !== home) home.append(cr, $('#sh-ao-note')); if (S.view === 'light') drawLight(); return; }
   const l = LESSONS[S.lesson], away = S.view !== l.v;
   b.hidden = false; b.classList.toggle('away', away); document.body.classList.toggle('in-lesson', !away);
+  document.body.classList.toggle('lt-z-first', !away && !!l.zFirst);
+  // lessons 4 and 5 ask for a checkbox: on phones it moves up under the pictures
+  const cr = $('#v-sharpness .checks-row'), home = $('#sh-sep-row').parentElement, airLesson = !away && (S.lesson === 3 || S.lesson === 4) && innerWidth < 1100;
+  document.body.classList.toggle('ls-air', airLesson);
+  if (airLesson && cr.parentElement === home) $('#v-sharpness .panes').after(cr, $('#sh-ao-note'));
+  if (!airLesson && cr.parentElement !== home) home.append(cr, $('#sh-ao-note'));
   $('#brief-count').textContent = `Lesson ${S.lesson + 1} of ${LESSONS.length}`;
   $('#brief-title').textContent = l.title;
   $('#brief-text').textContent = l.text();

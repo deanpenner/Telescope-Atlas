@@ -846,6 +846,68 @@ body.in-lesson .view > .head { position: absolute !important; width: 1px; height
 @media (min-width: 1100px) { #dp-canvas { justify-self: start; margin: 0; } }
 #v-field .side .group h2.sh { text-align: left; }
 
+/* ===== v2.3 ===== */
+/* Lineup: three figures always in one row, and numbers that fit their column */
+@media (min-width: 861px) {
+  .lu-sum .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
+  .lu-sum .figures .fact > b { font-size: clamp(26px, 2.3vw, 46px); }
+}
+.lu-sum + .panel .short-only { display: none; }
+@media (min-width: 861px) and (max-height: 800px) {
+  .view { padding-top: 14px; }
+  .view > .head { margin-bottom: 12px; gap: 6px; }
+  .head h1 { font-size: 36px; }
+  .lu-sum .blurb { display: none; }
+  .lu-sum + .panel .short-only { display: block; }
+  #lu-detail.sec { margin-top: 18px !important; }
+  #lu-detail .row-acts { margin-top: 10px; }
+}
+/* Phone Lineup: short names fit the switch; Sort and the lessons button follow it */
+@media (max-width: 760px) {
+  #lu-kind .lw { display: none; }
+  #v-lineup .tabbar > .field { order: 2; }
+  #v-lineup .tabbar > #lu-start { order: 3; }
+  #v-lineup .tabbar { gap: 12px 16px; }
+}
+
+/* Unavailable choices stay readable */
+.seg button:disabled, .seg button.cant { color: var(--ink2) !important; text-decoration: line-through !important; text-decoration-color: var(--edge) !important; }
+.checks-row label.off { color: var(--ink2); cursor: not-allowed; }
+#sh-ao-note .quiet { min-height: 0; padding: 0; font-size: inherit; }
+
+/* Depth: picture on the left edge, controls right beside it */
+@media (min-width: 1100px) {
+  .dp-stage { grid-template-columns: min(calc(100vh - 230px), calc(100% - 408px)) 360px; justify-content: start; }
+  #dp-canvas { width: 100% !important; }
+  body.in-lesson .dp-stage { grid-template-columns: min(calc(100vh - 400px), calc(100% - 408px)) 360px; }
+}
+
+/* Lessons: Light can put the redshift slider first; lessons 4 and 5 drop the target switch on phones */
+.lt-side { display: flex; flex-direction: column; }
+@media (max-width: 1099px) { .lt-side { display: grid; } }
+body.lt-z-first .lt-side > div:nth-child(2) { order: -1; }
+body.lt-z-first .lt-side > div:nth-child(2) + div, body.lt-z-first .lt-side > div:first-child { margin-top: 0; }
+@media (min-width: 1100px) { body.lt-z-first .lt-side > div:first-child { margin-top: 34px; } }
+#lt-few { margin-top: 8px; }
+body.ls-air #v-sharpness .tabbar { display: none; }
+body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
+
+/* Challenges: straight dividers; only the current one is a filled box */
+.ch-list button { border-radius: 0 !important; }
+.ch-list [aria-pressed="true"] { border-radius: 8px !important; }
+.res-head { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
+.res-head h3 { margin: 0; }
+#ch-res .res-head { margin-top: 18px; }
+
+/* Less empty space before the closing sections */
+.notes.sec { margin-top: 72px !important; }
+@media (min-width: 861px) {
+  .lu-sum { grid-template-areas: "id figs" "id acts"; }
+  .lu-sum > .detail { grid-area: id; } .lu-sum > .figures { grid-area: figs; } .lu-sum > .row-acts { grid-area: acts; margin-top: 4px !important; }
+}
+.lu-sum > .row-acts { justify-content: flex-start; }
+@media (max-width: 860px) { .lu-sum > .row-acts { margin-top: 24px; } }
+
 </style>
 </head>
 <body>
@@ -882,7 +944,7 @@ body.in-lesson .view > .head { position: absolute !important; width: 1px; height
 <section class="view" id="v-lineup">
   <div class="head"><h1>Lineup, to scale</h1><p class="lede">Every mirror and dish drawn to one scale, beside a person.</p></div>
   <div class="tabbar">
-    <div class="tabs" id="lu-kind" role="group" aria-label="Which telescopes"><button data-v="large">Large mirrors<span class="ct"></span></button><button data-v="small">Small mirrors<span class="ct"></span></button><button data-v="radio">Radio dishes<span class="ct"></span></button></div>
+    <div class="tabs" id="lu-kind" role="group" aria-label="Which telescopes"><button data-v="large">Large<span class="lw"> mirrors</span><span class="ct"></span></button><button data-v="small">Small<span class="lw"> mirrors</span><span class="ct"></span></button><button data-v="radio">Radio<span class="lw"> dishes</span><span class="ct"></span></button></div>
     <label class="field row"><span>Sort</span><select id="lu-sort"><option value="size">Size</option><option value="year">First light</option></select></label>
     <button class="primary" id="lu-start" data-lessons>Start the lessons</button>
   </div>
@@ -911,7 +973,7 @@ body.in-lesson .view > .head { position: absolute !important; width: 1px; height
       <div><label class="field"><span>Wavelength</span><span class="slider"><input type="range" id="sh-lam" min="0" max="1000" step="1"><b id="sh-lam-v"></b></span></label>
       <div class="seg wrap" id="sh-lamp" role="group" aria-label="Wavelength presets"></div><p class="seg-note" id="sh-lamp-note" hidden></p></div>
       <div><label class="field" id="sh-sep-row"><span>Gap between the stars</span><span class="slider"><input type="range" id="sh-sep" min="0" max="1000" step="1"><b id="sh-sep-v"></b></span></label>
-      <div class="checks-row"><label><input type="checkbox" id="sh-air">Air</label><label><input type="checkbox" id="sh-ao">Adaptive optics</label></div></div>
+      <div class="checks-row"><label><input type="checkbox" id="sh-air">Air</label><label><input type="checkbox" id="sh-ao">Adaptive optics</label></div><p class="seg-note" id="sh-ao-note" hidden></p></div>
     </div>
     <div id="sh-read" class="readout"></div>
     <p class="units-hint"><button class="quiet" data-units>What these units mean</button></p>
@@ -962,7 +1024,7 @@ body.in-lesson .view > .head { position: absolute !important; width: 1px; height
 <section class="view" id="v-light" hidden>
   <div class="head"><h1>Light, and the air</h1><p class="lede">What each telescope catches, and how far down each kind of light gets.</p></div>
   <div class="lt-stage">
-  <div class="fig" id="lt-fig"></div>
+  <div><div class="fig" id="lt-fig"></div><p class="note" id="lt-few" hidden></p></div>
   <div class="lt-side">
     <div>
       <h2 class="sh">Hotter is shorter</h2>
@@ -998,7 +1060,7 @@ body.in-lesson .view > .head { position: absolute !important; width: 1px; height
 </section>
 </main>
 
-<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v2.2, updated 31 Dec 2026</span></footer>
+<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v2.3, updated 31 Dec 2026</span></footer>
 
 <script>
 /* Telescope Atlas data. Figures as of 5 December 2026.
@@ -1880,7 +1942,7 @@ function drawLineup() {
   const total = s => slots(s).reduce((a, b) => a + b, 0) + (narrow ? 36 : 90);
   const maxTall = Math.max(...list.map(tallness));
   const boxTop = box.getBoundingClientRect().top + scrollY;
-  let plotH = narrow ? 200 : clamp(innerHeight - boxTop - 270, 220, innerWidth >= 1600 ? 600 : 480) - top - bottom;
+  let plotH = narrow ? 200 : clamp(innerHeight - boxTop - 270, innerHeight < 800 ? 150 : 220, innerWidth >= 1600 ? 600 : 480) - top - bottom;
   let s = narrow ? (bw * 0.9) / maxTall : plotH / maxTall;
   const floorS = (narrow ? (need <= bw ? 60 : 110) : 100) / maxTall; // the tallest one is never drawn shorter than this
   if (total(s) > bw) { let lo = floorS, hi = s; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (total(m) <= bw) lo = m; else hi = m; } s = Math.max(lo, floorS); }
@@ -2027,18 +2089,18 @@ function drawDetail() {
       <h2>${esc(t.name)}</h2>
       <div class="meta">${pill(t)}<span class="mk">${esc(t.op)}</span></div>
       <p class="blurb">${esc(firstLine(t.diff))}</p>
-      <div class="row-acts"><button class="btn" data-go="cp">Compare ${esc(t.short)}</button><button class="btn" data-go="sh">Test its sharpness</button>${f ? '<button class="btn" data-go="fd">Show its field</button>' : ''}</div>
     </div>
       <div class="figures">
         ${factRow('Collecting area', t, x => x.area == null ? null : totalArea(x), t.area == null ? '– Dishes differ in size' : est(t, 'area') + fmtM2(totalArea(t)), 'max')}
         ${factRow('Sharpest detail', t, x => headline(x).fwhm, est(t, 'res') + fmtAngle(h.fwhm), 'min')}
         ${factRow(f ? `Field of view, ${fmtArea2(f.deg2)}` : 'Field of view', t, x => mainField(x) ? mainField(x).deg2 : null, f ? (f.est ? `<span class="est" title="${esc(f.est)}">≈</span> ` : '') + fmtMoons(f.deg2) : '– One small target at a time', 'max')}
       </div>
+      <div class="row-acts"><button class="btn" data-go="cp">Compare ${esc(t.short)}</button><button class="btn" data-go="sh">Test its sharpness</button>${f ? '<button class="btn" data-go="fd">Show its field</button>' : ''}</div>
     </div>
     <div class="panel">
       <p class="units-hint"><button class="quiet" data-units>What these units mean</button></p>
       <div class="minis">${field ? `<div><p class="mini-title">What it sees at once</p>${field}</div>` : ''}<div><p class="mini-title">The light it catches</p>${miniSpectrum(t)}</div></div>
-      <details class="more"><summary>More</summary>${firstLine(t.diff) !== t.diff ? `<p>${esc(t.diff)}</p>` : ''}<div class="facts text" style="margin-top:12px">${more.map(([k, v]) => wide(k, v)).join('')}</div></details>
+      <details class="more"><summary>More</summary><p class="${firstLine(t.diff) !== t.diff ? '' : 'short-only'}">${esc(t.diff)}</p><div class="facts text" style="margin-top:12px">${more.map(([k, v]) => wide(k, v)).join('')}</div></details>
     </div>`;
 }
 $('#lu-detail').addEventListener('click', e => {
@@ -2273,7 +2335,22 @@ function formulaFor(r) {
   return `${esc(t.short)}: ${d}; adaptive optics puts ${Math.round(q.strehl * 100)}% of the light in that core, on a ${fmtAngle(see)} haze from the air`;
 }
 const paintTarget = opts('sh-target', () => S.sh.target, v => { S.sh.target = v; if (v === 'bh') { S.sh.lam = 1.3e-3; if (!['eht'].includes(S.sh.b)) S.sh.b = 'eht'; S.sh.a = S.sh.a === 'eht' ? 'alma' : S.sh.a; } else if (S.sh.lam > 1e-4 && S.sh.lam === 1.3e-3 && v !== 'double') S.sh.lam = 5.5e-7; drawSharp(); });
-const paintAir = () => { $('#sh-air').checked = S.sh.air; }, paintAo = () => { $('#sh-ao').checked = S.sh.ao; };
+const paintAir = () => { $('#sh-air').checked = S.sh.air; };
+function paintAo() {
+  const ts = [byId[S.sh.a], byId[S.sh.b]], ground = ts.filter(t => t.plat !== 'space');
+  const withAo = ground.filter(t => t.ao), works = withAo.filter(t => S.sh.lam >= t.ao.minLambda);
+  const air = $('#sh-air'), ao = $('#sh-ao'), note = $('#sh-ao-note');
+  air.checked = S.sh.air; ao.checked = S.sh.ao;
+  air.disabled = !ground.length; ao.disabled = !ground.length || !S.sh.air || !works.length;
+  let msg = '';
+  if (!ground.length) msg = 'Both telescopes are in space, above the air.';
+  else if (!withAo.length) { msg = ground.length === 2 ? 'Neither telescope has adaptive optics.' : `${esc(ground[0].short)} has no adaptive optics.`; }
+  else if (!S.sh.air) msg = 'Adaptive optics only matters with the air on.';
+  else if (!works.length) { const lo = Math.min(...withAo.map(t => t.ao.minLambda)); msg = `Adaptive optics works from ${fmtLam(lo)} here, in infrared. <button class="quiet" id="sh-to-ir" data-l="${Math.max(lo, 2.2e-6)}">Switch to infrared</button>`; }
+  note.innerHTML = msg; note.hidden = !msg;
+  air.closest('label').classList.toggle('off', air.disabled); ao.closest('label').classList.toggle('off', ao.disabled);
+}
+$('#sh-ao-note').addEventListener('click', e => { const b = e.target.closest('#sh-to-ir'); if (b) { S.sh.lam = +b.dataset.l; drawSharp(); } });
 $('#sh-air').addEventListener('change', e => { S.sh.air = e.target.checked; drawSharp(); });
 $('#sh-ao').addEventListener('change', e => { S.sh.ao = e.target.checked; drawSharp(); });
 $('#sh-lam').addEventListener('input', e => { S.sh.lam = logVal(+e.target.value, LAM_LO, LAM_HI); drawSharp(); });
@@ -2433,7 +2510,8 @@ function drawField(hoverOnly) {
   }
   if (moonLabel) { ctx.font = '500 13px Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; const mw = ctx.measureText('Full Moon').width, my = cy + mr + 17; ctx.fillStyle = 'rgba(11,16,25,.82)'; ctx.fillRect(cx - mw / 2 - 4, my - 13, mw + 8, 18); ctx.fillStyle = 'rgba(225,230,238,.95)'; ctx.fillText('Full Moon', cx, my); }
   ctx.fillStyle = 'rgba(200,210,225,.6)'; ctx.font = '13px Inter, system-ui, sans-serif'; ctx.textAlign = 'right';
-  ctx.fillText('Andromeda and the Pleiades moved here for size', W - 12, H - 12);
+  const andIn = Math.abs(and.x * k) < W / 2 + 1.5 * k && Math.abs(and.y * k) < H / 2 + 1.5 * k, pleIn = 5.6 * k < W / 2 + 40 && 2.6 * k < H / 2 + 40;
+  if (!inside && (andIn || pleIn)) ctx.fillText(`${andIn && pleIn ? 'Andromeda and the Pleiades' : andIn ? 'Andromeda' : 'The Pleiades'} moved here for size`, W - 12, H - 12);
   $('#fd-zoom').value = zPos(S.fd.zoom);
   $('#fd-zoom-v').textContent = fmtAngle(S.fd.zoom * 3600);
   fills();
@@ -2655,9 +2733,11 @@ function drawLight() {
   const el = $('#lt-fig');
   onSize(el, () => {
     const W = Math.max(340, el.clientWidth), narrow = W < 640, L = narrow ? 64 : 84, R = 10;
-    const space = TELS.filter(t => t.plat === 'space').sort((a, b) => a.lam[0] - b.lam[0]);
-    const ground = TELS.filter(t => t.plat !== 'space').concat([byId.eye]).sort((a, b) => a.lam[0] - b.lam[0]);
-    const rowH = narrow ? 24 : 20, bandH = 30, airH = narrow ? 200 : 240;
+    const les = S.lesson >= 0 && LESSONS[S.lesson].v === 'light' ? LESSONS[S.lesson].only : null, keep = t => !les || les.includes(t.id);
+    const space = TELS.filter(t => t.plat === 'space' && keep(t)).sort((a, b) => a.lam[0] - b.lam[0]);
+    const ground = TELS.filter(t => t.plat !== 'space' && keep(t)).concat(les ? [] : [byId.eye]).sort((a, b) => a.lam[0] - b.lam[0]);
+    const rowH = narrow ? 24 : 20, bandH = 30, airH = les ? (narrow ? 130 : 170) : narrow ? 200 : 240;
+    $('#lt-few').hidden = !les; $('#lt-few').textContent = les ? `This lesson shows ${space.length + ground.length} of the telescopes. Close the lesson to see them all.` : '';
     const y0 = bandH + 14, ySpace = y0 + 18, yAir = ySpace + space.length * rowH + 24, yGround = yAir + airH + 38;
     const H = yGround + ground.length * rowH + 30;
     const X = l => lx(l, W, L, R);
@@ -2936,17 +3016,18 @@ function drawChallenges() {
         ${ok ? `<p class="insight">${esc(c.insight)}${others.length ? ` ${esc(others.join(' and '))} could too.` : ''}</p>` : ''}`;
     }
   }
+  const nextBtn = done[c.id] && S.ch.i < CH.length - 1 ? '<button class="primary" id="ch-next">Next challenge</button>' : '';
   const needs = judge(c, byId.eye).map(x => `<div><span>${esc(x.k)}</span><b>${esc(x.need)}</b></div>`).join('');
   $('#ch-main').innerHTML = `<h2>${esc(c.title)}</h2><p class="ch-need">${esc(c.goal)}</p>
     <div class="needs" aria-label="What the job needs">${needs}</div>
     <p class="pick-ask">Pick the telescope that can do this</p>
     <div class="legend">${legend(CH_TELS)}</div>
     <div class="picker" role="group" aria-label="Pick a telescope">${CH_TELS.map(t => `<button data-id="${t.id}" aria-pressed="${pick === t.id}" class="${triedHere[t.id] === 'ok' ? 'was-ok' : triedHere[t.id] ? 'was-no' : ''}">${dot(t)}${esc(t.short)}${triedHere[t.id] ? `<em class="${triedHere[t.id] === 'ok' ? 'tick-ok">✓' : 'tick-no" aria-label="tried">✗'}</em>` : ''}</button>`).join('')}<button data-id="none" aria-pressed="${pick === 'none'}">None can</button></div>
-    <div id="ch-res">${res || '<p class="ch-wait">Your answer, and what it can and can’t do, will show here.</p>'}</div>
-    ${done[c.id] && S.ch.i < CH.length - 1 ? '<div class="row-acts"><button class="primary" id="ch-next">Next</button></div>' : ''}`;
+    <div id="ch-res">${res ? res.replace(/<h3[^]*?<\/h3>/, m => `<div class="res-head">${m}${nextBtn}</div>`) : '<p class="ch-wait">Your answer, and what it can and can’t do, will show here.</p>'}</div>
+    ${!res && nextBtn ? `<div class="row-acts">${nextBtn}</div>` : ''}`;
   if (pick && pick !== 'none' && c.scene) renderSceneOn($('#ch-canvas'), byId[pick], c.scene, c.needs.sharp.lam);
 }
-$('#ch-list').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; S.ch.i = +b.dataset.i; S.ch.pick = null; drawChallenges(); });
+$('#ch-list').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; S.ch.i = +b.dataset.i; S.ch.pick = null; drawChallenges(); if (innerWidth <= 860) { const h = $('#ch-main h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); scrollTo({ top: h.getBoundingClientRect().top + scrollY - 16 - (document.body.classList.contains('in-lesson') ? $('#brief').offsetHeight : 0), behavior: 'smooth' }); } } });
 $('#ch-main').addEventListener('click', e => {
   const b = e.target.closest('button[data-id]');
   if (b) {
@@ -2985,11 +3066,11 @@ const LESSONS = [
   { v: 'compare', more: true, title: 'Survey speed: area times field', set() { S.cp.picks = innerWidth < 600 ? ['rubin', 'keck'] : ['hubble', 'euclid', 'rubin', 'keck']; },
     text: () => `Mapping the sky takes a big mirror and a wide field together. Rubin is about ${sig(surveySpeed(byId.rubin) / surveySpeed(byId.keck), 2)} times faster than Keck.` },
   { v: 'light', title: 'Different light, different universe', set() { S.lt.temp = 20; S.lt.z = 0; },
-    text: () => `Hotter things glow in shorter light. Cold dust at 20 K peaks at ${fmtLam(O.wienPeak(20))}, which the air blocks. ALMA catches the longer-wave side of the same glow. Try the others.`, scroll: '#lt-temp' },
+    text: () => `Hotter things glow in shorter light. Cold dust at 20 K peaks at ${fmtLam(O.wienPeak(20))}, which the air blocks. ALMA catches the longer-wave side of the same glow. Try the others.`, scroll: '#lt-fig', only: ['hubble', 'jwst', 'planck', 'keck', 'alma', 'vla'] },
   { v: 'light', title: 'Why some telescopes must be in space', set() { S.lt.temp = 5e7; S.lt.hi = 'chandra'; },
-    text: () => 'The grey shape is where the air stops light. X-rays never reach the ground, so Chandra has to fly.', scroll: '#lt-fig' },
+    text: () => 'The grey shape is where the air stops light. X-rays never reach the ground, so Chandra has to fly.', scroll: '#lt-fig', only: ['fermi', 'chandra', 'hubble', 'keck', 'vla'] },
   { v: 'light', title: 'Seeing far means seeing red', set() { S.lt.z = 14.44; S.lt.temp = 5772; },
-    text: () => `The expanding universe stretches light on its way here. From this galaxy, green light arrives at ${fmtLam(O.observed(5e-7, 14.44))}, so it takes an infrared telescope.`, scroll: '#lt-z' },
+    text: () => `The expanding universe stretches light on its way here. From this galaxy, green light arrives at ${fmtLam(O.observed(5e-7, 14.44))}, so it takes an infrared telescope.`, scroll: '#lt-fig', zFirst: true, only: ['hubble', 'jwst', 'roman', 'keck', 'elt'] },
   { v: 'challenges', title: 'Choosing the right telescope', set() { S.ch.i = 0; S.ch.pick = null; },
     text: () => 'Pick a telescope. A wrong one shows where it falls short.' }
 ];
@@ -2998,13 +3079,20 @@ function applyLesson(i) {
   l.set && l.set();
   renderBrief();
   if (S.view === l.v) show(l.v); else go(l.v);
-  setTimeout(() => { if (l.scroll) $(l.scroll).scrollIntoView({ behavior: 'smooth', block: 'center' }); else scrollTo({ top: 0, behavior: 'smooth' }); }, 80);
+  // a lesson's picture starts just under the lesson panel; on laptops the controls sit beside it, so the page stays at the top
+  setTimeout(() => { const el = l.scroll && innerWidth < 1100 && $(l.scroll); scrollTo({ top: el ? Math.max(0, el.getBoundingClientRect().top + scrollY - $('#brief').offsetHeight - 12) : 0, behavior: 'smooth' }); }, 80);
 }
 function renderBrief() {
   const b = $('#brief');
-  if (S.lesson < 0) { b.hidden = true; document.body.classList.remove('in-lesson'); return; }
+  if (S.lesson < 0) { b.hidden = true; document.body.classList.remove('in-lesson', 'lt-z-first', 'ls-air'); const cr = $('#v-sharpness .checks-row'), home = $('#sh-sep-row').parentElement; if (cr.parentElement !== home) home.append(cr, $('#sh-ao-note')); if (S.view === 'light') drawLight(); return; }
   const l = LESSONS[S.lesson], away = S.view !== l.v;
   b.hidden = false; b.classList.toggle('away', away); document.body.classList.toggle('in-lesson', !away);
+  document.body.classList.toggle('lt-z-first', !away && !!l.zFirst);
+  // lessons 4 and 5 ask for a checkbox: on phones it moves up under the pictures
+  const cr = $('#v-sharpness .checks-row'), home = $('#sh-sep-row').parentElement, airLesson = !away && (S.lesson === 3 || S.lesson === 4) && innerWidth < 1100;
+  document.body.classList.toggle('ls-air', airLesson);
+  if (airLesson && cr.parentElement === home) $('#v-sharpness .panes').after(cr, $('#sh-ao-note'));
+  if (!airLesson && cr.parentElement !== home) home.append(cr, $('#sh-ao-note'));
   $('#brief-count').textContent = `Lesson ${S.lesson + 1} of ${LESSONS.length}`;
   $('#brief-title').textContent = l.title;
   $('#brief-text').textContent = l.text();
