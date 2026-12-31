@@ -1,9 +1,11 @@
 /* ---------- field: footprints at true scale ---------- */
 const FIELD_TELS = TELS.filter(t => mainField(t));
 const ZOOM_HI = 130; // widest picture, in degrees
-const fieldW = f => Math.max(f.w ? (f.shape === 'pair' ? 2 * f.w + f.gap : f.w) : 0, f.h || 0, f.d || 0, f.shape === 'tess' ? 96 : 0) || Math.sqrt(f.deg2);
+// The span an outline needs across the picture: its width, or its height scaled by the picture's shape
+const fdAspect = () => { const w = $('#fd-sky').clientWidth || 1100; return w < 600 ? 0.9 : 42 / 72; };
+const fieldW = f => { const w = f.shape === 'pair' ? 2 * f.w + f.gap : f.shape === 'tess' ? 24 : (f.w || f.d || Math.sqrt(f.deg2)), h = f.shape === 'tess' ? 96 : (f.h || f.d || Math.sqrt(f.deg2)); return Math.max(w, h / fdAspect()); };
 // The closest zoom: the smallest outline switched on fills most of the picture
-function zoomLo() { const ws = S.fd.picks.map(id => byId[id]).filter(Boolean).map(t => fieldW(mainField(t))); return ws.length ? Math.min(...ws) * 1.25 : 0.05; }
+function zoomLo() { const ws = S.fd.picks.map(id => byId[id]).filter(Boolean).map(t => fieldW(mainField(t))); return ws.length ? Math.min(...ws) * 1.3 : 0.05; }
 const zPos = z => 1000 - logPos(z, zoomLo(), ZOOM_HI), zVal = p => logVal(1000 - p, zoomLo(), ZOOM_HI);
 // Outline colours: each telescope's type of light, lifted so it shows on the night sky
 const SKY_TINT = {};
@@ -30,7 +32,7 @@ $('#fd-picks').addEventListener('click', e => {
 for (const [ev, on] of [['pointerover', true], ['focusin', true], ['pointerout', false], ['focusout', false]])
   $('#fd-picks').addEventListener(ev, e => { const b = e.target.closest('button[data-id]'); const id = on && b && S.fd.picks.includes(b.dataset.id) ? b.dataset.id : null; if (id !== (S.fd.hi || null)) { S.fd.hi = id; drawField(true); } });
 $('#fd-clear').addEventListener('click', () => { S.fd.picks = []; S.fd.hi = null; drawField(); });
-function fitZoom(id) { return clamp(fieldW(mainField(byId[id])) * 1.6, zoomLo(), ZOOM_HI); }
+function fitZoom(id) { return clamp(fieldW(mainField(byId[id])) * 1.4, zoomLo(), ZOOM_HI); }
 // Decorative, fixed background stars (screen space).
 const BG_STARS = (() => { const r = rng(3), a = []; for (let i = 0; i < 140; i++) a.push([r(), r(), r()]); return a; })();
 let fdLabels = [];
@@ -38,7 +40,7 @@ function drawField(hoverOnly) {
   if (!hoverOnly) fieldPicker();
   S.fd.zoom = clamp(S.fd.zoom, zoomLo(), ZOOM_HI);
   if (S.fd.zoomTo) { S.fd.zoom = fitZoom(S.fd.zoomTo); S.fd.zoomTo = null; }
-  const cv = $('#fd-sky'), W = clamp(cv.clientWidth || 1100, 300, 1100), H = W * (W < 600 ? 0.9 : 42 / 72); // taller on a phone
+  const cv = $('#fd-sky'), W = clamp(cv.clientWidth || 1100, 300, 1600), H = W * (W < 600 ? 0.9 : 42 / 72); // taller on a phone
   cv.style.aspectRatio = `${W} / ${H}`;
   cv.width = W * 2; cv.height = H * 2;
   const ctx = cv.getContext('2d'); ctx.setTransform(2, 0, 0, 2, 0, 0);
@@ -55,9 +57,9 @@ function drawField(hoverOnly) {
   // the Moon at true size
   const mr = O.MOON_DIAM_DEG / 2 * k;
   const inside = mr > Math.hypot(W, H) / 2; // zoomed in so far that the picture is all Moon
-  ctx.fillStyle = inside ? 'rgba(205,208,214,.16)' : mr > W / 2 ? 'rgba(205,208,214,.3)' : 'rgba(205,208,214,.9)'; ctx.beginPath(); ctx.arc(cx, cy, Math.max(mr, 1.2), 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = inside ? 'rgba(205,208,214,.16)' : mr > 120 ? 'rgba(205,208,214,.3)' : 'rgba(205,208,214,.9)'; // a large Moon steps back so outlines on it stay clear ctx.beginPath(); ctx.arc(cx, cy, Math.max(mr, 1.2), 0, Math.PI * 2); ctx.fill();
   if (inside) { ctx.font = '12px Inter, system-ui, sans-serif'; ctx.fillStyle = 'rgba(200,210,225,.7)'; ctx.textAlign = 'left'; ctx.fillText('This whole picture is inside the full Moon', 12, H - 12); }
-  if (mr > 30 && mr < W / 2) { const r = rng(5); ctx.fillStyle = 'rgba(150,154,162,.55)'; for (let i = 0; i < 14; i++) { const a = r() * 6.28, d = r() * 0.8 * mr, s = (0.05 + r() * 0.16) * mr; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, s, 0, Math.PI * 2); ctx.fill(); } }
+  if (mr > 30 && mr <= 120) { const r = rng(5); ctx.fillStyle = 'rgba(150,154,162,.55)'; for (let i = 0; i < 14; i++) { const a = r() * 6.28, d = r() * 0.8 * mr, s = (0.05 + r() * 0.16) * mr; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, s, 0, Math.PI * 2); ctx.fill(); } }
   ctx.font = '500 13px Inter, system-ui, sans-serif'; ctx.fillStyle = 'rgba(220,228,240,.9)'; ctx.textAlign = 'left';
   const moonLabel = mr > 8 && mr < 400;
   if (1.6 * k > 20 && 1.6 * k < 900) ctx.fillText('Andromeda Galaxy', cx + and.x * k - 1.2 * k, cy + and.y * k + 0.95 * k);
@@ -77,10 +79,10 @@ function drawField(hoverOnly) {
     ctx.strokeStyle = skyColour(p.t); ctx.lineWidth = S.fd.hi === p.t.id ? 2.6 : 1.6;
     if (tiny) { ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(cx, cy, 8 + p.i * 3, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
     else {
-      const svg = footprint(p.f, 0, 0, 1, '#000', 1);
+      const svg = footprint(p.f, 0, 0, 1e5, '#000', 1); // drawn large, then scaled back, so tiny fields keep their precision
       const re = /<(rect|circle) ([^>]*)\/>/g; let m;
       while ((m = re.exec(svg))) {
-        const a = Object.fromEntries([...m[2].matchAll(/([\w-]+)="([^"]*)"/g)].map(x => [x[1], parseFloat(x[2])]));
+        const a = Object.fromEntries([...m[2].matchAll(/([\w-]+)="([^"]*)"/g)].map(x => [x[1], parseFloat(x[2]) / 1e5]));
         ctx.beginPath();
         if (m[1] === 'rect') ctx.rect(cx + a.x * k, cy + a.y * k, a.width * k, a.height * k);
         else ctx.arc(cx + a.cx * k, cy + a.cy * k, Math.max(a.r * k, 0.5), 0, Math.PI * 2);
@@ -112,12 +114,12 @@ function drawField(hoverOnly) {
   ctx.fillStyle = 'rgba(200,210,225,.6)'; ctx.font = '12px Inter, system-ui, sans-serif'; ctx.textAlign = 'right';
   ctx.fillText('Andromeda and the Pleiades moved here for size', W - 12, H - 12);
   $('#fd-zoom').value = zPos(S.fd.zoom);
-  $('#fd-zoom-v').textContent = fmtAngle(S.fd.zoom * 3600) + ' across';
+  $('#fd-zoom-v').textContent = fmtAngle(S.fd.zoom * 3600);
   fills();
 }
 $('#fd-zoom').addEventListener('input', e => { S.fd.zoom = zVal(+e.target.value); drawField(); });
 // A label on the sky fits its telescope's outline
-const fdHit = e => { const r = $('#fd-sky').getBoundingClientRect(), W = clamp($('#fd-sky').clientWidth || 1100, 300, 1100), k = W / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k; return fdLabels.find(l => x >= l.x && x <= l.x + l.w && y >= l.y && y <= l.y + l.h); };
+const fdHit = e => { const r = $('#fd-sky').getBoundingClientRect(), W = clamp($('#fd-sky').clientWidth || 1100, 300, 1600), k = W / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k; return fdLabels.find(l => x >= l.x && x <= l.x + l.w && y >= l.y && y <= l.y + l.h); };
 $('#fd-sky').addEventListener('click', e => { const l = fdHit(e); if (l) { S.fd.zoom = fitZoom(l.id); drawField(); } });
 $('#fd-sky').addEventListener('pointermove', e => { $('#fd-sky').style.cursor = fdHit(e) ? 'pointer' : ''; });
 
@@ -148,8 +150,8 @@ function drawPix() {
     const span = Math.max(side, moon) * 1.15, k = Math.min(W, H) / span;
     const cx = W / 2, cy = H / 2, s = side * k;
     let g = `<rect width="${W}" height="${H}" fill="var(--sky)"/><circle cx="${cx}" cy="${cy}" r="${Math.max(moon / 2 * k, 0.8)}" fill="#c9ccd3" fill-opacity=".85"/>`;
-    g += `<rect x="${cx - s / 2}" y="${cy - s / 2}" width="${Math.max(s, 1)}" height="${Math.max(s, 1)}" fill="none" stroke="var(--mark)" stroke-width="1.8"/>`;
-    if (s > 40) { const n = 8; for (let i = 1; i < n; i++) g += `<line x1="${cx - s / 2 + s * i / n}" y1="${cy - s / 2}" x2="${cx - s / 2 + s * i / n}" y2="${cy + s / 2}" stroke="var(--mark)" stroke-opacity=".25"/><line x1="${cx - s / 2}" y1="${cy - s / 2 + s * i / n}" x2="${cx + s / 2}" y2="${cy - s / 2 + s * i / n}" stroke="var(--mark)" stroke-opacity=".25"/>`; }
+    g += `<rect x="${cx - s / 2}" y="${cy - s / 2}" width="${Math.max(s, 1)}" height="${Math.max(s, 1)}" fill="none" stroke="${skyColour(t)}" stroke-width="1.8"/>`;
+    if (s > 40) { const n = 8; for (let i = 1; i < n; i++) g += `<line x1="${cx - s / 2 + s * i / n}" y1="${cy - s / 2}" x2="${cx - s / 2 + s * i / n}" y2="${cy + s / 2}" stroke="${skyColour(t)}" stroke-opacity=".25"/><line x1="${cx - s / 2}" y1="${cy - s / 2 + s * i / n}" x2="${cx + s / 2}" y2="${cy - s / 2 + s * i / n}" stroke="${skyColour(t)}" stroke-opacity=".25"/>`; }
     el.innerHTML = svgEl(W, H, g);
   });
 }

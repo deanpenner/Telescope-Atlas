@@ -51,6 +51,11 @@ function fmtArea2(deg2) {
   if (am >= 0.5) return sig(am, 2) + ' arcmin²';
   return sig(am * 3600, 2) + ' arcsec²';
 }
+function fmtAreaIn(deg2, u) {
+  if (u === 'deg') return sig(deg2, 3) + ' deg²';
+  if (u === 'arcmin') return sig(deg2 * 3600, 3) + ' arcmin²';
+  return sig(deg2 * 3600 * 3600, 2) + ' arcsec²';
+}
 function fmtLam(m) {
   if (m < 1e-9) return sig(m * 1e12, 2) + ' pm';
   if (m < 1e-6) return sig(m * 1e9, 3) + ' nm';
@@ -146,6 +151,8 @@ const logVal = (p, lo, hi) => lo * Math.pow(hi / lo, p / 1000);
 
 /* units */
 const paintUnits = opts('units', () => S.units, v => { S.units = v; shared.set('units', v); $('.menu').open = false; show(S.view); });
+document.addEventListener('keydown', e => { const m = $('.menu'); if (e.key === 'Escape' && m.open) { m.open = false; $('summary', m).focus(); } });
+addEventListener('scroll', () => $('.bar').classList.toggle('scrolled', scrollY > 8), { passive: true });
 document.addEventListener('click', e => { const m = $('.menu'); if (e.target.closest('[data-units]')) { e.stopPropagation(); m.open = true; scrollTo({ top: 0, behavior: 'smooth' }); return; } if (m.open && !m.contains(e.target)) m.open = false; });
 const STCLS = { operating: 'active', building: 'dev', commissioning: 'dev', retired: 'retired' };
 const pill = t => `<span class="status st-${STCLS[t.status]}"><i></i>${esc(statusWord(t))}</span>`;

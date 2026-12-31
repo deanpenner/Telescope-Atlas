@@ -121,14 +121,16 @@ function drawLineup() {
   const box = $('#lu-scroll'), bw = box.clientWidth; if (!bw) return;
   const kind = KINDS[S.lu.kind], list = sortRow(kind.list()), narrow = bw < 720;
   // The row always tries to fit the column. If even the smallest slots will not fit, it scrolls, with a faded edge.
-  const gap = narrow ? 4 : 16, minSlot = narrow ? 40 : 70;
+  const fitSlot = narrow ? 30 : 70, gapFit = narrow ? 2 : 16;
+  const need = list.length * (fitSlot + gapFit) + (narrow ? 36 : 90);
+  const gap = need <= bw ? gapFit : narrow ? 4 : 16, minSlot = need <= bw ? fitSlot : narrow ? 40 : 70;
   const top = 16, bottom = narrow ? 92 : 56;
   const slots = s => list.map(t => Math.max(minSlot, t.shape.t === 'globe' ? (narrow ? 34 : 60) : extent(t) * s) + gap);
   const total = s => slots(s).reduce((a, b) => a + b, 0) + (narrow ? 36 : 90);
   const maxTall = Math.max(...list.map(tallness));
-  let plotH = clamp(innerHeight * 0.52, 360, 500) - top - bottom;
+  let plotH = (innerWidth >= 1600 ? clamp(innerHeight * 0.6, 360, 640) : clamp(innerHeight * 0.5, 340, 500)) - top - bottom;
   let s = narrow ? (bw * 0.9) / maxTall : plotH / maxTall;
-  const floorS = (narrow ? 110 : 100) / maxTall; // the tallest one is never drawn shorter than this
+  const floorS = (narrow ? (need <= bw ? 60 : 110) : 100) / maxTall; // the tallest one is never drawn shorter than this
   if (total(s) > bw) { let lo = floorS, hi = s; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (total(m) <= bw) lo = m; else hi = m; } s = Math.max(lo, floorS); }
   const scrolls = total(s) > bw + 1;
   plotH = Math.max(narrow ? 100 : 140, maxTall * s) + 6;
@@ -152,13 +154,15 @@ function drawLineup() {
     x += sl[i];
   });
   const px = scrolls ? (narrow ? 18 : 45) : x + (narrow ? 18 : 45);
-  items += person(px, y0, s) + txt(px, y0 + 24, narrow ? '' : 'A person', { a: 'middle', fs: 13, fill: 'var(--muted)' });
+  items += person(px, y0, s) + txt(px, y0 + 24 + (narrow && list.length % 2 ? 36 : 0), narrow ? 'Person' : 'A person', { a: 'middle', fs: narrow ? 11 : 13, fill: 'var(--muted)' });
   box.innerHTML = `<svg width="${W}" height="${H}" class="lu-dim" role="img" aria-label="Mirrors and dishes drawn to one scale, with a person for size">${g}<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--faint)" stroke-width="1.5"/>${items}</svg>`;
   const u = S.units === 'us' ? 3.28084 : 1; let ax = '';
   for (let m = 0; m <= maxM + 1e-6; m += step) ax += txt(narrow ? 26 : 38, y0 - m * s + 4, sig(m * u, m * u >= 100 ? 3 : 2), { a: 'end', fs: 12, fill: 'var(--muted)' });
   $('#lu-axis').innerHTML = `<svg width="${narrow ? 32 : 44}" height="${H}" aria-hidden="true">${ax}${txt(narrow ? 26 : 38, y0 + 24, u === 1 ? 'm' : 'ft', { a: 'end', fs: 12, fill: 'var(--muted)' })}</svg>`;
   $('.lineup .scrollhint')?.remove();
   box.parentElement.classList.toggle('fade-r', scrolls);
+  // a scrolling row keeps the chosen telescope in sight
+  if (scrolls) { const on = $('.lu-item.on', box); if (on) { const r = on.getBBox(); box.scrollLeft = clamp(r.x + r.width / 2 - bw / 2, 0, W - bw); } }
   $('#lu-scroll').setAttribute('aria-label', narrow ? 'Telescope lineup' : 'Telescope lineup, scrolls sideways when it is wider than the page');
 }
 function legend(list) {
@@ -252,7 +256,7 @@ function factRow(label, t, val, text, better, ends) {
   const all = TELS.concat(TELS.includes(t) ? [] : [t]).map(val).filter(x => x != null), sgn = better === 'min' ? -1 : 1;
   const l = all.map(x => sgn * Math.log10(x)), lo = Math.min(...l), hi = Math.max(...l), at = x => ((sgn * Math.log10(x) - lo) / (hi - lo) * 100).toFixed(1) + '%';
   const rank = all.filter(x => sgn * x > sgn * v).length + 1, ord = rank + (rank > 3 && rank < 21 ? 'th' : ['th', 'st', 'nd', 'rd'][rank % 10] || 'th');
-  return `<div class="fact"><span>${label}</span><b>${text}</b><div class="strip-ends" aria-hidden="true"><span>${ends[0]}</span><span>${ends[1]}</span></div><div class="strip" title="Every telescope on a stepped scale, each tick one telescope">${all.map(x => `<i style="left:${at(x)}"></i>`).join('')}<b style="left:${at(v)}"></b></div><small>${ord} of ${all.length}</small></div>`;
+  return `<div class="fact"><span>${label}</span><b>${text}</b>${ends ? `<div class="strip-ends" aria-hidden="true"><span>${ends ? ends[0] : ''}</span><span>${ends ? ends[1] : ''}</span></div>` : ''}<div class="strip" title="Every telescope on a stepped scale, each tick one telescope">${all.map(x => `<i style="left:${at(x)}"></i>`).join('')}<b style="left:${at(v)}"></b></div><small>${ord} of ${all.length}</small></div>`;
 }
 const firstLine = s => { const m = s.match(/^.*?[.:;](?= )/); return m && m[0].length > 28 ? m[0].replace(/[:;]$/, '.') : s; };
 function drawDetail() {
@@ -269,13 +273,13 @@ function drawDetail() {
       <h2>${esc(t.name)}</h2>
       <div class="meta">${pill(t)}<span class="mk">${esc(t.op)}</span></div>
       <p class="blurb">${esc(firstLine(t.diff))}</p>
-      <div class="row-acts"><button class="btn" data-go="cp">Compare</button><button class="btn" data-go="sh">Sharpness</button>${f ? '<button class="btn" data-go="fd">Field</button>' : ''}</div>
+      <div class="row-acts"><button class="btn" data-go="cp">Compare ${esc(t.short)}</button><button class="btn" data-go="sh">Test its sharpness</button>${f ? '<button class="btn" data-go="fd">Show its field</button>' : ''}</div>
     </div>
     <div class="panel">
       <div class="figures">
-        ${factRow('Collecting area', t, x => x.area == null ? null : totalArea(x), t.area == null ? '– Dishes differ in size' : est(t, 'area') + fmtM2(totalArea(t)), 'max', ['Smaller', 'Larger'])}
+        ${factRow('Collecting area', t, x => x.area == null ? null : totalArea(x), t.area == null ? '– Dishes differ in size' : est(t, 'area') + fmtM2(totalArea(t)), 'max')}
         ${factRow('Sharpest detail', t, x => headline(x).fwhm, est(t, 'res') + fmtAngle(h.fwhm), 'min', ['Blurrier', 'Sharper'])}
-        ${factRow('Field of view', t, x => mainField(x) ? mainField(x).deg2 : null, f ? (f.est ? `<span class="est" title="${esc(f.est)}">≈</span> ` : '') + fmtArea2(f.deg2) : '– One small target at a time', 'max', ['Narrower', 'Wider'])}
+        ${factRow('Field of view', t, x => mainField(x) ? mainField(x).deg2 : null, f ? (f.est ? `<span class="est" title="${esc(f.est)}">≈</span> ` : '') + fmtArea2(f.deg2) : '– One small target at a time', 'max')}
       </div>
       <p class="units-hint"><button class="quiet" data-units>What these units mean</button></p>
       <div class="minis">${field ? `<div><p class="mini-title">What it sees at once</p>${field}</div>` : ''}<div><p class="mini-title">The light it catches</p>${miniSpectrum(t)}</div></div>
@@ -293,6 +297,7 @@ RENDER.lineup = () => {
   if (!KINDS[S.lu.kind].list().some(t => t.id === S.lu.sel)) S.lu.kind = kindOf(byId[S.lu.sel]);
   paintKind(); $('#lu-sort').value = S.lu.sort; $('#lu-legend').innerHTML = legend(KINDS[S.lu.kind].list());
   $('#lu-note').textContent = S.lu.kind === 'radio' ? 'At this scale a person is too small to see. The Event Horizon Telescope links dishes across the Earth, so it is drawn as a symbol.' : '';
+  $('#lu-start').hidden = S.lesson >= 0;
   const n = store.get('lesson', 0); $('#lu-start').textContent = n > 0 ? `Resume lesson ${n + 1}` : 'Start the lessons';
   onSize($('#lu-scroll'), drawLineup); drawDetail();
 };

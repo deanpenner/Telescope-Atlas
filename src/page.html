@@ -45,11 +45,12 @@
 
 <main>
 <section class="view" id="v-lineup">
-  <div class="head"><h1>Telescopes to scale</h1><p class="lede">Every mirror and dish drawn to one scale, beside a person.</p><button class="primary" id="lu-start" data-lessons>Start the lessons</button></div>
+  <div class="head"><h1>Lineup, to scale</h1><p class="lede">Every mirror and dish drawn to one scale, beside a person.</p><button class="primary" id="lu-start" data-lessons>Start the lessons</button></div>
   <div class="tabbar">
     <div class="tabs" id="lu-kind" role="group" aria-label="Which telescopes"><button data-v="large">Large mirrors<span class="ct"></span></button><button data-v="small">Small mirrors<span class="ct"></span></button><button data-v="radio">Radio dishes<span class="ct"></span></button></div>
     <label class="field row"><span>Sort</span><select id="lu-sort"><option value="size">Size</option><option value="year">First light</option></select></label>
   </div>
+  <p class="lu-prompt">Select a telescope to see its figures</p>
   <div class="stage-wrap lineup">
     <div style="display:flex"><div id="lu-axis" style="flex:none"></div><div class="scroller" id="lu-scroll" tabindex="0" aria-label="Telescope lineup, scrolls sideways"></div></div>
   </div>
@@ -58,7 +59,7 @@
 </section>
 
 <section class="view" id="v-compare" hidden>
-  <div class="head"><h1>Side by side</h1><p class="lede">Up to four telescopes. The best in each row is in black.</p><select id="cmp-add" aria-label="Add a telescope"></select></div>
+  <div class="head"><h1>Compare telescopes</h1><p class="lede">Up to four telescopes. The best in each row is in black.</p><select id="cmp-add" aria-label="Add a telescope"></select></div>
   <div class="table-wrap"><div class="ctable" id="cmp-table"><div class="crow chosen" id="cmp-picks"></div><div class="crow pic"><span></span><div class="cmp-fig" id="cmp-fig"></div></div><div id="cmp-rows"></div></div></div>
   <div class="sec"><h2 class="sh">Sharp or wide, never both</h2><p class="take">Each dot is one telescope. None sits in the top left corner.</p><div class="fig" id="cp-scatter"></div><div class="legend lkey" style="margin-top:10px"></div></div>
 </section>
@@ -73,7 +74,7 @@
     </div>
     <div class="dials">
       <div><label class="field"><span>Wavelength</span><span class="slider"><input type="range" id="sh-lam" min="0" max="1000" step="1"><b id="sh-lam-v"></b></span></label>
-      <div class="seg wrap" id="sh-lamp" role="group" aria-label="Wavelength presets"></div></div>
+      <div class="seg wrap" id="sh-lamp" role="group" aria-label="Wavelength presets"></div><p class="seg-note" id="sh-lamp-note" hidden></p></div>
       <div><label class="field" id="sh-sep-row"><span>Gap between the stars</span><span class="slider"><input type="range" id="sh-sep" min="0" max="1000" step="1"><b id="sh-sep-v"></b></span></label>
       <div class="checks-row"><label><input type="checkbox" id="sh-air">Air</label><label><input type="checkbox" id="sh-ao">Adaptive optics</label></div></div>
     </div>
@@ -87,9 +88,9 @@
   <div class="head"><h1>Field of view</h1><p class="lede">How much sky each camera takes in, drawn against the full Moon.</p></div>
   <div class="stage">
     <canvas id="fd-sky" width="720" height="520" role="img" aria-label="Telescope fields of view drawn against the full Moon" style="aspect-ratio:72/42"></canvas>
-    <div class="under"><label class="field"><span>Zoom</span><span class="slider"><input type="range" id="fd-zoom" min="0" max="1000" step="1" aria-label="Zoom, right is closer"><b id="fd-zoom-v"></b></span></label><div class="ends"><span>Wider</span><span>Closer</span></div></div>
+    <div class="side"><div class="under"><label class="field"><span>Zoom: picture width</span><span class="slider"><input type="range" id="fd-zoom" min="0" max="1000" step="1" aria-label="Zoom, right is closer"><b id="fd-zoom-v"></b></span></label><div class="ends"><span>Wider</span><span>Closer</span></div></div>
+    <div class="group"><h2 class="sh">Outlines to show</h2><div class="flist" id="fd-picks" role="group" aria-label="Outlines to show"></div><div class="flist-foot"><div class="legend lkey"></div><button class="quiet" id="fd-clear">Clear all</button></div></div></div>
   </div>
-  <div class="group"><h2 class="sh">Outlines to show</h2><div class="flist" id="fd-picks" role="group" aria-label="Outlines to show"></div><div class="flist-foot"><div class="legend lkey"></div><button class="quiet" id="fd-clear">Clear all</button></div></div>
   <div class="sec">
     <h2 class="sh">Wide or sharp</h2><p class="take">One camera, bigger or smaller pixels: more sky or more detail, never both.</p>
     <div class="cbar"><label class="field row"><span>Camera</span><select id="px-cam"></select></label><label class="field row grow"><span>Sky per pixel</span><span class="slider"><input type="range" id="px-scale" min="0" max="1000" step="1"><b id="px-scale-v"></b></span></label></div>
@@ -122,7 +123,7 @@
 </section>
 
 <section class="view" id="v-light" hidden>
-  <div class="head"><h1>Light, and the air in its way</h1><p class="lede">What each telescope catches, and how far down each kind of light gets.</p></div>
+  <div class="head"><h1>Light, and the air</h1><p class="lede">What each telescope catches, and how far down each kind of light gets.</p></div>
   <div class="fig" id="lt-fig"></div>
   <div class="duo even sec">
     <div>
@@ -142,7 +143,7 @@
 </section>
 
 <section class="view" id="v-challenges" hidden>
-  <div class="head"><h1>Pick the right telescope</h1><p class="lede" id="ch-score"></p></div>
+  <div class="head"><h1>Challenges</h1><p class="lede" id="ch-score"></p></div>
   <div class="ch">
     <div class="ch-list" id="ch-list"></div>
     <div class="ch-main" id="ch-main"></div>
@@ -157,7 +158,7 @@
 </section>
 </main>
 
-<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v2.0, updated 31 Dec 2026</span></footer>
+<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v2.1, updated 31 Dec 2026</span></footer>
 
 <script>
 {{DATA}}

@@ -109,8 +109,8 @@ function drawChallenges() {
     <div class="needs" aria-label="What the job needs">${needs}</div>
     <p class="pick-ask">Pick the telescope that can do this</p>
     <div class="legend">${legend(CH_TELS)}</div>
-    <div class="picker" role="group" aria-label="Pick a telescope">${CH_TELS.map(t => `<button data-id="${t.id}" aria-pressed="${pick === t.id}">${dot(t)}${esc(t.short)}${triedHere[t.id] ? `<em class="${triedHere[t.id] === 'ok' ? 'tick-ok">✓' : 'tick-no" aria-label="tried">✗'}</em>` : ''}</button>`).join('')}<button data-id="none" aria-pressed="${pick === 'none'}">None can</button></div>
-    <div id="ch-res">${res}</div>
+    <div class="picker" role="group" aria-label="Pick a telescope">${CH_TELS.map(t => `<button data-id="${t.id}" aria-pressed="${pick === t.id}" class="${triedHere[t.id] === 'ok' ? 'was-ok' : triedHere[t.id] ? 'was-no' : ''}">${dot(t)}${esc(t.short)}${triedHere[t.id] ? `<em class="${triedHere[t.id] === 'ok' ? 'tick-ok">✓' : 'tick-no" aria-label="tried">✗'}</em>` : ''}</button>`).join('')}<button data-id="none" aria-pressed="${pick === 'none'}">None can</button></div>
+    <div id="ch-res">${res || '<p class="ch-wait">Your answer, and what it can and can’t do, will show here.</p>'}</div>
     ${done[c.id] && S.ch.i < CH.length - 1 ? '<div class="row-acts"><button class="primary" id="ch-next">Next</button></div>' : ''}`;
   if (pick && pick !== 'none' && c.scene) renderSceneOn($('#ch-canvas'), byId[pick], c.scene, c.needs.sharp.lam);
 }

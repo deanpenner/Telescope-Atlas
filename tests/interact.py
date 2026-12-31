@@ -32,8 +32,8 @@ async def main():
         await pg.goto(URL + '#sharpness'); await pg.wait_for_timeout(400)
         for tg in ['moon', 'galaxy', 'bh', 'double']:
             await pg.click(f'#sh-target button[data-v="{tg}"]'); await pg.wait_for_timeout(150)
-        for k in range(5):
-            await pg.click(f'#sh-lamp button >> nth={k}'); await pg.wait_for_timeout(80)
+        for k in range(await pg.locator('#sh-lamp button:not([disabled])').count()):
+            await pg.click(f'#sh-lamp button:not([disabled]) >> nth={k}'); await pg.wait_for_timeout(80)
         for t in ['jwst', 'elt', 'fermi', 'eye', 'alma']:
             await pg.select_option('#sh-b', t); await pg.wait_for_timeout(80)
         await pg.uncheck('#sh-air'); await pg.uncheck('#sh-ao')

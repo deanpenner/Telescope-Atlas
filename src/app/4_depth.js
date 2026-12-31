@@ -117,7 +117,7 @@ function drawMagLadder(lim) {
     for (let i = 1; i < items.length; i++) items[i].y = Math.max(items[i].y, items[i - 1].y + 16);
     items[items.length - 1].y = Math.min(items[items.length - 1].y, H - 4);
     for (let i = items.length - 2; i >= 0; i--) items[i].y = Math.min(items[i].y, items[i + 1].y - 16);
-    for (const it of items) g += `<line x1="${x0}" x2="${x0 + 14}" y1="${y(it.o.m)}" y2="${it.y}" stroke="var(--faint)"/>` + txt(x0 + 18, it.y + 4, `${it.o.name}, ${String(sig(it.o.m, 3)).replace('-', '−')}`, { fs: 13 });
+    for (const it of items) g += `<line x1="${x0}" x2="${x0 + 14}" y1="${y(it.o.m)}" y2="${it.y}" stroke="var(--faint)"/>` + txt(x0 + 18, it.y + 4, `${it.o.name}, ${String(sig(it.o.m, 3)).replace('-', '−')}`, { fs: 13 }).replace('<text ', '<text stroke="var(--paper)" stroke-width="5" paint-order="stroke" stroke-linejoin="round" ');
     const yl = Math.min(y(lim), H - bot), lab = `${byId[S.dp.tel].short} reaches ${sig(lim, 3)}`;
     const band = `<rect x="${x0}" y="${yl}" width="${W - x0}" height="${H - yl}" fill="var(--wash)"/><line x1="${x0}" x2="${W}" y1="${yl}" y2="${yl}" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
     // the limit's label goes above or below its line, wherever no name is in the way

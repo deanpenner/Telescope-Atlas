@@ -201,3 +201,123 @@ input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--ink); marg
 .bar .tools .hlink, .bar .menu summary { display: inline-flex; align-items: center; min-height: 40px; padding: 0; line-height: 1; font-size: 15px; }
 @media (max-width: 760px) { .bar .tools .hlink, .bar .menu summary { font-size: 14px; min-height: 44px; } }
 @media (min-width: 761px) { .bar .tools .hlink, .bar .menu summary { padding-top: 2px; } }
+
+/* ===== v2.1 ===== */
+/* One edge for logo, content and footer at every width; wide screens use the room */
+:root { --pad: clamp(20px, 5vw, 72px); --colw: 2400px; }
+.bar { padding-left: var(--pad); padding-right: var(--pad); }
+.brief { margin-left: max(var(--pad), calc((100% - var(--colw)) / 2)); margin-right: max(var(--pad), calc((100% - var(--colw)) / 2)); }
+
+/* Titles step back so the picture and its controls lead */
+.view { padding-top: 26px; }
+.head h1 { font-size: clamp(34px, 3.8vw, 52px); }
+.view > .head { gap: 10px; margin-bottom: 20px; }
+.view > .head p.lede { font-size: 16px; }
+
+/* Header: pages in the menu; the tour and the units panel set apart as controls */
+.bar .views a { color: var(--ink2); }
+.bar .tools { gap: 14px; padding-left: 22px; border-left: 1px solid var(--line); margin-left: 6px; }
+.bar .tools .hlink { border: 1px solid var(--edge); border-radius: 999px; padding: 0 16px; color: var(--ink); min-height: 36px; }
+.bar .tools .hlink:hover { border-color: var(--ink); }
+.bar .menu summary { color: var(--ink); gap: 6px; padding: 0 2px; min-height: 36px; }
+.bar .menu summary::after { content: ""; width: 9px; height: 6px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2315171c' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat center; transition: transform .15s; }
+.bar .menu[open] summary::after { transform: rotate(180deg); }
+@media (min-width: 761px) {
+  .bar { position: sticky; top: 0; background: var(--paper); border-bottom: 1px solid transparent; }
+  .bar.scrolled { border-bottom-color: var(--line); }
+  body.in-lesson .bar { position: relative; }
+}
+
+/* In-page tabs: one joined, outlined switch */
+.tabs { display: inline-flex; gap: 0 !important; border: 1px solid var(--edge); border-radius: 10px; padding: 3px; background: var(--paper); }
+.tabs button, .tabs button[aria-pressed="true"] { border: 0; border-radius: 7px; padding: 0 16px; min-height: 38px; color: var(--ink); background: none; font-size: 15px; }
+.tabs button:hover { background: var(--soft); }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.tabs button .ct { opacity: .65; }
+
+/* Choices in a row: ink words, each on its own line, the chosen one heavier */
+.seg button { color: var(--ink); border-bottom: 1px solid var(--edge); }
+.seg button:hover { border-bottom-color: var(--ink); }
+.seg button[aria-pressed="true"] { border-bottom: 2px solid var(--ink); font-weight: 500; }
+.seg button:disabled { color: var(--ink3); border-bottom-color: var(--line); cursor: not-allowed; }
+.seg-note { font-size: 13px; color: var(--ink2); margin-top: 6px; }
+
+/* Drop-down lists: an outlined box with its arrow */
+select, .pane select, .pick select, #cmp-add { border: 1px solid var(--edge) !important; border-radius: 8px; padding: 0 34px 0 12px !important; min-height: 40px; color: var(--ink); cursor: pointer;
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2315171c' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center !important; }
+select:hover { border-color: var(--ink) !important; }
+.pane select { min-height: 48px; text-align: left; text-align-last: left; }
+.pick { gap: 10px; }
+.pick select:first-child { min-height: 46px; }
+.pick .icon { flex: none; width: 36px; height: 36px; min-height: 36px; border: 1px solid var(--edge); border-radius: 50%; margin-left: 6px; padding: 0; justify-content: center; }
+.pick .icon:hover { border-color: var(--ink); }
+
+/* Outlined buttons read as buttons */
+button:not(.primary):not(.quiet):not(.icon):not(.hlink) { border-color: var(--edge); }
+button.quiet { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--edge); color: var(--ink); }
+button.quiet:hover { text-decoration-color: var(--ink); }
+
+/* Lineup: say the mirrors can be picked, and frame the chosen one */
+.lu-prompt { text-align: center; font-size: 14px; color: var(--ink2); margin: 14px 0 -4px; }
+.lu-item .hit { rx: 10px; }
+.lu-item.on .hit { fill: var(--soft); }
+.lu-item:hover .hit { fill: var(--soft); }
+
+/* Lineup detail: one left edge */
+#lu-detail .detail { text-align: left; }
+#lu-detail .meta, #lu-detail .row-acts { justify-content: flex-start; }
+#lu-detail .blurb { margin: 0; text-wrap: pretty; }
+.minis { max-width: none; margin: 48px 0 0 !important; }
+.minis p, .minis p.mini-title { text-align: left; }
+.units-hint { text-align: left; }
+
+/* Challenges: answers are tiles */
+.picker { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px !important; border-top: 0; }
+.picker button { border: 1px solid var(--edge) !important; border-radius: 8px !important; padding: 0 12px !important; min-height: 44px; color: var(--ink); background: var(--paper); }
+.picker button:hover { border-color: var(--ink) !important; }
+.picker [aria-pressed="true"] { border: 2px solid var(--ink) !important; font-weight: 500; }
+.picker button.was-ok { border-color: var(--good) !important; }
+.picker button.was-no { background: var(--soft); }
+.ch-wait { color: var(--ink2); font-size: 15px; padding: 18px 0; border-top: 1px solid var(--line); margin-top: 18px; }
+
+/* Lesson panel: room around its quiet actions */
+.brief .acts { gap: 18px; align-items: center; }
+
+/* Phones: every choice is a full tap target */
+@media (max-width: 760px) {
+  .tabs button, .tabs button[aria-pressed="true"], .seg button, .seg.wrap button, .picker button { min-height: 44px; }
+  .tabbar .tabs { width: auto; max-width: 100%; }
+  .bar .tools { border-left: 0; padding-left: 0; margin-left: 0; }
+  .bar .tools .hlink { min-height: 40px; }
+}
+
+/* Sharpness and Field: controls beside the picture on laptops, the picture sized to the screen */
+@media (min-width: 1100px) {
+  #v-sharpness .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 0 48px; align-items: start; }
+  #v-sharpness .stage .panes { grid-column: 1; grid-row: 1 / span 2; max-width: calc(2 * (100vh - 230px) + 24px); width: 100%; margin: 0 auto; }
+  #v-sharpness .dials { grid-column: 2; grid-template-columns: minmax(0, 1fr); margin: 0; gap: 26px; max-width: none; }
+  #v-sharpness .readout { grid-column: 2; margin: 28px 0 0; }
+  #v-sharpness .readout .sheet th, #v-sharpness .readout .sheet td { padding-right: 10px; }
+  #v-field .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 0 48px; align-items: start; }
+  #v-field .stage #fd-sky { grid-column: 1; }
+  #v-field .stage .side { grid-column: 2; }
+  #v-field .side .under { margin: 0; max-width: none; }
+  #v-field .side .group { margin-top: 26px; }
+  #v-field .side .group h2.sh { text-align: left; font-size: 24px; margin: 0 0 8px; }
+  #v-field .side .flist { grid-template-columns: minmax(0, 1fr); }
+  #v-field .side .flist button { min-height: 29px; }
+}
+#fd-sky { max-width: none; margin: 0 auto; width: min(100%, calc((100vh - 200px) * 72 / 42)); }
+@media (max-width: 1099px) { #fd-sky { width: 100%; } }
+.under .slider b { white-space: nowrap; }
+@media (max-width: 600px) { .under .ends { padding-right: 0; } #fd-zoom-v { font-size: 18px !important; } }
+
+/* Wide screens: the main pictures grow */
+@media (min-width: 1600px) {
+  .stage .panes { max-width: 1240px; }
+  .minis { gap: 28px 72px !important; }
+}
+@media (max-width: 760px) { .tabbar .tabs button, .tabbar .tabs button[aria-pressed="true"] { padding: 0 12px; flex: none; white-space: nowrap; } }
+#v-field .side .flist-foot { justify-content: flex-start; } #v-field .side .flist-foot .legend { justify-content: flex-start; }
+.strip-ends { min-height: 16px; }
+.minis { grid-template-columns: repeat(auto-fit, minmax(280px, 620px)) !important; justify-content: space-between; }

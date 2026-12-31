@@ -14,10 +14,13 @@ function drawCompare() {
   const withDepth = ts.filter(t => t.depth);
   const common = ['vis', 'nir', 'mir'].find(b => withDepth.length && withDepth.every(t => t.depth[b]));
   const bandFor = t => common || Object.keys(t.depth)[0]; // each in its own light when they share none, and then no winner
+  // one area unit for the whole row, so a bigger number always means more sky
+  const fmins = ts.map(t => mainField(t)).filter(Boolean).map(f => f.deg2), fmin = fmins.length ? Math.min(...fmins) : 1;
+  const fieldUnit = fmin * 3600 < 1 ? 'arcsec' : fmin < 1 ? 'arcmin' : 'deg';
   const rows = [
     { k: 'Collecting area', v: totalArea, best: 'max', say: 'collects',  f: t => est(t, 'area') + fmtM2(totalArea(t)), na: 'Varies' },
     { k: 'Sharpest detail', v: t => headline(t).fwhm, best: 'min', say: 'is sharper',  f: t => fmtAngle(headline(t).fwhm) },
-    { k: 'Field of view', v: t => mainField(t) ? mainField(t).deg2 : null, best: 'max', say: 'sees more sky',  f: t => fmtArea2(mainField(t).deg2), na: 'None' },
+    { k: 'Field of view', v: t => mainField(t) ? mainField(t).deg2 : null, best: 'max', say: 'sees more sky',  f: t => fmtAreaIn(mainField(t).deg2, fieldUnit), na: 'None' },
     { k: 'Survey speed', v: survey, best: 'max', say: 'is faster',  f: t => sig(survey(t), 2) + ' m² deg²', na: 'None' },
     { k: 'Faintest star, 1 hour', v: t => t.depth ? limitFor(t, bandFor(t), 3600) : t.visualLimit || null, best: 'max', bar: false, rank: !!common, f: t => 'mag ' + sig(t.depth ? limitFor(t, bandFor(t), 3600) : t.visualLimit, 3), sub: t => t.depth ? DEPTH_BANDS[bandFor(t)].name.toLowerCase() : 'by eye', na: 'Not in magnitudes' }
   ];

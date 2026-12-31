@@ -132,10 +132,10 @@ function paintSnr(canvas, img, mode) {
 function smudgeNote(canvas, fwhm, field) {
   if (fwhm < field * 2.5) return;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = 'rgba(11,16,25,.78)'; ctx.fillRect(0, N - 58, N, 58);
+  ctx.fillStyle = 'rgba(11,16,25,.8)'; ctx.fillRect(0, N / 2 - 30, N, 60);
   ctx.fillStyle = '#e6ecf5'; ctx.font = '500 14px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('All one smudge: the blur is', N / 2, N - 34);
-  ctx.fillText(`${sig(fwhm / field, 2)} times wider than this picture`, N / 2, N - 14);
+  ctx.fillText('All one smudge: the blur is', N / 2, N / 2 - 4);
+  ctx.fillText(`${sig(fwhm / field, 2)} times wider than this picture`, N / 2, N / 2 + 18);
 }
 function blocked(canvas, lines) {
   canvas.width = N; canvas.height = N;
@@ -188,7 +188,8 @@ function drawSharp() {
   $('#sh-sep-v').textContent = fmtAngle(S.sh.sep);
   paintTarget(); paintAir(); paintAo();
   const A = renderPane('a'), B = renderPane('b');
-  for (const b of $$('#sh-lamp button')) { b.setAttribute('aria-pressed', String(Math.abs(Math.log(S.sh.lam / +b.dataset.v)) < 0.01)); const l = +b.dataset.v, none = !seesLam(byId[S.sh.a], l) && !seesLam(byId[S.sh.b], l); b.classList.toggle('cant', none); b.title = none ? 'Neither telescope catches this light' : ''; }
+  for (const b of $$('#sh-lamp button')) { b.setAttribute('aria-pressed', String(Math.abs(Math.log(S.sh.lam / +b.dataset.v)) < 0.01)); const l = +b.dataset.v, none = !seesLam(byId[S.sh.a], l) && !seesLam(byId[S.sh.b], l); b.disabled = none; b.title = none ? 'Neither telescope catches this light' : ''; }
+  const off = $$('#sh-lamp button:disabled').map(b => b.textContent); $('#sh-lamp-note').hidden = !off.length; $('#sh-lamp-note').textContent = off.length ? `${off.join(' and ')}: neither telescope catches ${off.length > 1 ? 'these' : 'this'}. Pick another telescope to try ${off.length > 1 ? 'them' : 'it'}.` : '';
   const field = (A || B) ? (A || B).field : null;
   const cols = [A, B].map((r, i) => r ? r : { t: byId[S.sh[i ? 'b' : 'a']], q: null });
   const cell = (r, f) => r.q ? f(r) : '–';

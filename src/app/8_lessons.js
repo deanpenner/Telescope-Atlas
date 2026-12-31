@@ -15,7 +15,7 @@ const LESSONS = [
     text: () => `Linked dishes are as sharp as the distance between them. ALMA spans 16 km; the Event Horizon Telescope spans the Earth.` },
   { v: 'field', title: 'Wide or sharp: field of view', set() { S.fd.picks = ['hubble', 'jwst', 'euclid', 'roman', 'rubin']; S.fd.zoom = 14; },
     text: () => `Hubble’s camera covers 1/${sig(1 / O.fullMoons(0.00315), 2)} of the full Moon; Rubin’s covers ${sig(O.fullMoons(9.6), 2)} Moons. Slide right, or tap a name on the sky, to find Hubble and Webb.` },
-  { v: 'compare', more: true, title: 'Survey speed: area times field', set() { S.cp.picks = ['hubble', 'euclid', 'rubin', 'keck']; },
+  { v: 'compare', more: true, title: 'Survey speed: area times field', set() { S.cp.picks = innerWidth < 600 ? ['rubin', 'keck'] : ['hubble', 'euclid', 'rubin', 'keck']; },
     text: () => `Mapping the sky takes a big mirror and a wide field together. Rubin is about ${sig(surveySpeed(byId.rubin) / surveySpeed(byId.keck), 2)} times faster than Keck.` },
   { v: 'light', title: 'Different light, different universe', set() { S.lt.temp = 20; S.lt.z = 0; },
     text: () => `Hotter things glow in shorter light. Cold dust at 20 K peaks at ${fmtLam(O.wienPeak(20))}, which the air blocks. ALMA catches the longer-wave side of the same glow. Try the others.`, scroll: '#lt-temp' },
@@ -27,7 +27,7 @@ const LESSONS = [
     text: () => 'Pick a telescope. A wrong one shows where it falls short.' }
 ];
 function applyLesson(i) {
-  S.lesson = i; store.set('lesson', i); const l = LESSONS[i];
+  S.lesson = i; store.set('lesson', i); store.set('lessonOpen', true); const l = LESSONS[i];
   l.set && l.set();
   renderBrief();
   if (S.view === l.v) show(l.v); else go(l.v);
@@ -54,13 +54,14 @@ $('#brief-next').addEventListener('click', () => applyLesson(Math.min(LESSONS.le
 $('#brief-restart').addEventListener('click', () => applyLesson(0));
 $('#brief-onward').addEventListener('click', () => {
   if (S.view !== LESSONS[S.lesson].v) return applyLesson(S.lesson);
-  if (S.lesson === LESSONS.length - 1) { S.lesson = -1; store.set('lesson', 0); renderBrief(); } else applyLesson(S.lesson + 1);
+  if (S.lesson === LESSONS.length - 1) { S.lesson = -1; store.set('lesson', 0); store.set('lessonOpen', false); renderBrief(); } else applyLesson(S.lesson + 1);
 });
-$('#brief-close').addEventListener('click', () => { S.lesson = -1; renderBrief(); });
+$('#brief-close').addEventListener('click', () => { S.lesson = -1; store.set('lessonOpen', false); renderBrief(); RENDER.lineup && S.view === 'lineup' && RENDER.lineup(); });
 document.addEventListener('click', e => { if (e.target.closest('[data-lessons]')) openLessons(); });
 AFTER_SHOW.push(renderBrief);
 
 for (const l of $$('.lkey')) l.innerHTML = legend();
 
-/* start */
+/* start: a lesson left open stays open across a reload */
+if (store.get('lessonOpen', false)) S.lesson = lastLesson();
 show(location.hash.slice(1) || 'lineup');
