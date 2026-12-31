@@ -920,9 +920,21 @@ body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
 #sh-to-ir:hover { border-color: var(--ink); }
 @media (max-width: 760px) { #sh-to-ir { min-height: 44px; margin: 8px 0 0; display: inline-flex; align-items: center; } }
 /* Field: the outline list scrolls beside the sky instead of running far below it */
-@media (min-width: 1100px) { #v-field .side .flist { max-height: max(220px, calc(min(100vh - 200px, (100vw - 552px) * 0.5833) - 330px)); overflow-y: auto; scrollbar-width: thin; } }
-body.in-lesson .crow.pic .cmp-fig { height: min(360px, calc(100vh - 540px)) !important; min-height: 150px; }
+@media (min-width: 1100px) {
+  #v-field .side .flist { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; column-gap: 18px; }
+  #v-field .side .flist button { grid-template-columns: 14px 8px minmax(0, 1fr) auto; gap: 7px; min-height: 28px; font-size: 14px; }
+  #v-field .side .mu { display: none; }
+}
+.fd-unit { display: none; font-size: 13px; color: var(--ink2); margin: -4px 0 8px; }
+@media (min-width: 1100px) { .fd-unit { display: block; } }
 #v-depth .dp-out .facts.text { max-width: none; }
+/* Below the picture everything shares the left edge; only page titles and the row of choices are centred */
+.view h2.sh, #v-field .group h2.sh { text-align: left !important; }
+.view h2.sh + .take, .sec > .take { text-align: left !important; margin-left: 0 !important; margin-right: 0 !important; }
+.legend.lkey { justify-content: flex-start !important; }
+.fd-count { font: 400 14px var(--font); color: var(--ink2); margin-left: 8px; letter-spacing: 0; }
+#sh-to-ir { display: flex; margin: 8px 0 0 !important; width: max-content; align-items: center; }
+#dp-chart { margin-left: 0; }
 
 </style>
 </head>
@@ -1003,7 +1015,7 @@ body.in-lesson .crow.pic .cmp-fig { height: min(360px, calc(100vh - 540px)) !imp
   <div class="stage">
     <canvas id="fd-sky" width="720" height="520" role="img" aria-label="Telescope fields of view drawn against the full Moon" style="aspect-ratio:72/42"></canvas>
     <div class="side"><div class="under"><label class="field"><span>Zoom: picture width</span><span class="slider"><input type="range" id="fd-zoom" min="0" max="1000" step="1" aria-label="Zoom, right is closer"><b id="fd-zoom-v"></b></span></label><div class="ends"><span>Wider</span><span>Closer</span></div></div>
-    <div class="group"><h2 class="sh">Outlines to show</h2><div class="flist" id="fd-picks" role="group" aria-label="Outlines to show"></div><div class="flist-foot"><div class="legend lkey"></div><button class="quiet" id="fd-clear">Clear all</button></div></div><p class="units-hint"><button class="quiet" data-units>What these units mean</button></p></div>
+    <div class="group"><h2 class="sh">Outlines to show <span class="fd-count" id="fd-count"></span></h2><p class="fd-unit">Sizes in full Moons</p><div class="flist" id="fd-picks" role="group" aria-label="Outlines to show"></div><div class="flist-foot"><div class="legend lkey"></div><button class="quiet" id="fd-clear">Clear all</button></div></div><p class="units-hint"><button class="quiet" data-units>What these units mean</button></p></div>
   </div>
   <div class="sec">
     <h2 class="sh">Wide or sharp</h2><p class="take">One camera, bigger or smaller pixels: more sky or more detail, never both.</p>
@@ -1076,7 +1088,7 @@ body.in-lesson .crow.pic .cmp-fig { height: min(360px, calc(100vh - 540px)) !imp
 </section>
 </main>
 
-<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v2.4, updated 31 Dec 2026</span></footer>
+<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v2.5, updated 31 Dec 2026</span></footer>
 
 <script>
 /* Telescope Atlas data. Figures as of 5 December 2026.
@@ -2112,7 +2124,7 @@ function drawDetail() {
         ${factRow('Sharpest detail', t, x => headline(x).fwhm, est(t, 'res') + fmtAngle(h.fwhm), 'min')}
         ${factRow(f ? `Field of view, ${fmtArea2(f.deg2)}` : 'Field of view', t, x => mainField(x) ? mainField(x).deg2 : null, f ? (f.est ? `<span class="est" title="${esc(f.est)}">≈</span> ` : '') + fmtMoons(f.deg2) : '– One small target at a time', 'max')}
       </div>
-      <div class="row-acts"><button class="btn" data-go="cp">Compare<span class="lw"> ${esc(t.short)}</span></button><button class="btn" data-go="sh"><span class="lw">Test its sharpness</span><span class="sw">Sharpness</span></button>${f ? '<button class="btn" data-go="fd"><span class="lw">Show its field</span><span class="sw">Field</span></button>' : ''}</div>
+      <div class="row-acts"><button class="btn" data-go="cp" aria-label="Compare ${esc(t.short)}">Compare<span class="lw"> ${esc(t.short)}</span></button><button class="btn" data-go="sh" aria-label="Test its sharpness"><span class="lw">Test its sharpness</span><span class="sw">Sharpness</span></button>${f ? '<button class="btn" data-go="fd" aria-label="Show its field"><span class="lw">Show its field</span><span class="sw">Field</span></button>' : ''}</div>
     </div>
     <div class="panel">
       <p class="units-hint"><button class="quiet" data-units>What these units mean</button></p>
@@ -2282,6 +2294,8 @@ function blocked(canvas, lines) {
   lines.forEach((l, i) => ctx.fillText(l, N / 2, N / 2 - (lines.length - 1) * 11 + i * 22));
 }
 
+// the band each preset stands for, so the switch always shows where the slider is
+const lamBand = l => l < 1e-8 ? 'X-ray' : l < 3.8e-7 ? '' : l < 7.5e-7 ? 'Visible' : l < 1e-3 ? 'Infrared' : l < 1e-2 ? 'Millimetre' : 'Radio';
 const LAM_PRESETS = [['X-ray', 1e-9], ['Visible', 5.5e-7], ['Infrared', 2.2e-6], ['Millimetre', 1.3e-3], ['Radio', 0.21]];
 const LAM_LO = 1e-10, LAM_HI = 1;
 function pickTarget(id) { return id === 'eht' ? 'bh' : 'double'; }
@@ -2326,7 +2340,7 @@ function drawSharp() {
   $('#sh-sep-v').textContent = fmtAngle(S.sh.sep);
   paintTarget(); paintAir(); paintAo();
   const A = renderPane('a'), B = renderPane('b');
-  for (const b of $$('#sh-lamp button')) { b.setAttribute('aria-pressed', String(Math.abs(Math.log(S.sh.lam / +b.dataset.v)) < 0.01)); const l = +b.dataset.v, none = !seesLam(byId[S.sh.a], l) && !seesLam(byId[S.sh.b], l); b.disabled = none; b.title = none ? 'Neither telescope catches this light' : ''; }
+  for (const b of $$('#sh-lamp button')) { b.setAttribute('aria-pressed', String(lamBand(S.sh.lam) === b.textContent)); const l = +b.dataset.v, none = !seesLam(byId[S.sh.a], l) && !seesLam(byId[S.sh.b], l); b.disabled = none; b.title = none ? 'Neither telescope catches this light' : ''; }
   const off = $$('#sh-lamp button:disabled').map(b => b.textContent); $('#sh-lamp-note').hidden = !off.length; const low = off.map(x => x === 'X-ray' ? x : x.toLowerCase()); $('#sh-lamp-note').textContent = off.length ? `Neither telescope sees ${low.length > 1 ? low.slice(0, -1).join(', ') + ' or ' + low[low.length - 1] : low[0]} light. Pick another telescope to try ${off.length > 1 ? 'them' : 'it'}.` : '';
   const field = (A || B) ? (A || B).field : null;
   const cols = [A, B].map((r, i) => r ? r : { t: byId[S.sh[i ? 'b' : 'a']], q: null });
@@ -2430,9 +2444,10 @@ function skyColour(t) {
   const n = parseInt(v.slice(1), 16), mix = c => Math.round(c + (255 - c) * 0.38);
   return (SKY_TINT[g] = `rgb(${mix(n >> 16)},${mix((n >> 8) & 255)},${mix(n & 255)})`);
 }
-const moonsText = n => n >= 1 ? `${sig(n, 2)} Moon${sig(n, 2) === '1' ? '' : 's'}` : `1/${sig(1 / n, 2)} Moon`;
+const moonsText = n => n >= 1 ? `${sig(n, 2)}<span class="mu"> Moon${sig(n, 2) === '1' ? '' : 's'}</span>` : `1/${sig(1 / n, 2)}<span class="mu"> Moon</span>`;
 function fieldPicker() {
   const rows = FIELD_TELS.slice().sort((a, b) => mainField(b).deg2 - mainField(a).deg2);
+  $('#fd-count').textContent = `${S.fd.picks.length} of ${rows.length} on`;
   $('#fd-picks').innerHTML = '<div class="fhead"><span>Field</span><span>Moons</span></div>' + rows.map(t => { const f = mainField(t), n = O.fullMoons(f.deg2);
     return `<button data-id="${t.id}" aria-pressed="${S.fd.picks.includes(t.id)}" title="${esc(f.inst)}, ${esc(fmtArea2(f.deg2))}"><span class="box"></span>${dot(t)}<span>${esc(t.short)}</span><span>${moonsText(n)}</span><span></span></button>`; }).join('');
   $('#fd-clear').hidden = !S.fd.picks.length;
@@ -2785,9 +2800,10 @@ function drawLight() {
     path += `L${W - R} ${yAir + airH}Z`;
     g += `<rect x="${L}" y="${yAir}" width="${W - L - R}" height="${airH}" fill="var(--wash)" opacity=".6"/>`;
     g += `<path d="${path}" fill="var(--faint)" fill-opacity=".38" stroke="var(--muted)" stroke-width="1.2"/>`;
-    for (const [h, lab] of [[0, 'Sea level'], [5, '5 km, high mountains'], [13, '13 km, airliners'], [40, '40 km, balloons'], [150, '150 km, space']]) {
-      g += `<line x1="${L}" x2="${W - R}" y1="${hy(h)}" y2="${hy(h)}" stroke="var(--line)" stroke-dasharray="${h ? '3 4' : '0'}"/>` + txt(L - 6, hy(h) + 4, h ? fmtLen(h * 1000, 2) : 'Sea level', { a: 'end', fs: 12, fill: 'var(--muted)' });
-      if (!narrow && h && h < 150) g += txt(X(4e-3), hy(h) - 4, lab.split(', ')[1], { fs: 11.5, fill: 'var(--muted)' });
+    const mi = 1.609344, marks = S.units === 'us' ? [[0, 'Sea level'], [3 * mi, '3 mi, high mountains'], [8 * mi, '8 mi, airliners'], [25 * mi, '25 mi, balloons'], [90 * mi, '90 mi, space']] : [[0, 'Sea level'], [5, '5 km, high mountains'], [13, '13 km, airliners'], [40, '40 km, balloons'], [150, '150 km, space']];
+    for (const [h, lab] of marks) {
+      g += `<line x1="${L}" x2="${W - R}" y1="${hy(h)}" y2="${hy(h)}" stroke="var(--line)" stroke-dasharray="${h ? '3 4' : '0'}"/>` + txt(L - 6, hy(h) + 4, lab.split(',')[0], { a: 'end', fs: 12, fill: 'var(--muted)' });
+      if (!narrow && h && h < 140) g += txt(X(4e-3), hy(h) - 4, lab.split(', ')[1], { fs: 11.5, fill: 'var(--muted)' });
     }
     g += txt(X(1e-9), hy(30) + 4, narrow ? 'Stopped' : 'Stopped by the air', { a: 'middle', fs: 13, w: 500, fill: 'var(--ink)' });
     g += txt(X(5.5e-7) + 8, hy(70), narrow ? 'Visible' : 'Visible gets in', { fs: 13, w: 500, fill: 'var(--ink)' });
@@ -2883,9 +2899,9 @@ function drawCompare() {
 // The mirrors themselves, one scale, each above its own column of figures
 function drawCmpFig() {
   const box = $('#cmp-fig'), W = box.clientWidth, ts = S.cp.picks.map(id => byId[id]); if (!W) return;
-  const gap = 16, colW = (W + gap) / ts.length, plotH = 300;
+  const gap = 16, colW = (W + gap) / ts.length, plotH = S.lesson >= 0 && LESSONS[S.lesson].more && innerWidth > 760 ? clamp(innerHeight - 580, 110, 300) : 300; // a lesson about a row below keeps that row in sight
   const s = Math.min(plotH / Math.max(0.01, ...ts.map(tallness)), (colW - gap) * 0.96 / Math.max(0.01, ...ts.map(extent)));
-  const H = Math.round(Math.max(60, ...ts.map(t => tallness(t) * s))) + 48, y0 = H - 32;
+  const H = Math.round(Math.max(60, ...ts.map(t => tallness(t) * s))) + 64, y0 = H - 48;
   box.style.height = H + 'px';
   box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="The mirrors and dishes side by side, to scale"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--faint)" stroke-width="1.5"/>` + ts.map((t, i) => {
     const x = colW * i + (colW - gap) / 2, h = t.shape.t === 'globe' ? 52 : Math.max(4, tallness(t) * s);

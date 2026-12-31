@@ -144,6 +144,8 @@ function blocked(canvas, lines) {
   lines.forEach((l, i) => ctx.fillText(l, N / 2, N / 2 - (lines.length - 1) * 11 + i * 22));
 }
 
+// the band each preset stands for, so the switch always shows where the slider is
+const lamBand = l => l < 1e-8 ? 'X-ray' : l < 3.8e-7 ? '' : l < 7.5e-7 ? 'Visible' : l < 1e-3 ? 'Infrared' : l < 1e-2 ? 'Millimetre' : 'Radio';
 const LAM_PRESETS = [['X-ray', 1e-9], ['Visible', 5.5e-7], ['Infrared', 2.2e-6], ['Millimetre', 1.3e-3], ['Radio', 0.21]];
 const LAM_LO = 1e-10, LAM_HI = 1;
 function pickTarget(id) { return id === 'eht' ? 'bh' : 'double'; }
@@ -188,7 +190,7 @@ function drawSharp() {
   $('#sh-sep-v').textContent = fmtAngle(S.sh.sep);
   paintTarget(); paintAir(); paintAo();
   const A = renderPane('a'), B = renderPane('b');
-  for (const b of $$('#sh-lamp button')) { b.setAttribute('aria-pressed', String(Math.abs(Math.log(S.sh.lam / +b.dataset.v)) < 0.01)); const l = +b.dataset.v, none = !seesLam(byId[S.sh.a], l) && !seesLam(byId[S.sh.b], l); b.disabled = none; b.title = none ? 'Neither telescope catches this light' : ''; }
+  for (const b of $$('#sh-lamp button')) { b.setAttribute('aria-pressed', String(lamBand(S.sh.lam) === b.textContent)); const l = +b.dataset.v, none = !seesLam(byId[S.sh.a], l) && !seesLam(byId[S.sh.b], l); b.disabled = none; b.title = none ? 'Neither telescope catches this light' : ''; }
   const off = $$('#sh-lamp button:disabled').map(b => b.textContent); $('#sh-lamp-note').hidden = !off.length; const low = off.map(x => x === 'X-ray' ? x : x.toLowerCase()); $('#sh-lamp-note').textContent = off.length ? `Neither telescope sees ${low.length > 1 ? low.slice(0, -1).join(', ') + ' or ' + low[low.length - 1] : low[0]} light. Pick another telescope to try ${off.length > 1 ? 'them' : 'it'}.` : '';
   const field = (A || B) ? (A || B).field : null;
   const cols = [A, B].map((r, i) => r ? r : { t: byId[S.sh[i ? 'b' : 'a']], q: null });

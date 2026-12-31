@@ -283,7 +283,7 @@ function drawDetail() {
         ${factRow('Sharpest detail', t, x => headline(x).fwhm, est(t, 'res') + fmtAngle(h.fwhm), 'min')}
         ${factRow(f ? `Field of view, ${fmtArea2(f.deg2)}` : 'Field of view', t, x => mainField(x) ? mainField(x).deg2 : null, f ? (f.est ? `<span class="est" title="${esc(f.est)}">≈</span> ` : '') + fmtMoons(f.deg2) : '– One small target at a time', 'max')}
       </div>
-      <div class="row-acts"><button class="btn" data-go="cp">Compare<span class="lw"> ${esc(t.short)}</span></button><button class="btn" data-go="sh"><span class="lw">Test its sharpness</span><span class="sw">Sharpness</span></button>${f ? '<button class="btn" data-go="fd"><span class="lw">Show its field</span><span class="sw">Field</span></button>' : ''}</div>
+      <div class="row-acts"><button class="btn" data-go="cp" aria-label="Compare ${esc(t.short)}">Compare<span class="lw"> ${esc(t.short)}</span></button><button class="btn" data-go="sh" aria-label="Test its sharpness"><span class="lw">Test its sharpness</span><span class="sw">Sharpness</span></button>${f ? '<button class="btn" data-go="fd" aria-label="Show its field"><span class="lw">Show its field</span><span class="sw">Field</span></button>' : ''}</div>
     </div>
     <div class="panel">
       <p class="units-hint"><button class="quiet" data-units>What these units mean</button></p>

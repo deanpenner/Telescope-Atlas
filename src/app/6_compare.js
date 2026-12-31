@@ -42,9 +42,9 @@ function drawCompare() {
 // The mirrors themselves, one scale, each above its own column of figures
 function drawCmpFig() {
   const box = $('#cmp-fig'), W = box.clientWidth, ts = S.cp.picks.map(id => byId[id]); if (!W) return;
-  const gap = 16, colW = (W + gap) / ts.length, plotH = 300;
+  const gap = 16, colW = (W + gap) / ts.length, plotH = S.lesson >= 0 && LESSONS[S.lesson].more && innerWidth > 760 ? clamp(innerHeight - 580, 110, 300) : 300; // a lesson about a row below keeps that row in sight
   const s = Math.min(plotH / Math.max(0.01, ...ts.map(tallness)), (colW - gap) * 0.96 / Math.max(0.01, ...ts.map(extent)));
-  const H = Math.round(Math.max(60, ...ts.map(t => tallness(t) * s))) + 48, y0 = H - 32;
+  const H = Math.round(Math.max(60, ...ts.map(t => tallness(t) * s))) + 64, y0 = H - 48;
   box.style.height = H + 'px';
   box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="The mirrors and dishes side by side, to scale"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--faint)" stroke-width="1.5"/>` + ts.map((t, i) => {
     const x = colW * i + (colW - gap) / 2, h = t.shape.t === 'globe' ? 52 : Math.max(4, tallness(t) * s);

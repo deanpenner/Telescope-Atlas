@@ -51,9 +51,10 @@ function drawLight() {
     path += `L${W - R} ${yAir + airH}Z`;
     g += `<rect x="${L}" y="${yAir}" width="${W - L - R}" height="${airH}" fill="var(--wash)" opacity=".6"/>`;
     g += `<path d="${path}" fill="var(--faint)" fill-opacity=".38" stroke="var(--muted)" stroke-width="1.2"/>`;
-    for (const [h, lab] of [[0, 'Sea level'], [5, '5 km, high mountains'], [13, '13 km, airliners'], [40, '40 km, balloons'], [150, '150 km, space']]) {
-      g += `<line x1="${L}" x2="${W - R}" y1="${hy(h)}" y2="${hy(h)}" stroke="var(--line)" stroke-dasharray="${h ? '3 4' : '0'}"/>` + txt(L - 6, hy(h) + 4, h ? fmtLen(h * 1000, 2) : 'Sea level', { a: 'end', fs: 12, fill: 'var(--muted)' });
-      if (!narrow && h && h < 150) g += txt(X(4e-3), hy(h) - 4, lab.split(', ')[1], { fs: 11.5, fill: 'var(--muted)' });
+    const mi = 1.609344, marks = S.units === 'us' ? [[0, 'Sea level'], [3 * mi, '3 mi, high mountains'], [8 * mi, '8 mi, airliners'], [25 * mi, '25 mi, balloons'], [90 * mi, '90 mi, space']] : [[0, 'Sea level'], [5, '5 km, high mountains'], [13, '13 km, airliners'], [40, '40 km, balloons'], [150, '150 km, space']];
+    for (const [h, lab] of marks) {
+      g += `<line x1="${L}" x2="${W - R}" y1="${hy(h)}" y2="${hy(h)}" stroke="var(--line)" stroke-dasharray="${h ? '3 4' : '0'}"/>` + txt(L - 6, hy(h) + 4, lab.split(',')[0], { a: 'end', fs: 12, fill: 'var(--muted)' });
+      if (!narrow && h && h < 140) g += txt(X(4e-3), hy(h) - 4, lab.split(', ')[1], { fs: 11.5, fill: 'var(--muted)' });
     }
     g += txt(X(1e-9), hy(30) + 4, narrow ? 'Stopped' : 'Stopped by the air', { a: 'middle', fs: 13, w: 500, fill: 'var(--ink)' });
     g += txt(X(5.5e-7) + 8, hy(70), narrow ? 'Visible' : 'Visible gets in', { fs: 13, w: 500, fill: 'var(--ink)' });

@@ -15,9 +15,10 @@ function skyColour(t) {
   const n = parseInt(v.slice(1), 16), mix = c => Math.round(c + (255 - c) * 0.38);
   return (SKY_TINT[g] = `rgb(${mix(n >> 16)},${mix((n >> 8) & 255)},${mix(n & 255)})`);
 }
-const moonsText = n => n >= 1 ? `${sig(n, 2)} Moon${sig(n, 2) === '1' ? '' : 's'}` : `1/${sig(1 / n, 2)} Moon`;
+const moonsText = n => n >= 1 ? `${sig(n, 2)}<span class="mu"> Moon${sig(n, 2) === '1' ? '' : 's'}</span>` : `1/${sig(1 / n, 2)}<span class="mu"> Moon</span>`;
 function fieldPicker() {
   const rows = FIELD_TELS.slice().sort((a, b) => mainField(b).deg2 - mainField(a).deg2);
+  $('#fd-count').textContent = `${S.fd.picks.length} of ${rows.length} on`;
   $('#fd-picks').innerHTML = '<div class="fhead"><span>Field</span><span>Moons</span></div>' + rows.map(t => { const f = mainField(t), n = O.fullMoons(f.deg2);
     return `<button data-id="${t.id}" aria-pressed="${S.fd.picks.includes(t.id)}" title="${esc(f.inst)}, ${esc(fmtArea2(f.deg2))}"><span class="box"></span>${dot(t)}<span>${esc(t.short)}</span><span>${moonsText(n)}</span><span></span></button>`; }).join('');
   $('#fd-clear').hidden = !S.fd.picks.length;

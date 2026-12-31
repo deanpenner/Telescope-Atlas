@@ -501,6 +501,18 @@ body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
 #sh-to-ir:hover { border-color: var(--ink); }
 @media (max-width: 760px) { #sh-to-ir { min-height: 44px; margin: 8px 0 0; display: inline-flex; align-items: center; } }
 /* Field: the outline list scrolls beside the sky instead of running far below it */
-@media (min-width: 1100px) { #v-field .side .flist { max-height: max(220px, calc(min(100vh - 200px, (100vw - 552px) * 0.5833) - 330px)); overflow-y: auto; scrollbar-width: thin; } }
-body.in-lesson .crow.pic .cmp-fig { height: min(360px, calc(100vh - 540px)) !important; min-height: 150px; }
+@media (min-width: 1100px) {
+  #v-field .side .flist { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; column-gap: 18px; }
+  #v-field .side .flist button { grid-template-columns: 14px 8px minmax(0, 1fr) auto; gap: 7px; min-height: 28px; font-size: 14px; }
+  #v-field .side .mu { display: none; }
+}
+.fd-unit { display: none; font-size: 13px; color: var(--ink2); margin: -4px 0 8px; }
+@media (min-width: 1100px) { .fd-unit { display: block; } }
 #v-depth .dp-out .facts.text { max-width: none; }
+/* Below the picture everything shares the left edge; only page titles and the row of choices are centred */
+.view h2.sh, #v-field .group h2.sh { text-align: left !important; }
+.view h2.sh + .take, .sec > .take { text-align: left !important; margin-left: 0 !important; margin-right: 0 !important; }
+.legend.lkey { justify-content: flex-start !important; }
+.fd-count { font: 400 14px var(--font); color: var(--ink2); margin-left: 8px; letter-spacing: 0; }
+#sh-to-ir { display: flex; margin: 8px 0 0 !important; width: max-content; align-items: center; }
+#dp-chart { margin-left: 0; }
