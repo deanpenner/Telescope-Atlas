@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Telescope Atlas</title>
+<meta name="claude:search" content="An interactive guide to twenty astronomy telescopes, on the ground and in space. Compare mirrors to scale, simulate sharpness, field of view and depth, see which light each catches, and solve observing challenges with guided lessons. A clean white explorer with dark sky simulations.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23fff'/%3E%3Cpath d='M20 5 12 27' stroke='%23c99532' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +23,14 @@
   <div class="tools">
     <button id="start-lessons" class="hlink">Lessons</button>
     <details class="menu"><summary>Units</summary>
-      <div class="menu-body"><div class="menu-row"><span>Show</span><div class="seg" id="units" role="group" aria-label="Units"><button data-v="metric">Metric</button><button data-v="us">US</button></div></div></div>
+      <div class="menu-body"><div class="menu-row"><span>Lengths</span><div class="seg" id="units" role="group" aria-label="Units"><button data-v="metric">Metric</button><button data-v="us">US</button></div></div>
+        <dl class="gloss">
+          <dt>″ arcsecond</dt><dd>1/3600 of a degree. The full Moon is about 1,870″ wide.</dd>
+          <dt>′ arcminute</dt><dd>60″. The full Moon is about 31′ wide.</dd>
+          <dt>mas, µas</dt><dd>Thousandths and millionths of an arcsecond.</dd>
+          <dt>deg², arcmin²</dt><dd>Patches of sky. The full Moon covers 0.21 deg², or 760 arcmin².</dd>
+          <dt>Magnitude</dt><dd>Brightness, counted backwards: 5 more is 100 times fainter.</dd>
+        </dl></div>
     </details>
   </div>
 </header>
@@ -32,12 +40,12 @@
   <div class="brief-nav"><button class="icon" id="brief-prev" aria-label="Previous lesson"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="brief-count"></span><button class="icon" id="brief-next" aria-label="Next lesson"><svg viewBox="0 0 16 16" width="16" height="16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <h2 id="brief-title"></h2>
   <p id="brief-text"></p>
-  <div class="acts"><button class="primary" id="brief-onward">Next lesson</button><button class="quiet" id="brief-close">Close</button></div>
+  <div class="acts"><button class="primary" id="brief-onward">Next lesson</button><button class="quiet" id="brief-restart" hidden>Start over</button><button class="quiet" id="brief-close">Close</button></div>
 </section>
 
 <main>
 <section class="view" id="v-lineup">
-  <div class="head"><h1>Telescopes to scale</h1><p class="lede">Every mirror and dish drawn to one scale, beside a person.</p></div>
+  <div class="head"><h1>Telescopes to scale</h1><p class="lede">Every mirror and dish drawn to one scale, beside a person.</p><button class="primary" id="lu-start" data-lessons>Start the lessons</button></div>
   <div class="tabbar">
     <div class="tabs" id="lu-kind" role="group" aria-label="Which telescopes"><button data-v="large">Large mirrors<span class="ct"></span></button><button data-v="small">Small mirrors<span class="ct"></span></button><button data-v="radio">Radio dishes<span class="ct"></span></button></div>
     <label class="field row"><span>Sort</span><select id="lu-sort"><option value="size">Size</option><option value="year">First light</option></select></label>
@@ -45,14 +53,14 @@
   <div class="stage-wrap lineup">
     <div style="display:flex"><div id="lu-axis" style="flex:none"></div><div class="scroller" id="lu-scroll" tabindex="0" aria-label="Telescope lineup, scrolls sideways"></div></div>
   </div>
-  <div class="figfoot"><div class="legend" id="lu-legend"></div></div>
+  <div class="figfoot"><div class="legend" id="lu-legend"></div></div><p class="lu-note" id="lu-note"></p>
   <div class="grid2 sec" id="lu-detail"></div>
 </section>
 
 <section class="view" id="v-compare" hidden>
   <div class="head"><h1>Side by side</h1><p class="lede">Up to four telescopes. The best in each row is in black.</p><select id="cmp-add" aria-label="Add a telescope"></select></div>
   <div class="table-wrap"><div class="ctable" id="cmp-table"><div class="crow chosen" id="cmp-picks"></div><div class="crow pic"><span></span><div class="cmp-fig" id="cmp-fig"></div></div><div id="cmp-rows"></div></div></div>
-  <div class="sec"><h3 class="sh">Sharp or wide, never both</h3><p class="take">Each dot is one telescope. None sits in the top left corner.</p><div class="fig" id="cp-scatter"></div><div class="legend lkey" style="margin-top:10px"></div></div>
+  <div class="sec"><h2 class="sh">Sharp or wide, never both</h2><p class="take">Each dot is one telescope. None sits in the top left corner.</p><div class="fig" id="cp-scatter"></div><div class="legend lkey" style="margin-top:10px"></div></div>
 </section>
 
 <section class="view" id="v-sharpness" hidden>
@@ -71,7 +79,7 @@
     </div>
     <div id="sh-read" class="readout"></div>
   </div>
-  <div class="sec"><h3 class="sh">Sharpest detail</h3><p class="take">Every telescope at its best, against things in the sky. Left is sharper.</p><div class="fig" id="sh-ladder"></div><div class="legend lkey" style="margin-top:10px"></div></div>
+  <div class="sec"><h2 class="sh">Sharpest detail</h2><p class="take">Every telescope at its best, against things in the sky. Left is sharper.</p><div class="fig" id="sh-ladder"></div><div class="legend lkey" style="margin-top:10px"></div></div>
   <details class="more" id="sh-trust"><summary>How sharpness is worked out</summary><div id="sh-formula"></div><div id="sh-trust-body"></div></details>
 </section>
 
@@ -79,11 +87,11 @@
   <div class="head"><h1>Field of view</h1><p class="lede">How much sky each camera takes in, drawn against the full Moon.</p></div>
   <div class="stage">
     <canvas id="fd-sky" width="720" height="520" role="img" aria-label="Telescope fields of view drawn against the full Moon" style="aspect-ratio:72/42"></canvas>
-    <div class="under"><label class="field"><span>Zoom</span><span class="slider"><input type="range" id="fd-zoom" min="0" max="1000" step="1"><b id="fd-zoom-v"></b></span></label></div>
+    <div class="under"><label class="field"><span>Zoom</span><span class="slider"><input type="range" id="fd-zoom" min="0" max="1000" step="1" aria-label="Zoom, right is closer"><b id="fd-zoom-v"></b></span></label><div class="ends"><span>Wider</span><span>Closer</span></div></div>
   </div>
-  <div class="group"><p class="subhead">Show</p><div class="flist" id="fd-picks" role="group" aria-label="Outlines to show"></div><div class="legend lkey" style="margin-top:14px"></div></div>
+  <div class="group"><h2 class="sh">Outlines to show</h2><div class="flist" id="fd-picks" role="group" aria-label="Outlines to show"></div><div class="flist-foot"><div class="legend lkey"></div><button class="quiet" id="fd-clear">Clear all</button></div></div>
   <div class="sec">
-    <h3 class="sh">Wide or sharp</h3><p class="take">One camera, bigger or smaller pixels: more sky or more detail, never both.</p>
+    <h2 class="sh">Wide or sharp</h2><p class="take">One camera, bigger or smaller pixels: more sky or more detail, never both.</p>
     <div class="cbar"><label class="field row"><span>Camera</span><select id="px-cam"></select></label><label class="field row grow"><span>Sky per pixel</span><span class="slider"><input type="range" id="px-scale" min="0" max="1000" step="1"><b id="px-scale-v"></b></span></label></div>
     <div class="duo even" style="margin-top:0">
       <div class="fig" id="px-fig"></div>
@@ -105,9 +113,9 @@
       <div class="facts text" id="dp-read" style="margin-top:24px"></div>
     </div>
   </div>
-  <div class="sec"><h3 class="sh">Longer exposure, fainter stars</h3><p class="take">Waiting longer always helps, but each extra magnitude costs about six times the wait.</p><div class="fig" id="dp-chart"></div></div>
+  <div class="sec"><h2 class="sh">Longer exposure, fainter stars</h2><p class="take">Waiting longer always helps, but each extra magnitude costs about six times the wait.</p><div class="fig" id="dp-chart"></div></div>
   <div class="duo even sec">
-    <div><h3 class="sh">How faint is that?</h3><div class="fig" id="dp-ladder"></div></div>
+    <div><h2 class="sh">How faint is that?</h2><div class="fig" id="dp-ladder"></div></div>
     <div id="dp-why"></div>
   </div>
   <details class="more" id="dp-trust"><summary>How depth is worked out</summary><div id="dp-trust-body"></div></details>
@@ -118,13 +126,13 @@
   <div class="fig" id="lt-fig"></div>
   <div class="duo even sec">
     <div>
-      <h3 class="sh">Hotter is shorter</h3>
+      <h2 class="sh">Hotter is shorter</h2>
       <label class="field"><span>Temperature</span><span class="slider"><input type="range" id="lt-temp" min="0" max="1000" step="1"><b id="lt-temp-v" style="min-width:7em"></b></span></label>
       <div class="seg wrap" id="lt-temp-p" role="group" aria-label="Examples"></div>
       <div class="facts text" id="lt-temp-out" style="margin-top:18px"></div>
     </div>
     <div>
-      <h3 class="sh">Farther is redder</h3>
+      <h2 class="sh">Farther is redder</h2>
       <label class="field"><span>Redshift</span><span class="slider"><input type="range" id="lt-z" min="0" max="1000" step="1"><b id="lt-z-v"></b></span></label>
       <div class="seg wrap" id="lt-z-p" role="group" aria-label="Examples"></div>
       <div class="facts text" id="lt-z-out" style="margin-top:18px"></div>
@@ -149,7 +157,7 @@
 </section>
 </main>
 
-<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v1.1, updated 23 Dec 2026</span></footer>
+<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v2.0, updated 31 Dec 2026</span></footer>
 
 <script>
 {{DATA}}

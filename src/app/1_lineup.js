@@ -120,22 +120,22 @@ function sortRow(list) {
 function drawLineup() {
   const box = $('#lu-scroll'), bw = box.clientWidth; if (!bw) return;
   const kind = KINDS[S.lu.kind], list = sortRow(kind.list()), narrow = bw < 720;
-  // On a phone the whole row is shrunk to the screen width, with names on two staggered lines, so nothing scrolls
-  const gap = narrow ? 2 : 16, minSlot = narrow ? 28 : 78;
+  // The row always tries to fit the column. If even the smallest slots will not fit, it scrolls, with a faded edge.
+  const gap = narrow ? 4 : 16, minSlot = narrow ? 40 : 70;
   const top = 16, bottom = narrow ? 92 : 56;
   const slots = s => list.map(t => Math.max(minSlot, t.shape.t === 'globe' ? (narrow ? 34 : 60) : extent(t) * s) + gap);
   const total = s => slots(s).reduce((a, b) => a + b, 0) + (narrow ? 36 : 90);
   const maxTall = Math.max(...list.map(tallness));
-  // the picture is as tall as the tallest one drawn, so no empty band sits above it
   let plotH = clamp(innerHeight * 0.52, 360, 500) - top - bottom;
   let s = narrow ? (bw * 0.9) / maxTall : plotH / maxTall;
-  if (narrow) while (total(s) > bw && s > 0.01) s *= 0.97;
-  else for (let k = 1; k > 0.62 && total(s) > bw; k -= 0.02) if (total(s * 0.62) <= bw) s *= 0.98; else break; // shrink a little if that is all it takes to fit
-  plotH = Math.max(narrow ? 40 : 200, maxTall * s) + 6;
+  const floorS = (narrow ? 110 : 100) / maxTall; // the tallest one is never drawn shorter than this
+  if (total(s) > bw) { let lo = floorS, hi = s; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (total(m) <= bw) lo = m; else hi = m; } s = Math.max(lo, floorS); }
+  const scrolls = total(s) > bw + 1;
+  plotH = Math.max(narrow ? 100 : 140, maxTall * s) + 6;
   const H = top + plotH + bottom; box.style.height = H + 'px';
   const y0 = top + plotH, W = Math.max(bw, total(s)), sl = slots(s), maxM = plotH / s;
-  const step = narrow && kind.step * s < 22 ? kind.step * 2 : kind.step;
-  let x = (W - total(s)) / 2, g = '';
+  const step = (() => { const raw = maxM / clamp(Math.floor(plotH / 36), 2, 6), p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 5, 10].map(m => m * p).find(v => v >= raw) * 1; })();
+  let x = (W - total(s)) / 2 + (scrolls ? (narrow ? 36 : 90) : 0), g = '';
   for (let m = 0; m <= maxM + 1e-6; m += step) g += `<line x1="0" x2="${W}" y1="${y0 - m * s}" y2="${y0 - m * s}" stroke="var(--line)" ${m ? 'stroke-dasharray="2 5"' : ''}/>`;
   let items = '';
   list.forEach((t, i) => {
@@ -147,17 +147,18 @@ function drawLineup() {
       `<g class="shape">${shapeSVG(t, cx, y0 - h / 2, s, true)}</g>` +
       (narrow && i % 2 ? `<line x1="${cx}" x2="${cx}" y1="${y0 + 4}" y2="${ly - 14}" stroke="var(--line)"/>` : '') +
       txt(cx, ly, t.short, { a: 'middle', fs: narrow ? 12 : 13, w: sel ? 600 : 400, fill: sel ? 'var(--ink)' : 'var(--muted)' }) +
-      txt(cx, ly + 16, sizeLabel(t), { a: 'middle', fs: narrow ? 11 : 12, fill: 'var(--muted)' }) +
+      txt(cx, ly + 16, S.lu.kind === 'radio' && kindOf(t) !== 'radio' ? 'for scale' : sizeLabel(t), { a: 'middle', fs: narrow ? 11 : 12, fill: 'var(--muted)' }) +
       (sel ? `<rect x="${cx - 16}" y="${ly + 24}" width="32" height="2" fill="var(--ink)"/>` : '') + '</g>';
     x += sl[i];
   });
-  const px = x + (narrow ? 18 : 45);
+  const px = scrolls ? (narrow ? 18 : 45) : x + (narrow ? 18 : 45);
   items += person(px, y0, s) + txt(px, y0 + 24, narrow ? '' : 'A person', { a: 'middle', fs: 13, fill: 'var(--muted)' });
   box.innerHTML = `<svg width="${W}" height="${H}" class="lu-dim" role="img" aria-label="Mirrors and dishes drawn to one scale, with a person for size">${g}<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--faint)" stroke-width="1.5"/>${items}</svg>`;
   const u = S.units === 'us' ? 3.28084 : 1; let ax = '';
   for (let m = 0; m <= maxM + 1e-6; m += step) ax += txt(narrow ? 26 : 38, y0 - m * s + 4, sig(m * u, m * u >= 100 ? 3 : 2), { a: 'end', fs: 12, fill: 'var(--muted)' });
   $('#lu-axis').innerHTML = `<svg width="${narrow ? 32 : 44}" height="${H}" aria-hidden="true">${ax}${txt(narrow ? 26 : 38, y0 + 24, u === 1 ? 'm' : 'ft', { a: 'end', fs: 12, fill: 'var(--muted)' })}</svg>`;
   $('.lineup .scrollhint')?.remove();
+  box.parentElement.classList.toggle('fade-r', scrolls);
   $('#lu-scroll').setAttribute('aria-label', narrow ? 'Telescope lineup' : 'Telescope lineup, scrolls sideways when it is wider than the page');
 }
 function legend(list) {
@@ -246,12 +247,12 @@ function miniSpectrum(t) {
 }
 
 // One row of the data sheet: where this telescope sits among all of them, on a log scale, better to the right
-function factRow(label, t, val, text, better) {
+function factRow(label, t, val, text, better, ends) {
   const v = val(t); if (v == null) return `<div class="fact"><span>${label}</span><b class="na">${text}</b></div>`;
   const all = TELS.concat(TELS.includes(t) ? [] : [t]).map(val).filter(x => x != null), sgn = better === 'min' ? -1 : 1;
   const l = all.map(x => sgn * Math.log10(x)), lo = Math.min(...l), hi = Math.max(...l), at = x => ((sgn * Math.log10(x) - lo) / (hi - lo) * 100).toFixed(1) + '%';
   const rank = all.filter(x => sgn * x > sgn * v).length + 1, ord = rank + (rank > 3 && rank < 21 ? 'th' : ['th', 'st', 'nd', 'rd'][rank % 10] || 'th');
-  return `<div class="fact"><span>${label}</span><b>${text}</b><div class="strip" title="Every telescope, best at the right; each step is a multiple">${all.map(x => `<i style="left:${at(x)}"></i>`).join('')}<b style="left:${at(v)}"></b></div><small>${ord}</small></div>`;
+  return `<div class="fact"><span>${label}</span><b>${text}</b><div class="strip-ends" aria-hidden="true"><span>${ends[0]}</span><span>${ends[1]}</span></div><div class="strip" title="Every telescope on a stepped scale, each tick one telescope">${all.map(x => `<i style="left:${at(x)}"></i>`).join('')}<b style="left:${at(v)}"></b></div><small>${ord} of ${all.length}</small></div>`;
 }
 const firstLine = s => { const m = s.match(/^.*?[.:;](?= )/); return m && m[0].length > 28 ? m[0].replace(/[:;]$/, '.') : s; };
 function drawDetail() {
@@ -272,10 +273,11 @@ function drawDetail() {
     </div>
     <div class="panel">
       <div class="figures">
-        ${factRow('Collecting area', t, x => x.area == null ? null : totalArea(x), t.area == null ? '– Dishes differ in size' : est(t, 'area') + fmtM2(totalArea(t)))}
-        ${factRow('Sharpest detail', t, x => headline(x).fwhm, est(t, 'res') + fmtAngle(h.fwhm), 'min')}
-        ${factRow('Field of view', t, x => mainField(x) ? mainField(x).deg2 : null, f ? (f.est ? `<span class="est" title="${esc(f.est)}">≈</span> ` : '') + fmtArea2(f.deg2) : '– One small target at a time')}
+        ${factRow('Collecting area', t, x => x.area == null ? null : totalArea(x), t.area == null ? '– Dishes differ in size' : est(t, 'area') + fmtM2(totalArea(t)), 'max', ['Smaller', 'Larger'])}
+        ${factRow('Sharpest detail', t, x => headline(x).fwhm, est(t, 'res') + fmtAngle(h.fwhm), 'min', ['Blurrier', 'Sharper'])}
+        ${factRow('Field of view', t, x => mainField(x) ? mainField(x).deg2 : null, f ? (f.est ? `<span class="est" title="${esc(f.est)}">≈</span> ` : '') + fmtArea2(f.deg2) : '– One small target at a time', 'max', ['Narrower', 'Wider'])}
       </div>
+      <p class="units-hint"><button class="quiet" data-units>What these units mean</button></p>
       <div class="minis">${field ? `<div><p class="mini-title">What it sees at once</p>${field}</div>` : ''}<div><p class="mini-title">The light it catches</p>${miniSpectrum(t)}</div></div>
       <details class="more"><summary>More</summary>${firstLine(t.diff) !== t.diff ? `<p>${esc(t.diff)}</p>` : ''}<div class="facts text" style="margin-top:12px">${more.map(([k, v]) => wide(k, v)).join('')}</div></details>
     </div>`;
@@ -290,5 +292,7 @@ $('#lu-detail').addEventListener('click', e => {
 RENDER.lineup = () => {
   if (!KINDS[S.lu.kind].list().some(t => t.id === S.lu.sel)) S.lu.kind = kindOf(byId[S.lu.sel]);
   paintKind(); $('#lu-sort').value = S.lu.sort; $('#lu-legend').innerHTML = legend(KINDS[S.lu.kind].list());
+  $('#lu-note').textContent = S.lu.kind === 'radio' ? 'At this scale a person is too small to see. The Event Horizon Telescope links dishes across the Earth, so it is drawn as a symbol.' : '';
+  const n = store.get('lesson', 0); $('#lu-start').textContent = n > 0 ? `Resume lesson ${n + 1}` : 'Start the lessons';
   onSize($('#lu-scroll'), drawLineup); drawDetail();
 };

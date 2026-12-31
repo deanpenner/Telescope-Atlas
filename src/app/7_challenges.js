@@ -107,6 +107,7 @@ function drawChallenges() {
   const needs = judge(c, byId.eye).map(x => `<div><span>${esc(x.k)}</span><b>${esc(x.need)}</b></div>`).join('');
   $('#ch-main').innerHTML = `<h2>${esc(c.title)}</h2><p class="ch-need">${esc(c.goal)}</p>
     <div class="needs" aria-label="What the job needs">${needs}</div>
+    <p class="pick-ask">Pick the telescope that can do this</p>
     <div class="legend">${legend(CH_TELS)}</div>
     <div class="picker" role="group" aria-label="Pick a telescope">${CH_TELS.map(t => `<button data-id="${t.id}" aria-pressed="${pick === t.id}">${dot(t)}${esc(t.short)}${triedHere[t.id] ? `<em class="${triedHere[t.id] === 'ok' ? 'tick-ok">✓' : 'tick-no" aria-label="tried">✗'}</em>` : ''}</button>`).join('')}<button data-id="none" aria-pressed="${pick === 'none'}">None can</button></div>
     <div id="ch-res">${res}</div>
@@ -121,7 +122,11 @@ $('#ch-main').addEventListener('click', e => {
     const ok = id === 'none' ? !!c.noneCorrect : judge(c, byId[id]).every(x => x.ok);
     S.ch.tried = S.ch.tried || {}; (S.ch.tried[c.id] = S.ch.tried[c.id] || {})[id] = ok ? 'ok' : 'no';
     if (ok) { S.ch.done[c.id] = true; store.set('done', S.ch.done); }
-    drawChallenges(); return;
+    drawChallenges();
+    // Bring the verdict into sight when it lands below the screen
+    const r = $('#ch-res'), box = r && r.getBoundingClientRect();
+    if (box && box.top > innerHeight - 120) r.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    return;
   }
   if (e.target.id === 'ch-next') { e.preventDefault(); S.ch.i = Math.min(CH.length - 1, S.ch.i + 1); S.ch.pick = null; drawChallenges(); $('#v-challenges').scrollIntoView({ behavior: 'smooth' }); }
 });

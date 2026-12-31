@@ -1,22 +1,42 @@
 /* ---------- field: footprints at true scale ---------- */
 const FIELD_TELS = TELS.filter(t => mainField(t));
-const ZOOM_LO = 10 / 3600, ZOOM_HI = 130; // picture width in degrees
+const ZOOM_HI = 130; // widest picture, in degrees
+const fieldW = f => Math.max(f.w ? (f.shape === 'pair' ? 2 * f.w + f.gap : f.w) : 0, f.h || 0, f.d || 0, f.shape === 'tess' ? 96 : 0) || Math.sqrt(f.deg2);
+// The closest zoom: the smallest outline switched on fills most of the picture
+function zoomLo() { const ws = S.fd.picks.map(id => byId[id]).filter(Boolean).map(t => fieldW(mainField(t))); return ws.length ? Math.min(...ws) * 1.25 : 0.05; }
+const zPos = z => 1000 - logPos(z, zoomLo(), ZOOM_HI), zVal = p => logVal(1000 - p, zoomLo(), ZOOM_HI);
+// Outline colours: each telescope's type of light, lifted so it shows on the night sky
+const SKY_TINT = {};
+function skyColour(t) {
+  const g = t.group; if (SKY_TINT[g]) return SKY_TINT[g];
+  const v = getComputedStyle(document.documentElement).getPropertyValue(gcss(t).slice(4, -1)).trim() || '#6eb0f0';
+  const n = parseInt(v.slice(1), 16), mix = c => Math.round(c + (255 - c) * 0.38);
+  return (SKY_TINT[g] = `rgb(${mix(n >> 16)},${mix((n >> 8) & 255)},${mix(n & 255)})`);
+}
+const moonsText = n => n >= 1 ? `${sig(n, 2)} Moon${sig(n, 2) === '1' ? '' : 's'}` : `1/${sig(1 / n, 2)} Moon`;
 function fieldPicker() {
   const rows = FIELD_TELS.slice().sort((a, b) => mainField(b).deg2 - mainField(a).deg2);
   $('#fd-picks').innerHTML = '<div class="fhead"><span>Field</span><span>Moons</span></div>' + rows.map(t => { const f = mainField(t), n = O.fullMoons(f.deg2);
-    return `<button data-id="${t.id}" aria-pressed="${S.fd.picks.includes(t.id)}" title="${esc(f.inst)}"><span class="box"></span>${dot(t)}<span>${esc(t.short)}</span><span>${fmtArea2(f.deg2)}</span><span>${n >= 1 ? sig(n, 2) : '1/' + sig(1 / n, 2)}</span></button>`; }).join('');
+    return `<button data-id="${t.id}" aria-pressed="${S.fd.picks.includes(t.id)}" title="${esc(f.inst)}, ${esc(fmtArea2(f.deg2))}"><span class="box"></span>${dot(t)}<span>${esc(t.short)}</span><span>${moonsText(n)}</span><span></span></button>`; }).join('');
+  $('#fd-clear').hidden = !S.fd.picks.length;
 }
 $('#fd-picks').addEventListener('click', e => {
   const b = e.target.closest('button[data-id]'); if (!b) return;
   const id = b.dataset.id, i = S.fd.picks.indexOf(id);
   if (i >= 0) S.fd.picks.splice(i, 1); else { S.fd.picks.push(id); S.fd.zoomTo = id; }
+  S.fd.zoom = clamp(S.fd.zoom, zoomLo(), ZOOM_HI);
   drawField(); const el = $(`#fd-picks button[data-id="${id}"]`); el && el.focus({ preventScroll: true });
 });
-function fitZoom(id) { const f = mainField(byId[id]); const w = Math.max(f.w || f.d || Math.sqrt(f.deg2), f.h || f.d || 0); return clamp(w * 2.6, ZOOM_LO, ZOOM_HI); }
+for (const [ev, on] of [['pointerover', true], ['focusin', true], ['pointerout', false], ['focusout', false]])
+  $('#fd-picks').addEventListener(ev, e => { const b = e.target.closest('button[data-id]'); const id = on && b && S.fd.picks.includes(b.dataset.id) ? b.dataset.id : null; if (id !== (S.fd.hi || null)) { S.fd.hi = id; drawField(true); } });
+$('#fd-clear').addEventListener('click', () => { S.fd.picks = []; S.fd.hi = null; drawField(); });
+function fitZoom(id) { return clamp(fieldW(mainField(byId[id])) * 1.6, zoomLo(), ZOOM_HI); }
 // Decorative, fixed background stars (screen space).
 const BG_STARS = (() => { const r = rng(3), a = []; for (let i = 0; i < 140; i++) a.push([r(), r(), r()]); return a; })();
-function drawField() {
-  fieldPicker();
+let fdLabels = [];
+function drawField(hoverOnly) {
+  if (!hoverOnly) fieldPicker();
+  S.fd.zoom = clamp(S.fd.zoom, zoomLo(), ZOOM_HI);
   if (S.fd.zoomTo) { S.fd.zoom = fitZoom(S.fd.zoomTo); S.fd.zoomTo = null; }
   const cv = $('#fd-sky'), W = clamp(cv.clientWidth || 1100, 300, 1100), H = W * (W < 600 ? 0.9 : 42 / 72); // taller on a phone
   cv.style.aspectRatio = `${W} / ${H}`;
@@ -34,8 +54,10 @@ function drawField() {
   for (const [x, y, r] of ple) { ctx.fillStyle = 'rgba(205,220,255,.95)'; ctx.beginPath(); ctx.arc(cx + (5 + x) * k, cy + (-2.2 + y) * k, Math.max(1.2, r * Math.min(1, k / 60)), 0, Math.PI * 2); ctx.fill(); }
   // the Moon at true size
   const mr = O.MOON_DIAM_DEG / 2 * k;
-  ctx.fillStyle = 'rgba(205,208,214,.9)'; ctx.beginPath(); ctx.arc(cx, cy, Math.max(mr, 1.2), 0, Math.PI * 2); ctx.fill();
-  if (mr > 30) { const r = rng(5); ctx.fillStyle = 'rgba(150,154,162,.55)'; for (let i = 0; i < 14; i++) { const a = r() * 6.28, d = r() * 0.8 * mr, s = (0.05 + r() * 0.16) * mr; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, s, 0, Math.PI * 2); ctx.fill(); } }
+  const inside = mr > Math.hypot(W, H) / 2; // zoomed in so far that the picture is all Moon
+  ctx.fillStyle = inside ? 'rgba(205,208,214,.16)' : mr > W / 2 ? 'rgba(205,208,214,.3)' : 'rgba(205,208,214,.9)'; ctx.beginPath(); ctx.arc(cx, cy, Math.max(mr, 1.2), 0, Math.PI * 2); ctx.fill();
+  if (inside) { ctx.font = '12px Inter, system-ui, sans-serif'; ctx.fillStyle = 'rgba(200,210,225,.7)'; ctx.textAlign = 'left'; ctx.fillText('This whole picture is inside the full Moon', 12, H - 12); }
+  if (mr > 30 && mr < W / 2) { const r = rng(5); ctx.fillStyle = 'rgba(150,154,162,.55)'; for (let i = 0; i < 14; i++) { const a = r() * 6.28, d = r() * 0.8 * mr, s = (0.05 + r() * 0.16) * mr; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, s, 0, Math.PI * 2); ctx.fill(); } }
   ctx.font = '500 13px Inter, system-ui, sans-serif'; ctx.fillStyle = 'rgba(220,228,240,.9)'; ctx.textAlign = 'left';
   const moonLabel = mr > 8 && mr < 400;
   if (1.6 * k > 20 && 1.6 * k < 900) ctx.fillText('Andromeda Galaxy', cx + and.x * k - 1.2 * k, cy + and.y * k + 0.95 * k);
@@ -50,8 +72,9 @@ function drawField() {
   });
   // draw with an offscreen SVG→canvas path: reuse footprint() geometry via Path2D
   for (const p of svgParts) {
-    const tiny = p.wpx < 5;
-    ctx.strokeStyle = tiny ? 'rgba(244,196,92,.95)' : 'rgba(110,176,240,.98)'; ctx.lineWidth = 1.6;
+    const tiny = p.wpx < 5, dim = S.fd.hi && S.fd.hi !== p.t.id;
+    ctx.globalAlpha = dim ? 0.22 : 1;
+    ctx.strokeStyle = skyColour(p.t); ctx.lineWidth = S.fd.hi === p.t.id ? 2.6 : 1.6;
     if (tiny) { ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(cx, cy, 8 + p.i * 3, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
     else {
       const svg = footprint(p.f, 0, 0, 1, '#000', 1);
@@ -65,8 +88,9 @@ function drawField() {
       }
     }
   }
+  ctx.globalAlpha = 1;
   // labels: beside each footprint's top-left corner; tiny or huge ones listed at the top-left
-  let ly = 22; const used = [];
+  let ly = 22; const used = []; fdLabels = [];
   ctx.font = '500 13.5px Inter, system-ui, sans-serif'; ctx.textAlign = 'left';
   for (const p of svgParts) {
     const tiny = p.wpx < 5, h = (p.f.h || p.f.d || Math.sqrt(p.f.deg2)) * k, huge = p.wpx > W * 1.2;
@@ -74,21 +98,28 @@ function drawField() {
     const w = ctx.measureText(label).width;
     const clash = used.some(u => Math.abs(u.y - y) < 15 && x < u.x + u.w + 6 && x + w > u.x - 6);
     if (tiny || huge || clash || y < 30 || x < 4) {
-      label = tiny ? `${p.t.short}: zoom in` : huge ? `${p.t.short}: zoom out` : p.t.short;
-      x = 14; y = ly; ly += 19;
+      label = tiny ? `${p.t.short}: tap to zoom in` : huge ? `${p.t.short}: tap to zoom out` : p.t.short;
+      x = 14; y = ly; ly += 22;
     }
     const lw = ctx.measureText(label).width;
+    ctx.globalAlpha = S.fd.hi && S.fd.hi !== p.t.id ? 0.35 : 1;
     ctx.fillStyle = 'rgba(11,16,25,.82)'; ctx.fillRect(x - 4, y - 13, lw + 8, 18);
-    ctx.fillStyle = tiny ? 'rgba(244,196,92,.95)' : 'rgba(150,200,250,1)';
-    ctx.fillText(label, x, y); used.push({ x, y, w: lw });
+    ctx.fillStyle = skyColour(p.t);
+    ctx.fillText(label, x, y); used.push({ x, y, w: lw }); ctx.globalAlpha = 1;
+    fdLabels.push({ id: p.t.id, x: x - 4, y: y - 15, w: lw + 8, h: 22 });
   }
   if (moonLabel) { ctx.font = '500 13px Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; const mw = ctx.measureText('Full Moon').width, my = cy + mr + 17; ctx.fillStyle = 'rgba(11,16,25,.82)'; ctx.fillRect(cx - mw / 2 - 4, my - 13, mw + 8, 18); ctx.fillStyle = 'rgba(225,230,238,.95)'; ctx.fillText('Full Moon', cx, my); }
   ctx.fillStyle = 'rgba(200,210,225,.6)'; ctx.font = '12px Inter, system-ui, sans-serif'; ctx.textAlign = 'right';
   ctx.fillText('Andromeda and the Pleiades moved here for size', W - 12, H - 12);
-  $('#fd-zoom').value = logPos(S.fd.zoom, ZOOM_LO, ZOOM_HI);
-  $('#fd-zoom-v').textContent = fmtAngle(S.fd.zoom * 3600);
+  $('#fd-zoom').value = zPos(S.fd.zoom);
+  $('#fd-zoom-v').textContent = fmtAngle(S.fd.zoom * 3600) + ' across';
+  fills();
 }
-$('#fd-zoom').addEventListener('input', e => { S.fd.zoom = logVal(+e.target.value, ZOOM_LO, ZOOM_HI); drawField(); });
+$('#fd-zoom').addEventListener('input', e => { S.fd.zoom = zVal(+e.target.value); drawField(); });
+// A label on the sky fits its telescope's outline
+const fdHit = e => { const r = $('#fd-sky').getBoundingClientRect(), W = clamp($('#fd-sky').clientWidth || 1100, 300, 1100), k = W / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k; return fdLabels.find(l => x >= l.x && x <= l.x + l.w && y >= l.y && y <= l.y + l.h); };
+$('#fd-sky').addEventListener('click', e => { const l = fdHit(e); if (l) { S.fd.zoom = fitZoom(l.id); drawField(); } });
+$('#fd-sky').addEventListener('pointermove', e => { $('#fd-sky').style.cursor = fdHit(e) ? 'pointer' : ''; });
 
 /* pixel budget */
 const CAMS = [
@@ -101,14 +132,16 @@ const CAMS = [
 function drawPix() {
   const cam = CAMS.find(c => c.id === S.fd.cam), t = byId[cam.id];
   $('#px-cam').innerHTML = CAMS.map(c => `<option value="${c.id}" ${c.id === S.fd.cam ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
-  $('#px-scale').value = logPos(S.fd.scale, 0.005, 60);
+  const real0 = mainField(t).deg2, hiScale = Math.min(60, cam.scale * Math.sqrt(O.SKY_DEG2 / real0)), loScale = Math.min(0.005, cam.scale / 4);
+  S.fd.scale = clamp(S.fd.scale, loScale, hiScale); S.fd.pxLo = loScale; S.fd.pxHi = hiScale;
+  $('#px-scale').value = logPos(S.fd.scale, loScale, hiScale);
   $('#px-scale-v').textContent = fmtAngle(S.fd.scale);
-  const deg2 = O.fieldFromPixels(cam.mpx, S.fd.scale), blur = headline(t).fwhm, finest = Math.max(2 * S.fd.scale, blur);
+  const deg2 = Math.min(O.SKY_DEG2, real0 * (S.fd.scale / cam.scale) ** 2), blur = headline(t).fwhm, finest = Math.max(2 * S.fd.scale, blur);
   const real = Math.abs(Math.log(S.fd.scale / cam.scale)) < 0.05;
   const wasted = 2 * S.fd.scale < blur * 0.6;
   const n = O.fullMoons(deg2);
   $('#px-read').innerHTML = wide('Field', `${fmtArea2(deg2)}, ${n >= 1 ? sig(n, 2) + ' full Moons' : '1/' + sig(1 / n, 2) + ' of the full Moon'}`) + wide('Finest detail', fmtAngle(finest)) + wide('Blur before the camera', fmtAngle(blur));
-  $('#px-note').textContent = real ? `The real ${cam.name}, ${sig(cam.mpx, 3)} megapixels.` : wasted ? 'Pixels finer than the blur: wasted.' : 2 * S.fd.scale > blur * 3 ? 'Pixels coarser than the blur: detail lost.' : 'Pixels and blur well matched.';
+  $('#px-note').textContent = deg2 >= O.SKY_DEG2 * 0.999 ? 'That is the whole sky: no camera can take in more.' : real ? `The real ${cam.name}, ${sig(cam.mpx, 3)} megapixels.` : wasted ? 'Pixels finer than the blur: wasted.' : 2 * S.fd.scale > blur * 3 ? 'Pixels coarser than the blur: detail lost.' : 'Pixels and blur well matched.';
   const el = $('#px-fig');
   onSize(el, () => {
     const W = Math.max(260, el.clientWidth), H = 260, side = Math.sqrt(deg2), moon = O.MOON_DIAM_DEG;
@@ -121,5 +154,5 @@ function drawPix() {
   });
 }
 $('#px-cam').addEventListener('change', e => { S.fd.cam = e.target.value; S.fd.scale = CAMS.find(c => c.id === S.fd.cam).scale; drawPix(); });
-$('#px-scale').addEventListener('input', e => { S.fd.scale = logVal(+e.target.value, 0.005, 60); drawPix(); });
+$('#px-scale').addEventListener('input', e => { S.fd.scale = logVal(+e.target.value, S.fd.pxLo, S.fd.pxHi); drawPix(); });
 RENDER.field = () => { drawField(); drawPix(); };

@@ -120,7 +120,10 @@ function drawMagLadder(lim) {
     for (const it of items) g += `<line x1="${x0}" x2="${x0 + 14}" y1="${y(it.o.m)}" y2="${it.y}" stroke="var(--faint)"/>` + txt(x0 + 18, it.y + 4, `${it.o.name}, ${String(sig(it.o.m, 3)).replace('-', '−')}`, { fs: 13 });
     const yl = Math.min(y(lim), H - bot), lab = `${byId[S.dp.tel].short} reaches ${sig(lim, 3)}`;
     const band = `<rect x="${x0}" y="${yl}" width="${W - x0}" height="${H - yl}" fill="var(--wash)"/><line x1="${x0}" x2="${W}" y1="${yl}" y2="${yl}" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
-    g += `<path d="M${x0 - 2} ${yl}l-9 -6v12z" fill="var(--acc)"/>` + txt(W - 2, yl - 6, lab, { a: 'end', fs: 12.5, w: 600, fill: 'var(--acc-text)' });
+    // the limit's label goes above or below its line, wherever no name is in the way
+    const lw = lab.length * 7.2, hits = ly => items.some(it => Math.abs(it.y - ly) < 15 && x0 + 18 + (it.o.name.length + 6) * 7 > W - 2 - lw);
+    const ly = [yl - 6, yl + 17, yl - 22, yl + 33].find(v => v < H - 2 && !hits(v)) || yl - 6;
+    g += `<path d="M${x0 - 2} ${yl}l-9 -6v12z" fill="var(--acc)"/>` + `<rect x="${W - 6 - lw}" y="${ly - 12}" width="${lw + 6}" height="16" fill="var(--paper)" opacity=".85"/>` + txt(W - 2, ly, lab, { a: 'end', fs: 12.5, w: 600, fill: 'var(--acc-text)' });
     el.innerHTML = svgEl(W, H, band + g);
   });
 }
@@ -128,7 +131,7 @@ function drawWhy() {
   const a = byId.keck, b = byId.hubble, band = 'nir';
   const pa = dParams(a, band), pb = dParams(b, band), h = 3600;
   const ma = O.limitingMag(pa, h, 5), mb = O.limitingMag(pb, h, 5);
-  $('#dp-why').innerHTML = `<h3 class="sh">Small in space beats big on the ground</h3>
+  $('#dp-why').innerHTML = `<h2 class="sh">Small in space beats big on the ground</h2>
     <table class="sheet"><thead><tr><th>1 hour, near infrared</th><th class="r">Keck, 10 m</th><th class="r">Hubble, 2.4 m</th></tr></thead><tbody>
         <tr><td>Collecting area</td><td class="r num">${fmtM2(pa.area)}</td><td class="r num">${fmtM2(pb.area)}</td></tr>
     <tr><td>Sky glow, against Hubble’s</td><td class="r num">${sig(Math.pow(10, 0.4 * (pb.sky - pa.sky)), 2)}×</td><td class="r num">1×</td></tr>

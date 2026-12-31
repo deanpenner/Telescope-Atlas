@@ -14,11 +14,11 @@ const LESSONS = [
   { v: 'sharpness', title: 'Link dishes to see finer', set() { Object.assign(S.sh, { target: 'bh', a: 'alma', b: 'eht', lam: 1.3e-3, air: true, ao: true }); },
     text: () => `Linked dishes are as sharp as the distance between them. ALMA spans 16 km; the Event Horizon Telescope spans the Earth.` },
   { v: 'field', title: 'Wide or sharp: field of view', set() { S.fd.picks = ['hubble', 'jwst', 'euclid', 'roman', 'rubin']; S.fd.zoom = 14; },
-    text: () => `Hubble’s camera covers 1/${sig(1 / O.fullMoons(0.00315), 2)} of the full Moon; Rubin’s covers ${sig(O.fullMoons(9.6), 2)} Moons. Zoom in to find Hubble and Webb.` },
+    text: () => `Hubble’s camera covers 1/${sig(1 / O.fullMoons(0.00315), 2)} of the full Moon; Rubin’s covers ${sig(O.fullMoons(9.6), 2)} Moons. Slide right, or tap a name on the sky, to find Hubble and Webb.` },
   { v: 'compare', more: true, title: 'Survey speed: area times field', set() { S.cp.picks = ['hubble', 'euclid', 'rubin', 'keck']; },
     text: () => `Mapping the sky takes a big mirror and a wide field together. Rubin is about ${sig(surveySpeed(byId.rubin) / surveySpeed(byId.keck), 2)} times faster than Keck.` },
   { v: 'light', title: 'Different light, different universe', set() { S.lt.temp = 20; S.lt.z = 0; },
-    text: () => `Hotter things glow in shorter light. Dust at 20 K peaks at ${fmtLam(O.wienPeak(20))}, where ALMA looks. Try the others.`, scroll: '#lt-temp' },
+    text: () => `Hotter things glow in shorter light. Cold dust at 20 K peaks at ${fmtLam(O.wienPeak(20))}, which the air blocks. ALMA catches the longer-wave side of the same glow. Try the others.`, scroll: '#lt-temp' },
   { v: 'light', title: 'Why some telescopes must be in space', set() { S.lt.temp = 5e7; S.lt.hi = 'chandra'; },
     text: () => 'The grey shape is where the air stops light. X-rays never reach the ground, so Chandra has to fly.', scroll: '#lt-fig' },
   { v: 'light', title: 'Seeing far means seeing red', set() { S.lt.z = 14.44; S.lt.temp = 5772; },
@@ -27,7 +27,7 @@ const LESSONS = [
     text: () => 'Pick a telescope. A wrong one shows where it falls short.' }
 ];
 function applyLesson(i) {
-  S.lesson = i; const l = LESSONS[i];
+  S.lesson = i; store.set('lesson', i); const l = LESSONS[i];
   l.set && l.set();
   renderBrief();
   if (S.view === l.v) show(l.v); else go(l.v);
@@ -35,21 +35,30 @@ function applyLesson(i) {
 }
 function renderBrief() {
   const b = $('#brief');
-  if (S.lesson < 0) { b.hidden = true; return; }
-  const l = LESSONS[S.lesson];
-  b.hidden = false;
+  if (S.lesson < 0) { b.hidden = true; document.body.classList.remove('in-lesson'); return; }
+  const l = LESSONS[S.lesson], away = S.view !== l.v;
+  b.hidden = false; b.classList.toggle('away', away); document.body.classList.toggle('in-lesson', !away);
   $('#brief-count').textContent = `Lesson ${S.lesson + 1} of ${LESSONS.length}`;
   $('#brief-title').textContent = l.title;
   $('#brief-text').textContent = l.text();
   $('#brief-prev').disabled = S.lesson === 0;
   $('#brief-next').disabled = S.lesson === LESSONS.length - 1;
-  $('#brief-onward').textContent = S.lesson === LESSONS.length - 1 ? 'Finish' : 'Next lesson';
+  $('#brief-onward').textContent = away ? `Return to lesson ${S.lesson + 1}` : S.lesson === LESSONS.length - 1 ? 'Finish' : 'Next lesson';
+  $('#brief-restart').hidden = S.lesson === 0 || away;
 }
-$('#start-lessons').addEventListener('click', () => applyLesson(S.lesson < 0 ? 0 : S.lesson));
+const lastLesson = () => clamp(store.get('lesson', 0), 0, LESSONS.length - 1);
+function openLessons() { applyLesson(S.lesson >= 0 ? S.lesson : lastLesson()); }
+$('#start-lessons').addEventListener('click', openLessons);
 $('#brief-prev').addEventListener('click', () => applyLesson(Math.max(0, S.lesson - 1)));
 $('#brief-next').addEventListener('click', () => applyLesson(Math.min(LESSONS.length - 1, S.lesson + 1)));
-$('#brief-onward').addEventListener('click', () => { if (S.lesson === LESSONS.length - 1) { S.lesson = -1; renderBrief(); } else applyLesson(S.lesson + 1); });
+$('#brief-restart').addEventListener('click', () => applyLesson(0));
+$('#brief-onward').addEventListener('click', () => {
+  if (S.view !== LESSONS[S.lesson].v) return applyLesson(S.lesson);
+  if (S.lesson === LESSONS.length - 1) { S.lesson = -1; store.set('lesson', 0); renderBrief(); } else applyLesson(S.lesson + 1);
+});
 $('#brief-close').addEventListener('click', () => { S.lesson = -1; renderBrief(); });
+document.addEventListener('click', e => { if (e.target.closest('[data-lessons]')) openLessons(); });
+AFTER_SHOW.push(renderBrief);
 
 for (const l of $$('.lkey')) l.innerHTML = legend();
 

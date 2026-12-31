@@ -1,5 +1,5 @@
 """Join the small source files into one self-contained page: index.html."""
-import html, json, pathlib, subprocess
+import html, json, pathlib, re, subprocess, sys, urllib.parse
 root = pathlib.Path(__file__).resolve().parent.parent
 src = root / 'src'
 page = (src / 'page.html').read_text()
@@ -23,11 +23,26 @@ for name, u in items:
     if u in seen: continue
     seen.add(u)
     host = u.split('/')[2].replace('www.', '')
-    lis.append(f'<li>{html.escape(name)}: <a href="{html.escape(u)}" target="_blank" rel="noopener">{html.escape(host)}</a></li>')
+    # Name the page each link opens, not only its site
+    parts = [x for x in urllib.parse.urlparse(u).path.split('/') if x]
+    page_name = urllib.parse.unquote(parts[-1]) if parts else ''
+    page_name = re.sub(r'\.(html?|php|pdf|aspx?)$', '', page_name)
+    page_name = (page_name.replace('_', ' ') if '_' in page_name else page_name.replace('-', ' ')).strip()
+    page_name = page_name[:1].upper() + page_name[1:]
+    if not page_name or page_name.isdigit() or len(page_name) < 3 or re.fullmatch(r'[0-9a-f]{8,}', page_name): page_name = ''
+    link = f'{host}, {page_name}' if page_name else host
+    lis.append(f'<li>{html.escape(name)}: <a href="{html.escape(u)}" target="_blank" rel="noopener">{html.escape(link)}</a></li>')
 out = (page.replace('{{STYLE}}', (src / 'atlas.css').read_text() + '\n' + (src / 'style.css').read_text())
            .replace('{{DATA}}', (src / 'data.js').read_text())
            .replace('{{OPTICS}}', (src / 'optics.js').read_text())
            .replace('{{APP}}', app)
            .replace('{{SOURCES}}', '<ul style="columns:2 300px;padding-left:18px;margin:8px 0 0">' + ''.join(lis) + '</ul>'))
+# --clean: the published copy carries no code comments
+if '--clean' in sys.argv:
+    def strip_js(code):
+        r = subprocess.run(['terser', '--comments', 'false', '-b', '--ecma', '2020'], input=code, capture_output=True, text=True, check=True)
+        return r.stdout
+    out = re.sub(r'(<style>)(.*?)(</style>)', lambda m: m.group(1) + re.sub(r'/\*.*?\*/', '', m.group(2), flags=re.S) + m.group(3), out, flags=re.S)
+    out = re.sub(r'(<script>)(.*?)(</script>)', lambda m: m.group(1) + strip_js(m.group(2)) + m.group(3), out, flags=re.S)
 (root / 'index.html').write_text(out)
 print('built', len(out), 'bytes,', len(lis), 'sources')

@@ -2,7 +2,7 @@
    Azure is the main colour and gold the support; five more colours are kept for the light a telescope catches. */
 :root {
   --accent: #0d6abb; --accent-ink: #0b5ea8; --on-accent: #ffffff;
-  --support: #c99532;
+  --support: #c99532; --gold-ink: #8a6514;
   --b-radio: #9a2b22; --b-ir: #e0661f; --b-vis: #d6a800; --b-xray: #5b47d6; --b-gamma: #b25bc0;
   --sky: #0b1019; --mark: #6eb0f0;
   --ok: var(--good); --no: var(--warn);
@@ -156,3 +156,48 @@ input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--ink); marg
   .cbar { gap: 8px 20px; } .cbar .grow { flex-basis: 100%; }
   .needs b { font-size: 21px; } .needs { gap: 14px 28px; }
 }
+
+/* v2.0: the lesson stays in sight while its page scrolls; away from its page it shrinks to one row */
+.brief { position: sticky; top: 0; z-index: 6; background: var(--paper); padding: 12px 0 16px; }
+.brief h2 { font-size: clamp(24px, 2.4vw, 30px); }
+.brief.away { grid-template-columns: auto minmax(0, 1fr); align-items: center; padding: 10px 0; }
+.brief.away h2, .brief.away p { display: none; }
+.brief.away .brief-nav { grid-column: 1; }
+.brief.away .acts { grid-column: 2; grid-row: 1; justify-content: flex-end; }
+@media (max-width: 600px) {
+  .brief { padding: 8px 0 12px; gap: 4px 12px; }
+  .brief h2 { font-size: 22px; }
+  .brief p { font-size: 14.5px; line-height: 1.45; }
+  .brief .acts { flex-wrap: wrap; }
+  .brief .acts button { min-height: 40px; }
+}
+/* A row too wide for the column fades at its edge, so it reads as more to the right */
+.fade-r .scroller, .views.fade-r, .tabs.fade-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
+.under .ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink2); margin-top: 4px; padding-right: 96px; }
+#v-field .group h2.sh { text-align: center; margin: 0 0 10px; }
+.flist-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+.flist-foot .legend { margin: 0; }
+.pick-ask { margin: 26px 0 0; font-size: 15px; color: var(--ink); }
+.pick-ask + .legend { margin-top: 8px; }
+#ch-res { scroll-margin-top: 16px; }
+.view h2.sh { font: 300 30px/1.15 var(--title); letter-spacing: 0; text-align: center; margin: var(--sp-block) 0 8px; }
+.sec > h2.sh:first-child, .duo > div > h2.sh:first-child { margin-top: 0; }
+.view h2.sh + .take { text-align: center; margin: 0 auto 22px; color: var(--ink2); font-size: 16px; max-width: 60ch; text-wrap: balance; }
+#v-field .group h2.sh { margin: 0 0 10px; }
+@media (max-width: 600px) { .view h2.sh { font-size: 26px; } }
+.sheet td.both { text-align: center; font-family: var(--mono); }
+.seg button.cant { color: var(--ink3); text-decoration: line-through; text-decoration-color: var(--line); }
+.scale-note { font-size: 13px; color: var(--ink2); margin: 10px 0 0; }
+.cell small + small { margin-top: 2px; }
+.strip-ends { grid-column: 1 / -1; order: -1; display: flex; justify-content: space-between; font-size: 12px; color: var(--ink2); margin-top: -2px; }
+.lu-note { text-align: center; font-size: 13px; color: var(--ink2); margin: 6px auto 0; max-width: 60ch; }
+#v-lineup .head .primary { align-self: center; margin-top: 6px; }
+.units-hint { margin: 18px 0 0; text-align: center; }
+.units-hint .quiet { font-size: 14px; color: var(--ink2); text-decoration: underline; text-underline-offset: 3px; min-height: 40px; }
+.gloss { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; font-size: 13.5px; width: min(420px, 80vw); }
+.gloss dt { font-weight: 500; white-space: nowrap; } .gloss dd { margin: 0; color: var(--ink2); }
+.bar .menu-body { width: min(440px, calc(100vw - 40px)); }
+.gloss { width: auto; }
+.bar .tools .hlink, .bar .menu summary { display: inline-flex; align-items: center; min-height: 40px; padding: 0; line-height: 1; font-size: 15px; }
+@media (max-width: 760px) { .bar .tools .hlink, .bar .menu summary { font-size: 14px; min-height: 44px; } }
+@media (min-width: 761px) { .bar .tools .hlink, .bar .menu summary { padding-top: 2px; } }

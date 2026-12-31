@@ -111,7 +111,7 @@ function onSize(el, f) { if (!drawers.has(el)) ro.observe(el); drawers.set(el, f
 
 /* routing */
 const VIEWS = ['lineup', 'compare', 'sharpness', 'field', 'depth', 'light', 'challenges'];
-const RENDER = {};
+const RENDER = {}, AFTER_SHOW = [];
 function show(v) {
   if (!VIEWS.includes(v)) v = 'lineup';
   S.view = v;
@@ -119,8 +119,13 @@ function show(v) {
   for (const a of $$('.views a')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false');
   const cur = $(`.views a[href="#${v}"]`); if (cur) { const n = cur.parentElement; n.scrollLeft = Math.max(0, cur.offsetLeft - n.offsetLeft - n.clientWidth + cur.offsetWidth + 40); }
   RENDER[v] && RENDER[v]();
-  fills();
+  fills(); menuFade();
+  for (const f of AFTER_SHOW) f();
 }
+// The page menu fades at its right edge while more of it is out of sight
+function menuFade() { for (const n of $$('.views, .tabs')) n.classList.toggle('fade-r', n.scrollWidth > n.clientWidth + 2 && n.scrollLeft + n.clientWidth < n.scrollWidth - 4); }
+for (const n of $$('.views, .tabs')) n.addEventListener('scroll', menuFade, { passive: true });
+addEventListener('resize', menuFade);
 // The filled part of every slider
 function fills() { for (const r of $$('input[type=range]')) r.style.setProperty('--fill', (r.value - r.min) / (r.max - r.min) * 100 + '%'); }
 for (const ev of ['input', 'click', 'change']) document.addEventListener(ev, fills);
@@ -141,7 +146,7 @@ const logVal = (p, lo, hi) => lo * Math.pow(hi / lo, p / 1000);
 
 /* units */
 const paintUnits = opts('units', () => S.units, v => { S.units = v; shared.set('units', v); $('.menu').open = false; show(S.view); });
-document.addEventListener('click', e => { const m = $('.menu'); if (m.open && !m.contains(e.target)) m.open = false; });
+document.addEventListener('click', e => { const m = $('.menu'); if (e.target.closest('[data-units]')) { e.stopPropagation(); m.open = true; scrollTo({ top: 0, behavior: 'smooth' }); return; } if (m.open && !m.contains(e.target)) m.open = false; });
 const STCLS = { operating: 'active', building: 'dev', commissioning: 'dev', retired: 'retired' };
 const pill = t => `<span class="status st-${STCLS[t.status]}"><i></i>${esc(statusWord(t))}</span>`;
 const dot = t => `<i class="dot" style="background:${gcss(t)}"></i>`;

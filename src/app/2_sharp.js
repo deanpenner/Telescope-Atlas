@@ -188,14 +188,14 @@ function drawSharp() {
   $('#sh-sep-v').textContent = fmtAngle(S.sh.sep);
   paintTarget(); paintAir(); paintAo();
   const A = renderPane('a'), B = renderPane('b');
-  for (const b of $$('#sh-lamp button')) b.setAttribute('aria-pressed', String(Math.abs(Math.log(S.sh.lam / +b.dataset.v)) < 0.01));
+  for (const b of $$('#sh-lamp button')) { b.setAttribute('aria-pressed', String(Math.abs(Math.log(S.sh.lam / +b.dataset.v)) < 0.01)); const l = +b.dataset.v, none = !seesLam(byId[S.sh.a], l) && !seesLam(byId[S.sh.b], l); b.classList.toggle('cant', none); b.title = none ? 'Neither telescope catches this light' : ''; }
   const field = (A || B) ? (A || B).field : null;
   const cols = [A, B].map((r, i) => r ? r : { t: byId[S.sh[i ? 'b' : 'a']], q: null });
   const cell = (r, f) => r.q ? f(r) : '–';
   $('#sh-read').innerHTML = `<table class="sheet"><thead><tr><th></th><th class="r">${esc(cols[0].t.short)}</th><th class="r">${esc(cols[1].t.short)}</th></tr></thead><tbody>
     <tr><td>Smallest thing on the Moon</td>${cols.map(r => `<td class="r num">${cell(r, r => fmtLen(O.sizeAtMoon(r.q.fwhm), 2))}</td>`).join('')}</tr>
     <tr><td>Can see a coin from</td>${cols.map(r => `<td class="r num">${cell(r, r => fmtLen(O.coinDistance(r.q.fwhm), 2))}</td>`).join('')}</tr>
-    ${field ? `<tr><td>Picture width</td><td class="r num" colspan="2">${fmtAngle(field)}</td></tr>` : ''}
+    ${field ? `<tr><td>Width of each picture</td><td class="num both" colspan="2">${fmtAngle(field)}, both</td></tr>` : ''}
     </tbody></table>${S.sh.target === 'moon' ? '<p class="note">Dashed ring: the Apollo lander.</p>' : ''}`;
   $('#sh-formula').innerHTML = cols.map(r => `<p>${formulaFor(r)}</p>`).join('');
 }

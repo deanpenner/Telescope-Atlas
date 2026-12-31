@@ -18,7 +18,7 @@ function drawLight() {
     const W = Math.max(340, el.clientWidth), narrow = W < 640, L = narrow ? 64 : 84, R = 10;
     const space = TELS.filter(t => t.plat === 'space').sort((a, b) => a.lam[0] - b.lam[0]);
     const ground = TELS.filter(t => t.plat !== 'space').concat([byId.eye]).sort((a, b) => a.lam[0] - b.lam[0]);
-    const rowH = 19, bandH = 30, airH = narrow ? 200 : 240;
+    const rowH = narrow ? 24 : 20, bandH = 30, airH = narrow ? 200 : 240;
     const y0 = bandH + 14, ySpace = y0 + 18, yAir = ySpace + space.length * rowH + 24, yGround = yAir + airH + 38;
     const H = yGround + ground.length * rowH + 30;
     const X = l => lx(l, W, L, R);
@@ -35,8 +35,10 @@ function drawLight() {
     // a telescope bar
     const bar = (t, y) => {
       const x0 = X(Math.max(t.lam[0], Math.pow(10, LX0))), x1 = Math.max(X(t.lam[1]), x0 + 3), hi = S.lt.hi === t.id;
-      return `<g class="lt-bar" data-id="${t.id}"><rect x="${x0}" y="${y - 6}" width="${x1 - x0}" height="12" rx="2" fill="${gcss(t)}" fill-opacity="${hi ? 1 : 0.85}" ${hi ? 'stroke="var(--ink)" stroke-width="1.5"' : ''}/>` +
-        txt(x0 - 6, y + 4, t.short + (t.plat !== 'space' && t.alt && !narrow ? ` ${fmtLen(t.alt, 2)}` : ''), { a: 'end', fs: 12, fill: 'var(--ink)' }) + '</g>';
+      const range = `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}`, right = x1 + 8 + range.length * 6.6 < W - R;
+      return `<g class="lt-bar" data-id="${t.id}" role="button" tabindex="0" aria-pressed="${hi}" aria-label="${esc(t.short)}, ${esc(range)}"><rect x="0" y="${y - rowH / 2}" width="${W}" height="${rowH}" fill="${hi ? 'var(--wash)' : 'transparent'}"/><rect x="${x0}" y="${y - 6}" width="${x1 - x0}" height="12" rx="2" fill="${gcss(t)}" fill-opacity="${hi ? 1 : 0.85}" ${hi ? 'stroke="var(--ink)" stroke-width="1.5"' : ''}/>` +
+        txt(x0 - 6, y + 4, t.short + (t.plat !== 'space' && t.alt && !narrow ? `, ${fmtLen(t.alt, 2)} up` : ''), { a: 'end', fs: 12, fill: 'var(--ink)', w: hi ? 600 : 400 }) +
+        (hi ? txt(right ? x1 + 8 : x0 + 6, right ? y + 4 : y - 9, range, { fs: 12, w: 500, fill: 'var(--ink)' }) : '') + '</g>';
     };
     g += txt(0, ySpace - 8, 'In space', { fs: 13, w: 600 });
     space.forEach((t, i) => { g += bar(t, ySpace + 8 + i * rowH); });
@@ -60,7 +62,7 @@ function drawLight() {
     const pk = O.wienPeak(S.lt.temp);
     if (pk > Math.pow(10, LX0) && pk < Math.pow(10, LX1)) {
       const right = X(pk) > W * 0.7;
-      g = `<line x1="${X(pk)}" x2="${X(pk)}" y1="${y0}" y2="${H - 22}" stroke="var(--gold)" stroke-width="2" stroke-opacity=".8"/>` + g + txt(right ? X(pk) - 5 : X(pk) + 5, y0 + 10, `${sig(S.lt.temp, 3)} K peaks here`, { fs: 12, w: 600, fill: 'var(--gold)', a: right ? 'end' : 'start' });
+      g = `<line x1="${X(pk)}" x2="${X(pk)}" y1="${y0}" y2="${H - 22}" stroke="var(--gold)" stroke-width="2" stroke-opacity=".8"/>` + g + txt(right ? X(pk) - 5 : X(pk) + 5, y0 + 10, `${sig(S.lt.temp, 3)} K peaks here`, { fs: 12, w: 600, fill: 'var(--gold-ink)', a: right ? 'end' : 'start' });
     }
     if (S.lt.z > 0) {
       const a = 5e-7, b = O.observed(a, S.lt.z);
@@ -76,7 +78,7 @@ function drawLightText() {
   $('#lt-temp-p').innerHTML = TEMP_PRESETS.map(([n, v]) => `<button data-v="${v}" aria-pressed="${Math.abs(S.lt.temp - v) / v < 0.01}">${esc(n)}</button>`).join('');
   const pk = O.wienPeak(S.lt.temp), b = bandOf(pk), who = seeList(pk), h = O.absorbHeight(pk);
   $('#lt-temp-out').innerHTML = wide('Glows brightest at', `${fmtLam(pk)}, ${esc(b.name.toLowerCase())}`) +
-    wide('Through the air?', h < 0.5 ? 'Yes, to the ground' : h < 6 ? `Only above ${sig(h, 2)} km` : `No, stopped ${sig(h, 2)} km up`) + wide('Caught by', esc(who.join(', ') || 'None here'));
+    wide('Through the air?', h < 0.5 ? 'Yes, to the ground' : h < 6 ? `Only above ${sig(h, 2)} km` : `No, stopped ${sig(h, 2)} km up`) + wide('Its peak caught by', esc(who.join(', ') || 'None here'));
   $('#lt-z').value = Math.round(S.lt.z / 15 * 1000);
   $('#lt-z-v').textContent = sig(S.lt.z, 3);
   $('#lt-z-p').innerHTML = Z_PRESETS.map(([n, v]) => `<button data-v="${v}" aria-pressed="${Math.abs(S.lt.z - v) < 0.01}">${esc(n)}</button>`).join('');
@@ -94,5 +96,7 @@ $('#lt-temp').addEventListener('input', e => { S.lt.temp = logVal(+e.target.valu
 $('#lt-z').addEventListener('input', e => { S.lt.z = +e.target.value / 1000 * 15; drawLightText(); drawLight(); });
 $('#lt-temp-p').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; S.lt.temp = +b.dataset.v; drawLightText(); drawLight(); });
 $('#lt-z-p').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; S.lt.z = +b.dataset.v; drawLightText(); drawLight(); });
-$('#lt-fig').addEventListener('click', e => { const g = e.target.closest('.lt-bar'); if (!g) return; S.lt.hi = S.lt.hi === g.dataset.id ? null : g.dataset.id; drawLight(); });
+const ltPick = (g, kb) => { S.lt.hi = S.lt.hi === g.dataset.id ? null : g.dataset.id; drawLight(); const el = $(`.lt-bar[data-id="${g.dataset.id}"]`); if (kb && el) el.focus({ preventScroll: true }); };
+$('#lt-fig').addEventListener('click', e => { const g = e.target.closest('.lt-bar'); if (g) ltPick(g); });
+$('#lt-fig').addEventListener('keydown', e => { const g = e.target.closest('.lt-bar'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ltPick(g, true); } });
 RENDER.light = () => { drawLight(); drawLightText(); drawBandTable(); };
