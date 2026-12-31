@@ -36,7 +36,8 @@ async def main():
             await pg.click(f'#sh-lamp button:not([disabled]) >> nth={k}'); await pg.wait_for_timeout(80)
         for t in ['jwst', 'elt', 'fermi', 'eye', 'alma']:
             await pg.select_option('#sh-b', t); await pg.wait_for_timeout(80)
-        await pg.uncheck('#sh-air'); await pg.uncheck('#sh-ao')
+        await pg.uncheck('#sh-air')
+        if await pg.is_enabled('#sh-ao'): await pg.uncheck('#sh-ao')  # off when it would change nothing
         await pg.fill('#sh-lam', '700'); await pg.dispatch_event('#sh-lam', 'input')
         print('sharp readout:', (await pg.inner_text('#sh-read tbody tr'))[:80].replace('\n', ' '))
         # field
