@@ -32,7 +32,7 @@ function applyLesson(i) {
   renderBrief();
   if (S.view === l.v) show(l.v); else go(l.v);
   // a lesson's picture starts just under the lesson panel; on laptops the controls sit beside it, so the page stays at the top
-  setTimeout(() => { const el = l.scroll && innerWidth < 1100 && $(l.scroll); scrollTo({ top: el ? Math.max(0, el.getBoundingClientRect().top + scrollY - $('#brief').offsetHeight - 12) : 0, behavior: 'smooth' }); }, 80);
+  setTimeout(() => { const el = l.scroll && innerWidth < 900 && $(l.scroll); scrollTo({ top: el ? Math.max(0, el.getBoundingClientRect().top + scrollY - $('#brief').offsetHeight - 12) : 0, behavior: 'smooth' }); }, 80);
 }
 function renderBrief() {
   const b = $('#brief');
@@ -41,7 +41,7 @@ function renderBrief() {
   b.hidden = false; b.classList.toggle('away', away); document.body.classList.toggle('in-lesson', !away);
   document.body.classList.toggle('lt-z-first', !away && !!l.zFirst);
   // lessons 4 and 5 ask for a checkbox: on phones it moves up under the pictures
-  const cr = $('#v-sharpness .checks-row'), home = $('#sh-sep-row').parentElement, airLesson = !away && (S.lesson === 3 || S.lesson === 4) && innerWidth < 1100;
+  const cr = $('#v-sharpness .checks-row'), home = $('#sh-sep-row').parentElement, airLesson = !away && (S.lesson === 3 || S.lesson === 4) && innerWidth < 900;
   document.body.classList.toggle('ls-air', airLesson);
   if (airLesson && cr.parentElement === home) $('#v-sharpness .panes').after(cr, $('#sh-ao-note'));
   if (!airLesson && cr.parentElement !== home) home.append(cr, $('#sh-ao-note'));

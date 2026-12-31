@@ -711,7 +711,7 @@ button.quiet:hover { text-decoration-color: var(--ink); }
 }
 
 /* Sharpness and Field: controls beside the picture on laptops, the picture sized to the screen */
-@media (min-width: 1100px) {
+@media (min-width: 900px) {
   #v-sharpness .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 0 48px; align-items: start; }
   #v-sharpness .stage .panes { grid-column: 1; grid-row: 1 / span 2; max-width: calc(2 * (100vh - 230px) + 24px); width: 100%; margin: 0 auto; }
   #v-sharpness .dials { grid-column: 2; grid-template-columns: minmax(0, 1fr); margin: 0; gap: 26px; max-width: none; }
@@ -727,7 +727,7 @@ button.quiet:hover { text-decoration-color: var(--ink); }
   #v-field .side .flist button { min-height: 29px; }
 }
 #fd-sky { max-width: none; margin: 0 auto; width: min(100%, calc((100vh - 200px) * 72 / 42)); }
-@media (max-width: 1099px) { #fd-sky { width: 100%; } }
+@media (max-width: 899px) { #fd-sky { width: 100%; } }
 .under .slider b { white-space: nowrap; }
 @media (max-width: 600px) { .under .ends { padding-right: 0; } #fd-zoom-v { font-size: 18px !important; } }
 
@@ -783,7 +783,7 @@ button.quiet:hover { text-decoration-color: var(--ink); }
 .ch-list [aria-pressed="true"] .mark { color: var(--paper) !important; }
 
 /* Sharpness: a fixed side column, and the units link under the readout */
-@media (min-width: 1100px) {
+@media (min-width: 900px) {
   #v-sharpness .stage { grid-template-columns: minmax(0, 1fr) 360px; }
   #v-sharpness .stage > .units-hint { grid-column: 2; }
   #v-field .stage { grid-template-columns: minmax(0, 1fr) 360px; }
@@ -796,7 +796,7 @@ button.quiet:hover { text-decoration-color: var(--ink); }
 .dp-exp .slider { flex: 1; }
 #dp-canvas { display: block; width: min(100%, 560px); margin: 0 auto; }
 .dp-out .keyblock { margin-top: 0; }
-@media (min-width: 1100px) {
+@media (min-width: 900px) {
   .dp-stage { grid-template-columns: minmax(0, 1fr) 360px; gap: 0 48px; align-items: start; }
   #dp-canvas { grid-column: 1; grid-row: 1 / span 2; width: min(100%, calc(100vh - 230px)); }
   .dp-ctrl { grid-column: 2; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 18px; }
@@ -812,9 +812,9 @@ button.quiet:hover { text-decoration-color: var(--ink); }
 .lt-side h2.sh { margin-top: 0; }
 .field.row.ex { margin-top: 12px; }
 .field.row.ex select { flex: 1; max-width: 260px; }
-@media (max-width: 1099px) { .lt-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; } .lt-side > .units-hint { grid-column: 1 / -1; margin: 0; } }
+@media (max-width: 899px) { .lt-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; } .lt-side > .units-hint { grid-column: 1 / -1; margin: 0; } }
 @media (max-width: 860px) { .lt-side { grid-template-columns: minmax(0, 1fr); } }
-@media (min-width: 1100px) {
+@media (min-width: 900px) {
   .lt-stage { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 0 48px; align-items: start; }
   .lt-side { margin-top: 0; }
   .lt-side > div + div { margin-top: 34px; }
@@ -840,10 +840,10 @@ body.in-lesson .view > .head { position: absolute !important; width: 1px; height
 }
 #lu-detail.sec { margin-top: 30px !important; }
 .lu-note:empty { display: none; }
-@media (min-width: 1100px) { .dp-out .facts.text, .lt-side .facts.text { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
-@media (min-width: 1100px) { body.in-lesson #v-sharpness .stage .panes { max-width: calc(2 * (100vh - 400px) + 24px); } body.in-lesson #fd-sky { width: min(100%, calc((100vh - 380px) * 72 / 42)); } body.in-lesson #dp-canvas { width: min(100%, calc(100vh - 400px)); } }
+@media (min-width: 900px) { .dp-out .facts.text, .lt-side .facts.text { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+@media (min-width: 900px) { body.in-lesson #v-sharpness .stage .panes { max-width: calc(2 * (100vh - 400px) + 24px); } body.in-lesson #fd-sky { width: min(100%, calc((100vh - 380px) * 72 / 42)); } body.in-lesson #dp-canvas { width: min(100%, calc(100vh - 400px)); } }
 #dp-canvas { max-width: none; justify-self: center; }
-@media (min-width: 1100px) { #dp-canvas { justify-self: start; margin: 0; } }
+@media (min-width: 900px) { #dp-canvas { justify-self: start; margin: 0; } }
 #v-field .side .group h2.sh { text-align: left; }
 
 /* ===== v2.3 ===== */
@@ -876,7 +876,7 @@ body.in-lesson .view > .head { position: absolute !important; width: 1px; height
 #sh-ao-note .quiet { min-height: 0; padding: 0; font-size: inherit; }
 
 /* Depth: picture on the left edge, controls right beside it */
-@media (min-width: 1100px) {
+@media (min-width: 900px) {
   .dp-stage { grid-template-columns: min(calc(100vh - 230px), calc(100% - 408px)) 360px; justify-content: start; }
   #dp-canvas { width: 100% !important; }
   body.in-lesson .dp-stage { grid-template-columns: min(calc(100vh - 400px), calc(100% - 408px)) 360px; }
@@ -884,10 +884,10 @@ body.in-lesson .view > .head { position: absolute !important; width: 1px; height
 
 /* Lessons: Light can put the redshift slider first; lessons 4 and 5 drop the target switch on phones */
 .lt-side { display: flex; flex-direction: column; }
-@media (max-width: 1099px) { .lt-side { display: grid; } }
+@media (max-width: 899px) { .lt-side { display: grid; } }
 body.lt-z-first .lt-side > div:nth-child(2) { order: -1; }
 body.lt-z-first .lt-side > div:nth-child(2) + div, body.lt-z-first .lt-side > div:first-child { margin-top: 0; }
-@media (min-width: 1100px) { body.lt-z-first .lt-side > div:first-child { margin-top: 34px; } }
+@media (min-width: 900px) { body.lt-z-first .lt-side > div:first-child { margin-top: 34px; } }
 #lt-few { margin-top: 8px; }
 body.ls-air #v-sharpness .tabbar { display: none; }
 body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
@@ -911,7 +911,7 @@ body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
 .seg button:disabled { opacity: 1; }
 .lt-side h2.sh { text-align: left; }
 @media (max-width: 760px) { #sh-ao-note .quiet { min-height: 44px; display: inline-flex; align-items: center; } }
-@media (min-width: 1100px) { .dp-stage { grid-template-columns: min(calc(100vh - 230px), calc(100% - 408px)) minmax(360px, 1fr); } body.in-lesson .dp-stage { grid-template-columns: min(calc(100vh - 400px), calc(100% - 408px)) minmax(360px, 1fr); } }
+@media (min-width: 900px) { .dp-stage { grid-template-columns: min(calc(100vh - 230px), calc(100% - 408px)) minmax(360px, 1fr); } body.in-lesson .dp-stage { grid-template-columns: min(calc(100vh - 400px), calc(100% - 408px)) minmax(360px, 1fr); } }
 
 /* ===== v2.4 ===== */
 .sw { display: none; }
@@ -920,13 +920,13 @@ body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
 #sh-to-ir:hover { border-color: var(--ink); }
 @media (max-width: 760px) { #sh-to-ir { min-height: 44px; margin: 8px 0 0; display: inline-flex; align-items: center; } }
 /* Field: the outline list scrolls beside the sky instead of running far below it */
-@media (min-width: 1100px) {
+@media (min-width: 900px) {
   #v-field .side .flist { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; column-gap: 18px; }
   #v-field .side .flist button { grid-template-columns: 14px 8px minmax(0, 1fr) auto; gap: 7px; min-height: 28px; font-size: 14px; }
   #v-field .side .mu { display: none; }
 }
 .fd-unit { display: none; font-size: 13px; color: var(--ink2); margin: -4px 0 8px; }
-@media (min-width: 1100px) { .fd-unit { display: block; } }
+@media (min-width: 900px) { .fd-unit { display: block; } }
 #v-depth .dp-out .facts.text { max-width: none; }
 /* Below the picture everything shares the left edge; only page titles and the row of choices are centred */
 .view h2.sh, #v-field .group h2.sh { text-align: left !important; }
@@ -935,7 +935,7 @@ body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
 .fd-count { font: 400 14px var(--font); color: var(--ink2); margin-left: 8px; letter-spacing: 0; }
 #sh-to-ir { display: flex; margin: 8px 0 0 !important; width: max-content; align-items: center; }
 #dp-chart { margin-left: 0; }
-@media (max-width: 1099px) { .flist button .mu { display: inline !important; } }
+@media (max-width: 899px) { .flist button .mu { display: inline !important; } }
 #dp-why th { white-space: nowrap; }
 /* Tablets: the header keeps two rows like phones, and Compare's remove buttons sit under their menus */
 @media (min-width: 601px) and (max-width: 1099px) {
@@ -946,6 +946,19 @@ body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
   .pick { grid-template-columns: minmax(0, 1fr) !important; row-gap: 4px !important; }
   .pick .icon { justify-self: end; width: 44px !important; height: 44px !important; }
 }
+/* Every touch screen gets 44 px tap areas, whatever its width */
+@media (pointer: coarse) {
+  .bar .tools .hlink, .bar .menu summary, .views a { min-height: 44px !important; }
+  .views a { display: inline-flex; align-items: center; }
+  .tabs button, .tabs button[aria-pressed="true"], .seg button, .seg.wrap button, .menu-row .seg button { min-height: 44px !important; }
+  select, .pane select, .pick select, #cmp-add { min-height: 44px !important; }
+  .units-hint .quiet, button.quiet, #sh-to-ir, .btn.small { min-height: 44px !important; }
+  #sh-to-ir { display: inline-flex; align-items: center; }
+  .flist button, #v-field .side .flist button { min-height: 44px !important; }
+  .ch-list button, .picker button { min-height: 44px; }
+  .checks-row label { min-height: 44px; display: inline-flex; align-items: center; }
+}
+.brand::after { content: ''; position: absolute; inset: -11px -4px; }
 
 </style>
 </head>
@@ -1099,7 +1112,7 @@ body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
 </section>
 </main>
 
-<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v2.7, updated 31 Dec 2026</span></footer>
+<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v2.8, updated 31 Dec 2026</span></footer>
 
 <script>
 /* Telescope Atlas data. Figures as of 5 December 2026.
@@ -3126,7 +3139,7 @@ function applyLesson(i) {
   renderBrief();
   if (S.view === l.v) show(l.v); else go(l.v);
   // a lesson's picture starts just under the lesson panel; on laptops the controls sit beside it, so the page stays at the top
-  setTimeout(() => { const el = l.scroll && innerWidth < 1100 && $(l.scroll); scrollTo({ top: el ? Math.max(0, el.getBoundingClientRect().top + scrollY - $('#brief').offsetHeight - 12) : 0, behavior: 'smooth' }); }, 80);
+  setTimeout(() => { const el = l.scroll && innerWidth < 900 && $(l.scroll); scrollTo({ top: el ? Math.max(0, el.getBoundingClientRect().top + scrollY - $('#brief').offsetHeight - 12) : 0, behavior: 'smooth' }); }, 80);
 }
 function renderBrief() {
   const b = $('#brief');
@@ -3135,7 +3148,7 @@ function renderBrief() {
   b.hidden = false; b.classList.toggle('away', away); document.body.classList.toggle('in-lesson', !away);
   document.body.classList.toggle('lt-z-first', !away && !!l.zFirst);
   // lessons 4 and 5 ask for a checkbox: on phones it moves up under the pictures
-  const cr = $('#v-sharpness .checks-row'), home = $('#sh-sep-row').parentElement, airLesson = !away && (S.lesson === 3 || S.lesson === 4) && innerWidth < 1100;
+  const cr = $('#v-sharpness .checks-row'), home = $('#sh-sep-row').parentElement, airLesson = !away && (S.lesson === 3 || S.lesson === 4) && innerWidth < 900;
   document.body.classList.toggle('ls-air', airLesson);
   if (airLesson && cr.parentElement === home) $('#v-sharpness .panes').after(cr, $('#sh-ao-note'));
   if (!airLesson && cr.parentElement !== home) home.append(cr, $('#sh-ao-note'));
