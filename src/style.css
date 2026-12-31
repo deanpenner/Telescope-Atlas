@@ -516,3 +516,4 @@ body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
 .fd-count { font: 400 14px var(--font); color: var(--ink2); margin-left: 8px; letter-spacing: 0; }
 #sh-to-ir { display: flex; margin: 8px 0 0 !important; width: max-content; align-items: center; }
 #dp-chart { margin-left: 0; }
+@media (max-width: 1099px) { .flist button .mu { display: inline !important; } }
