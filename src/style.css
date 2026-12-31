@@ -518,3 +518,12 @@ body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
 #dp-chart { margin-left: 0; }
 @media (max-width: 1099px) { .flist button .mu { display: inline !important; } }
 #dp-why th { white-space: nowrap; }
+/* Tablets: the header keeps two rows like phones, and Compare's remove buttons sit under their menus */
+@media (min-width: 601px) and (max-width: 1099px) {
+  .views { order: 3; width: 100%; }
+  .bar .tools { border-left: 0; padding-left: 0; margin-left: 0; }
+}
+@media (max-width: 899px) {
+  .pick { grid-template-columns: minmax(0, 1fr) !important; row-gap: 4px !important; }
+  .pick .icon { justify-self: end; width: 44px !important; height: 44px !important; }
+}
