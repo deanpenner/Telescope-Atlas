@@ -1013,6 +1013,7 @@ body:has(#v-lineup:not([hidden])) .notes.sec { margin-top: 0 !important; }
 }
 @media (min-width: 861px) { .minis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; justify-content: stretch; } }
 @media (min-width: 861px) { .lu-sum > .row-acts { justify-self: start; } .lu-sum > .lu-units { position: relative; z-index: 1; } }
+.mini-fig svg { display: block; }
 
 </style>
 </head>
@@ -1166,7 +1167,7 @@ body:has(#v-lineup:not([hidden])) .notes.sec { margin-top: 0 !important; }
 </section>
 </main>
 
-<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v3.3, updated 31 Dec 2026</span></footer>
+<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v3.4, updated 31 Dec 2026</span></footer>
 
 <script>
 /* Telescope Atlas data. Figures as of 5 December 2026.
@@ -2099,10 +2100,10 @@ const paintKind = opts('lu-kind', () => S.lu.kind, v => { S.lu.kind = v; if (!KI
 $('#lu-sort').addEventListener('change', e => { S.lu.sort = e.target.value; drawLineup(); });
 
 /* small pictures for the detail card */
-function miniField(t) {
+function miniField(t, Wd) {
   const f = mainField(t);
   if (!f) return '';
-  const W = 420, H = 240, moonDeg = O.MOON_DIAM_DEG;
+  const W = Math.round(Wd || 420), H = Math.round(clamp(W * 0.56, 190, 300)), moonDeg = O.MOON_DIAM_DEG;
   const fw = f.w || f.d || Math.sqrt(f.deg2), fh = f.h || f.d || Math.sqrt(f.deg2);
   const span = Math.max(moonDeg * 1.4, fw * 1.2, fh * 1.2);
   const k = Math.min((W - 24) / span, (H - 48) / span);
@@ -2111,8 +2112,8 @@ function miniField(t) {
   const mr = moonDeg / 2 * k, small = Math.max(fw, fh) * k < 14;
   let g = `<rect width="${W}" height="${H}" rx="8" fill="var(--sky)"/><circle cx="${cx}" cy="${cy}" r="${Math.max(mr, 0.8)}" fill="#c9ccd3" fill-opacity=".85"/>${fp}`;
   if (small) g += `<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="var(--mark)" stroke-width="1.6" stroke-dasharray="3 3"/>`;
-  g += `<text x="14" y="${H - 14}" font-size="15" fill="#c9d3e2" style="stroke:none">${esc(f.inst)}</text><text x="${W - 14}" y="${H - 14}" font-size="15" fill="#9aa6b8" text-anchor="end" style="stroke:none">Full Moon for size</text>`;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.short)}’s field of view beside the full Moon">${g}</svg>`;
+  g += `<text x="14" y="${H - 14}" font-size="14" fill="#c9d3e2" style="stroke:none">${esc(f.inst)}</text><text x="${W - 14}" y="${H - 14}" font-size="14" fill="#9aa6b8" text-anchor="end" style="stroke:none">Full Moon for size</text>`;
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.short)}’s field of view beside the full Moon">${g}</svg>`;
 }
 // Draw a camera footprint centred at (cx, cy), k pixels per degree.
 function footprint(f, cx, cy, k, col, sw) {
@@ -2150,28 +2151,28 @@ function footprint(f, cx, cy, k, col, sw) {
   }
   return '';
 }
-function miniSpectrum(t) {
-  const W = 420, H = 220, lo = -18, hi = 1.3, L = 6, R = 6;
+function miniSpectrum(t, Wd) {
+  const W = Math.round(Wd || 420), H = 150, lo = -18, hi = 1.3, L = 6, R = 6;
   const X = l => L + (Math.log10(l) - lo) / (hi - lo) * (W - L - R);
   const col = id => id === 'uv' ? 'var(--b-xray)' : id === 'radio' ? 'var(--b-radio)' : `var(--b-${id})`;
   const short = { gamma: 'Gamma', xray: 'X-ray', uv: 'UV', vis: 'Visible', ir: 'Infrared', radio: 'Radio' };
   let g = '';
-  const y = 84, h = 34;
+  const y = 52, h = 28;
   const cid = 'msp' + t.id;
   g += `<clipPath id="${cid}"><rect x="${L}" y="${y}" width="${W - L - R}" height="${h}" rx="4"/></clipPath>`;
   BANDS.forEach((b, i) => {
     const x0 = X(b.from), x1 = X(b.to), inside = t.lam[1] > b.from && t.lam[0] < b.to;
     g += `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${h}" fill="${col(b.id)}" opacity="${inside ? 0.9 : 0.22}" clip-path="url(#${cid})"/>`;
     const mid = (Math.max(x0, L) + Math.min(x1, W - R)) / 2, low = b.id === 'uv' || b.id === 'vis';
-    g += txt(mid, low ? y + h + (b.id === 'uv' ? 20 : 38) : y + h + 20, short[b.id], { a: 'middle', fs: 15, fill: inside ? 'var(--ink)' : 'var(--muted)', w: inside ? 500 : 400 });
-    if (low) g += `<line x1="${mid}" x2="${mid}" y1="${y + h + 2}" y2="${y + h + (b.id === 'uv' ? 8 : 26)}" stroke="var(--line)"/>`;
+    g += txt(mid, low ? y + h + (b.id === 'uv' ? 18 : 35) : y + h + 18, short[b.id], { a: 'middle', fs: 14, fill: inside ? 'var(--ink)' : 'var(--muted)', w: inside ? 500 : 400 });
+    if (low) g += `<line x1="${mid}" x2="${mid}" y1="${y + h + 2}" y2="${y + h + (b.id === 'uv' ? 6 : 23)}" stroke="var(--line)"/>`;
   });
   const x0 = X(t.lam[0]), x1 = Math.max(X(t.lam[1]), x0 + 3);
-  g += `<path d="M${x0} ${y - 12}V${y - 20}H${x1}V${y - 12}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
+  g += `<path d="M${x0} ${y - 8}V${y - 14}H${x1}V${y - 8}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
   const mx = clamp((x0 + x1) / 2, 90, W - 90);
-  g += txt(mx, y - 30, `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}`, { a: 'middle', fs: 15, fill: 'var(--ink)' });
-  g += txt(L, H - 14, 'Shorter waves', { fs: 15, fill: 'var(--muted)' }) + txt(W - R, H - 14, 'Longer waves', { fs: 15, fill: 'var(--muted)', a: 'end' });
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The light ${esc(t.short)} catches">${g}</svg>`;
+  g += txt(mx, y - 22, `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}`, { a: 'middle', fs: 15, fill: 'var(--ink)' });
+  g += txt(L, H - 6, 'Shorter waves', { fs: 14, fill: 'var(--muted)' }) + txt(W - R, H - 6, 'Longer waves', { fs: 14, fill: 'var(--muted)', a: 'end' });
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="The light ${esc(t.short)} catches">${g}</svg>`;
 }
 
 // One row of the data sheet: where this telescope sits among all of them, on a log scale, better to the right
@@ -2185,7 +2186,7 @@ function factRow(label, t, val, text, better, ends) {
 const firstLine = s => { const m = s.match(/^.*?[.:;](?= )/); return m && m[0].length > 28 ? m[0].replace(/[:;]$/, '.') : s; };
 function drawDetail() {
   const t = byId[S.lu.sel]; if (!t) return;
-  const h = headline(t), f = mainField(t), field = miniField(t);
+  const h = headline(t), f = mainField(t), field = f ? '<div class="mini-fig" data-mini="field"></div>' : '';
   const src = (t.src || []).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}</a>`).join(', ');
   const more = [['Light', `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}`], ['Mirror or dish', esc(t.mirror)], ['Where', esc(placeLine(t))], ['Status', `${t.year ? esc(t.yearText || yearLine(t)).replace(/^./, c => c.toUpperCase()) + '. ' : ''}${esc(t.statusNote)}`]];
   if (t.cost) more.push(['Cost', esc(t.cost)]);
@@ -2208,9 +2209,16 @@ function drawDetail() {
       <div class="row-acts"><button class="btn" data-go="cp" aria-label="Compare ${esc(t.short)}">Compare<span class="lw"> ${esc(t.short)}</span></button><button class="btn" data-go="sh" aria-label="Test its sharpness"><span class="lw">Test its sharpness</span><span class="sw">Sharpness</span></button>${f ? '<button class="btn" data-go="fd" aria-label="Show its field"><span class="lw">Show its field</span><span class="sw">Field</span></button>' : ''}</div>
     </div>
     <div class="panel">
-      <div class="minis">${field ? `<div><p class="mini-title">What it sees at once</p>${field}</div>` : ''}<div><p class="mini-title">The light it catches</p>${miniSpectrum(t)}</div></div>
+      <div class="minis">${field ? `<div><p class="mini-title">What it sees at once</p>${field}</div>` : ''}<div><p class="mini-title">The light it catches</p><div class="mini-fig" data-mini="spec"></div></div></div>
       <details class="more"><summary>More</summary><p class="${firstLine(t.diff) !== t.diff ? '' : 'short-only'}">${esc(t.diff)}</p><div class="facts text" style="margin-top:12px">${more.map(([k, v]) => wide(k, v)).join('')}</div></details>
     </div>`;
+  drawMinis(t);
+}
+function drawMinis(t) {
+  for (const el of document.querySelectorAll('#lu-detail .mini-fig')) {
+    let last = 0;
+    onSize(el, () => { const w = el.clientWidth; if (!w || w === last) return; last = w; el.innerHTML = el.dataset.mini === 'field' ? miniField(t, w) : miniSpectrum(t, w); });
+  }
 }
 $('#lu-detail').addEventListener('click', e => {
   const a = e.target.closest('button[data-go]'); if (!a) return;
