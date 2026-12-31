@@ -29,6 +29,14 @@ for name, u in items:
     page_name = re.sub(r'\.(html?|php|pdf|aspx?)$', '', page_name)
     page_name = (page_name.replace('_', ' ') if '_' in page_name else page_name.replace('-', ' ')).strip()
     page_name = page_name[:1].upper() + page_name[1:]
+    page_name = re.sub(r'(\w)039s\b', r"\1's", page_name)
+    page_name = re.sub(r'\b[Nn]asas\b', "NASA's", page_name)
+    page_name = re.sub(r'\b[Nn]asa\b', 'NASA', page_name)
+    page_name = re.sub(r'\bromans\b', "Roman's", page_name)
+    page_name = re.sub(r'\bnancy grace roman\b', 'Nancy Grace Roman', page_name)
+    page_name = re.sub(r'\b[Cc]hina\b', 'China', page_name)
+    page_name = re.sub(r"China's fast", "China's FAST", page_name)
+    if re.fullmatch(r'[Tt]able\d+ \d+', page_name): page_name = 'Fermi technical specifications'
     if not page_name or page_name.isdigit() or len(page_name) < 3 or re.fullmatch(r'[0-9a-f]{8,}', page_name): page_name = ''
     link = f'{host}, {page_name}' if page_name else host
     lis.append(f'<li>{html.escape(name)}: <a href="{html.escape(u)}" target="_blank" rel="noopener">{html.escape(link)}</a></li>')

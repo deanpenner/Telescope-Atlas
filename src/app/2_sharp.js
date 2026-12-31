@@ -129,19 +129,21 @@ function paintSnr(canvas, img, mode) {
   ctx.putImageData(id, 0, 0);
 }
 // When the blur is far wider than the picture, say so on the image itself.
+function cvMsg(canvas, html, kind) {
+  let w = canvas.parentElement;
+  if (!w.classList.contains('cv-wrap')) { w = document.createElement('div'); w.className = 'cv-wrap'; canvas.replaceWith(w); w.append(canvas); }
+  let m = w.querySelector('.cv-msg');
+  if (!m) { m = document.createElement('div'); m.className = 'cv-msg'; w.append(m); }
+  m.hidden = !html; m.dataset.kind = kind || ''; m.innerHTML = html ? `<span>${html}</span>` : '';
+}
 function smudgeNote(canvas, fwhm, field) {
-  if (fwhm < field * 2.5) return;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = 'rgba(11,16,25,.8)'; ctx.fillRect(0, N / 2 - 30, N, 60);
-  ctx.fillStyle = '#e6ecf5'; ctx.font = '500 14px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('All one smudge: the blur is', N / 2, N / 2 - 4);
-  ctx.fillText(`${sig(fwhm / field, 2)} times wider than this picture`, N / 2, N / 2 + 18);
+  if (fwhm < field * 2.5) { cvMsg(canvas, null); return; }
+  cvMsg(canvas, `All one smudge: the blur is ${sig(fwhm / field, 2)} times wider than this picture`, 'smudge');
 }
 function blocked(canvas, lines) {
   canvas.width = N; canvas.height = N;
   const ctx = canvas.getContext('2d'); ctx.fillStyle = '#0b1019'; ctx.fillRect(0, 0, N, N);
-  ctx.fillStyle = '#c6cfdd'; ctx.font = '500 15px Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
-  lines.forEach((l, i) => ctx.fillText(l, N / 2, N / 2 - (lines.length - 1) * 11 + i * 22));
+  cvMsg(canvas, lines.map(esc).join(' '), 'block');
 }
 
 // the band each preset stands for, so the switch always shows where the slider is

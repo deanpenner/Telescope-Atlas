@@ -595,3 +595,15 @@ body:has(#v-lineup:not([hidden])) .notes.sec { margin-top: 0 !important; }
 @media (min-width: 861px) { .minis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; justify-content: stretch; } }
 @media (min-width: 861px) { .lu-sum > .row-acts { justify-self: start; } .lu-sum > .lu-units { position: relative; z-index: 1; } }
 .mini-fig svg { display: block; }
+/* Messages over the simulated pictures, as page text */
+.cv-wrap { position: relative; }
+.cv-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; pointer-events: none; text-align: center; }
+.cv-msg[hidden] { display: none; }
+.cv-msg span { color: #dbe2ec; font-size: 15px; line-height: 1.4; max-width: 22ch; text-wrap: balance; }
+.cv-msg[data-kind="smudge"] span { background: rgba(11,16,25,.82); padding: 8px 12px; border-radius: 6px; color: #e6ecf5; }
+@media (max-width: 600px) { .cv-msg { padding: 8px; } .cv-msg span { font-size: 13px; } }
+.view .cv-wrap:has(#ch-canvas) { width: min(100%, 260px); margin-top: 18px; }
+#ch-canvas { width: 100%; margin-top: 0; border-radius: 8px; }
+.pane .cv-wrap canvas { border-radius: 0 0 8px 8px; }
+#dp-lim.big { font-size: clamp(30px, 2.6vw, 46px); }
+.scale-note .quiet { font-size: 14px; color: var(--ink2); }
