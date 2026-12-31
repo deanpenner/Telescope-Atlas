@@ -64,7 +64,7 @@ function drawField(hoverOnly) {
   ctx.font = '500 13px Inter, system-ui, sans-serif'; ctx.fillStyle = 'rgba(220,228,240,.9)'; ctx.textAlign = 'left';
   const moonLabel = mr > 8 && mr < 400;
   if (1.6 * k > 20 && 1.6 * k < 900) ctx.fillText('Andromeda Galaxy', cx + and.x * k - 1.2 * k, cy + and.y * k + 0.95 * k);
-  if (k > 18 && k < 500) ctx.fillText('Pleiades', cx + 5.6 * k, cy - 2.6 * k);
+  if (k > 18 && k < 500) { const pw = ctx.measureText('Pleiades').width, px = cx + 5.6 * k; if (px + pw > W - 8) { ctx.textAlign = 'right'; ctx.fillText('Pleiades', cx + 4.9 * k, cy - 2.6 * k); ctx.textAlign = 'left'; } else ctx.fillText('Pleiades', px, cy - 2.6 * k); }
   // footprints, biggest first
   const picks = S.fd.picks.map(id => byId[id]).filter(Boolean).sort((a, b) => mainField(b).deg2 - mainField(a).deg2);
   const svgParts = [];
