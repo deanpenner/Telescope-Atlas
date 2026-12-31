@@ -541,3 +541,44 @@ body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
   .checks-row label { min-height: 44px; display: inline-flex; align-items: center; }
 }
 .brand::after { content: ''; position: absolute; inset: -11px -4px; }
+/* v3: section lines, rounded pictures */
+.view > div.sec { border-top: 1px solid var(--ink); padding-top: 28px; margin-top: 96px; }
+.view > .duo.sec > div > h2.sh, .view > .sec > h2.sh:first-child { margin-top: 0; }
+#v-field .side .group { border-top: 1px solid var(--ink); padding-top: 28px; margin-top: 40px; }
+.lt-side > div + div { border-top: 1px solid var(--ink); padding-top: 28px; margin-top: 40px; }
+.view > details.more, .view > details.notes { margin-top: 0 !important; }
+.view > .sec + details.more, .view > .duo + details.more, .view > .grid2 + details.more, .view > .stage + details.more { margin-top: 96px !important; }
+@media (max-width: 899px) {
+  .view > div.sec { margin-top: 64px; }
+  .view > .duo.sec { border-top: 0; padding-top: 0; }
+  .view > .duo.sec > div { border-top: 1px solid var(--ink); padding-top: 28px; }
+  .view > .duo.sec > div + div { margin-top: 64px; }
+  .view > .sec + details.more, .view > .duo + details.more { margin-top: 64px !important; }
+}
+#fd-sky, #fd-zoomsky, #dp-canvas, #lu-plot canvas, #lu-sky, #ch-canvas { border-radius: 8px; }
+.pane select { border-radius: 8px 8px 0 0 !important; border-bottom: 0 !important; }
+.pane canvas { border-radius: 0 0 8px 8px; }
+.view > details.more + details.more, .view > details.more + section.notes, section.notes > details { margin-top: 0 !important; }
+.view > div.sec + details.more { margin-top: 96px !important; }
+@media (max-width: 899px) { .view > div.sec + details.more { margin-top: 64px !important; } }
+body:has(.view:not([hidden]) > details.more:last-child) .notes.sec { margin-top: 0 !important; }
+body.lt-z-first .lt-side > div:nth-child(2) { border-top: 0; padding-top: 0; margin-top: 0; }
+body.lt-z-first .lt-side > div:first-child { border-top: 1px solid var(--ink); padding-top: 28px; margin-top: 40px; }
+@media (min-width: 861px) { .lu-sum { grid-template-areas: "id figs" "id units" "id acts"; row-gap: 12px; } .lu-sum > .lu-units { grid-area: units; } }
+.lu-sum > .lu-units { margin: 0 !important; }
+@media (max-width: 860px) { .lu-sum > .lu-units { margin-top: 16px !important; } }
+body:has(#v-lineup:not([hidden])) .notes.sec { margin-top: 0 !important; }
+#lu-detail details.more { margin-top: 48px; }
+/* Field checkboxes match the browser checkbox */
+.flist .box { width: 16px; height: 16px; border: 1.5px solid var(--ink2); border-radius: 3px; position: relative; flex: none; box-sizing: border-box; }
+.flist [aria-pressed="true"] .box { background: var(--ink); border-color: var(--ink); }
+.flist [aria-pressed="true"] .box::after { content: ''; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+/* Challenge list: rounded rows, no lines */
+.view .ch-list { border-top: 0 !important; display: grid; gap: 4px; }
+.ch-list button, .ch-list [aria-pressed="true"] { border: 0 !important; border-bottom: 0 !important; border-radius: 8px !important; padding: 10px 12px !important; }
+.ch-all { display: none; }
+@media (max-width: 860px) {
+  .ch-listwrap { border-top: 1px solid var(--ink); padding-top: 28px; margin-top: 64px; }
+  .ch-all { display: block; margin: 0 0 16px !important; }
+}
+.ch-listwrap { align-self: start; }

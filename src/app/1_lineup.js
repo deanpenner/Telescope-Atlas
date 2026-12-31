@@ -190,7 +190,7 @@ function miniField(t) {
   const cx = W / 2, cy = H / 2 - 8;
   const fp = footprint(f, cx, cy, k, 'var(--mark)', 2);
   const mr = moonDeg / 2 * k, small = Math.max(fw, fh) * k < 14;
-  let g = `<rect width="${W}" height="${H}" fill="var(--sky)"/><circle cx="${cx}" cy="${cy}" r="${Math.max(mr, 0.8)}" fill="#c9ccd3" fill-opacity=".85"/>${fp}`;
+  let g = `<rect width="${W}" height="${H}" rx="8" fill="var(--sky)"/><circle cx="${cx}" cy="${cy}" r="${Math.max(mr, 0.8)}" fill="#c9ccd3" fill-opacity=".85"/>${fp}`;
   if (small) g += `<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="var(--mark)" stroke-width="1.6" stroke-dasharray="3 3"/>`;
   g += `<text x="14" y="${H - 14}" font-size="15" fill="#c9d3e2" style="stroke:none">${esc(f.inst)}</text><text x="${W - 14}" y="${H - 14}" font-size="15" fill="#9aa6b8" text-anchor="end" style="stroke:none">Full Moon for size</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.short)}’s field of view beside the full Moon">${g}</svg>`;
@@ -238,9 +238,11 @@ function miniSpectrum(t) {
   const short = { gamma: 'Gamma', xray: 'X-ray', uv: 'UV', vis: 'Visible', ir: 'Infrared', radio: 'Radio' };
   let g = '';
   const y = 84, h = 34;
+  const cid = 'msp' + t.id;
+  g += `<clipPath id="${cid}"><rect x="${L}" y="${y}" width="${W - L - R}" height="${h}" rx="4"/></clipPath>`;
   BANDS.forEach((b, i) => {
     const x0 = X(b.from), x1 = X(b.to), inside = t.lam[1] > b.from && t.lam[0] < b.to;
-    g += `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${h}" fill="${col(b.id)}" opacity="${inside ? 0.9 : 0.22}"/>`;
+    g += `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${h}" fill="${col(b.id)}" opacity="${inside ? 0.9 : 0.22}" clip-path="url(#${cid})"/>`;
     const mid = (Math.max(x0, L) + Math.min(x1, W - R)) / 2, low = b.id === 'uv' || b.id === 'vis';
     g += txt(mid, low ? y + h + (b.id === 'uv' ? 20 : 38) : y + h + 20, short[b.id], { a: 'middle', fs: 15, fill: inside ? 'var(--ink)' : 'var(--muted)', w: inside ? 500 : 400 });
     if (low) g += `<line x1="${mid}" x2="${mid}" y1="${y + h + 2}" y2="${y + h + (b.id === 'uv' ? 8 : 26)}" stroke="var(--line)"/>`;
@@ -283,10 +285,10 @@ function drawDetail() {
         ${factRow('Sharpest detail', t, x => headline(x).fwhm, est(t, 'res') + fmtAngle(h.fwhm), 'min')}
         ${factRow(f ? `Field of view, ${fmtArea2(f.deg2)}` : 'Field of view', t, x => mainField(x) ? mainField(x).deg2 : null, f ? (f.est ? `<span class="est" title="${esc(f.est)}">≈</span> ` : '') + fmtMoons(f.deg2) : '– One small target at a time', 'max')}
       </div>
+      <p class="units-hint lu-units"><button class="quiet" data-units>What these units mean</button></p>
       <div class="row-acts"><button class="btn" data-go="cp" aria-label="Compare ${esc(t.short)}">Compare<span class="lw"> ${esc(t.short)}</span></button><button class="btn" data-go="sh" aria-label="Test its sharpness"><span class="lw">Test its sharpness</span><span class="sw">Sharpness</span></button>${f ? '<button class="btn" data-go="fd" aria-label="Show its field"><span class="lw">Show its field</span><span class="sw">Field</span></button>' : ''}</div>
     </div>
     <div class="panel">
-      <p class="units-hint"><button class="quiet" data-units>What these units mean</button></p>
       <div class="minis">${field ? `<div><p class="mini-title">What it sees at once</p>${field}</div>` : ''}<div><p class="mini-title">The light it catches</p>${miniSpectrum(t)}</div></div>
       <details class="more"><summary>More</summary><p class="${firstLine(t.diff) !== t.diff ? '' : 'short-only'}">${esc(t.diff)}</p><div class="facts text" style="margin-top:12px">${more.map(([k, v]) => wide(k, v)).join('')}</div></details>
     </div>`;
