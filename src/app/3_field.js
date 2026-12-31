@@ -151,7 +151,7 @@ function drawPix() {
     const W = Math.max(260, el.clientWidth), H = 260, side = Math.sqrt(deg2), moon = O.MOON_DIAM_DEG;
     const span = Math.max(side, moon) * 1.15, k = Math.min(W, H) / span;
     const cx = W / 2, cy = H / 2, s = side * k;
-    let g = `<rect width="${W}" height="${H}" fill="var(--sky)"/><circle cx="${cx}" cy="${cy}" r="${Math.max(moon / 2 * k, 0.8)}" fill="#c9ccd3" fill-opacity=".85"/>`;
+    let g = `<rect width="${W}" height="${H}" rx="8" fill="var(--sky)"/><circle cx="${cx}" cy="${cy}" r="${Math.max(moon / 2 * k, 0.8)}" fill="#c9ccd3" fill-opacity=".85"/>`;
     g += `<rect x="${cx - s / 2}" y="${cy - s / 2}" width="${Math.max(s, 1)}" height="${Math.max(s, 1)}" fill="none" stroke="${skyColour(t)}" stroke-width="1.8"/>`;
     if (s > 40) { const n = 8; for (let i = 1; i < n; i++) g += `<line x1="${cx - s / 2 + s * i / n}" y1="${cy - s / 2}" x2="${cx - s / 2 + s * i / n}" y2="${cy + s / 2}" stroke="${skyColour(t)}" stroke-opacity=".25"/><line x1="${cx - s / 2}" y1="${cy - s / 2 + s * i / n}" x2="${cx + s / 2}" y2="${cy - s / 2 + s * i / n}" stroke="${skyColour(t)}" stroke-opacity=".25"/>`; }
     el.innerHTML = svgEl(W, H, g);

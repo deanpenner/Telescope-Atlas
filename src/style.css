@@ -582,3 +582,7 @@ body:has(#v-lineup:not([hidden])) .notes.sec { margin-top: 0 !important; }
   .ch-all { display: block; margin: 0 0 16px !important; }
 }
 .ch-listwrap { align-self: start; }
+/* First fold-out after content */
+.view > :not(details) + details.more { margin-top: 64px !important; }
+#lu-detail details.more { margin-top: 64px; }
+@media (max-width: 899px) { .view > :not(details) + details.more { margin-top: 48px !important; } #lu-detail details.more { margin-top: 48px; } }
