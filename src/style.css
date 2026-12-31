@@ -593,3 +593,4 @@ body:has(#v-lineup:not([hidden])) .notes.sec { margin-top: 0 !important; }
   .view > #lu-detail.sec { margin-top: 48px; }
 }
 @media (min-width: 861px) { .minis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; justify-content: stretch; } }
+@media (min-width: 861px) { .lu-sum > .row-acts { justify-self: start; } .lu-sum > .lu-units { position: relative; z-index: 1; } }
