@@ -241,14 +241,14 @@ function miniSpectrum(t) {
     const x0 = X(b.from), x1 = X(b.to), inside = t.lam[1] > b.from && t.lam[0] < b.to;
     g += `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${h}" fill="${col(b.id)}" opacity="${inside ? 0.9 : 0.22}"/>`;
     const mid = (Math.max(x0, L) + Math.min(x1, W - R)) / 2, low = b.id === 'uv' || b.id === 'vis';
-    g += txt(mid, low ? y + h + (b.id === 'uv' ? 20 : 38) : y + h + 20, short[b.id], { a: 'middle', fs: 12.5, fill: inside ? 'var(--ink)' : 'var(--muted)', w: inside ? 500 : 400 });
+    g += txt(mid, low ? y + h + (b.id === 'uv' ? 20 : 38) : y + h + 20, short[b.id], { a: 'middle', fs: 15, fill: inside ? 'var(--ink)' : 'var(--muted)', w: inside ? 500 : 400 });
     if (low) g += `<line x1="${mid}" x2="${mid}" y1="${y + h + 2}" y2="${y + h + (b.id === 'uv' ? 8 : 26)}" stroke="var(--line)"/>`;
   });
   const x0 = X(t.lam[0]), x1 = Math.max(X(t.lam[1]), x0 + 3);
   g += `<path d="M${x0} ${y - 12}V${y - 20}H${x1}V${y - 12}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
   const mx = clamp((x0 + x1) / 2, 90, W - 90);
   g += txt(mx, y - 30, `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}`, { a: 'middle', fs: 15, fill: 'var(--ink)' });
-  g += txt(L, H - 14, 'Shorter waves', { fs: 12, fill: 'var(--muted)' }) + txt(W - R, H - 14, 'Longer waves', { fs: 12, fill: 'var(--muted)', a: 'end' });
+  g += txt(L, H - 14, 'Shorter waves', { fs: 15, fill: 'var(--muted)' }) + txt(W - R, H - 14, 'Longer waves', { fs: 15, fill: 'var(--muted)', a: 'end' });
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The light ${esc(t.short)} catches">${g}</svg>`;
 }
 

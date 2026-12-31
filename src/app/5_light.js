@@ -68,7 +68,7 @@ function drawLight() {
     }
     if (S.lt.z > 0) {
       const a = 5e-7, b = O.observed(a, S.lt.z);
-      g += `<line x1="${X(a)}" x2="${X(b)}" y1="${yAir + 14}" y2="${yAir + 14}" stroke="var(--acc)" stroke-width="2"/><circle cx="${X(b)}" cy="${yAir + 14}" r="4" fill="var(--acc)"/>` + txt(X(b) + 7, yAir + 18, `starlight, now ${fmtLam(b)}`, { fs: 12, w: 600, fill: 'var(--acc-text)' });
+      g += `<line x1="${X(a)}" x2="${X(b)}" y1="${yAir - 3}" y2="${yAir - 3}" stroke="var(--acc)" stroke-width="2"/><circle cx="${X(b)}" cy="${yAir - 3}" r="4" fill="var(--acc)"/>` + (() => { const lab = `starlight, now ${fmtLam(b)}`, left = X(b) + 7 + lab.length * 6.8 > W - R; return txt(left ? X(b) - 8 : X(b) + 8, yAir + 1, lab, { fs: 12, w: 600, fill: 'var(--acc-text)', a: left ? 'end' : 'start' }).replace('<text ', '<text stroke="var(--paper)" stroke-width="4" paint-order="stroke" '); })();
     }
     el.innerHTML = svgEl(W, H, g);
   });

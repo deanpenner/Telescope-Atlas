@@ -907,6 +907,11 @@ body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
 }
 .lu-sum > .row-acts { justify-content: flex-start; }
 @media (max-width: 860px) { .lu-sum > .row-acts { margin-top: 24px; } }
+/* v2.3 follow-up */
+.seg button:disabled { opacity: 1; }
+.lt-side h2.sh { text-align: left; }
+@media (max-width: 760px) { #sh-ao-note .quiet { min-height: 44px; display: inline-flex; align-items: center; } }
+@media (min-width: 1100px) { .dp-stage { grid-template-columns: min(calc(100vh - 230px), calc(100% - 408px)) minmax(360px, 1fr); } body.in-lesson .dp-stage { grid-template-columns: min(calc(100vh - 400px), calc(100% - 408px)) minmax(360px, 1fr); } }
 
 </style>
 </head>
@@ -2054,14 +2059,14 @@ function miniSpectrum(t) {
     const x0 = X(b.from), x1 = X(b.to), inside = t.lam[1] > b.from && t.lam[0] < b.to;
     g += `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${h}" fill="${col(b.id)}" opacity="${inside ? 0.9 : 0.22}"/>`;
     const mid = (Math.max(x0, L) + Math.min(x1, W - R)) / 2, low = b.id === 'uv' || b.id === 'vis';
-    g += txt(mid, low ? y + h + (b.id === 'uv' ? 20 : 38) : y + h + 20, short[b.id], { a: 'middle', fs: 12.5, fill: inside ? 'var(--ink)' : 'var(--muted)', w: inside ? 500 : 400 });
+    g += txt(mid, low ? y + h + (b.id === 'uv' ? 20 : 38) : y + h + 20, short[b.id], { a: 'middle', fs: 15, fill: inside ? 'var(--ink)' : 'var(--muted)', w: inside ? 500 : 400 });
     if (low) g += `<line x1="${mid}" x2="${mid}" y1="${y + h + 2}" y2="${y + h + (b.id === 'uv' ? 8 : 26)}" stroke="var(--line)"/>`;
   });
   const x0 = X(t.lam[0]), x1 = Math.max(X(t.lam[1]), x0 + 3);
   g += `<path d="M${x0} ${y - 12}V${y - 20}H${x1}V${y - 12}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
   const mx = clamp((x0 + x1) / 2, 90, W - 90);
   g += txt(mx, y - 30, `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}`, { a: 'middle', fs: 15, fill: 'var(--ink)' });
-  g += txt(L, H - 14, 'Shorter waves', { fs: 12, fill: 'var(--muted)' }) + txt(W - R, H - 14, 'Longer waves', { fs: 12, fill: 'var(--muted)', a: 'end' });
+  g += txt(L, H - 14, 'Shorter waves', { fs: 15, fill: 'var(--muted)' }) + txt(W - R, H - 14, 'Longer waves', { fs: 15, fill: 'var(--muted)', a: 'end' });
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The light ${esc(t.short)} catches">${g}</svg>`;
 }
 
@@ -2785,7 +2790,7 @@ function drawLight() {
     }
     if (S.lt.z > 0) {
       const a = 5e-7, b = O.observed(a, S.lt.z);
-      g += `<line x1="${X(a)}" x2="${X(b)}" y1="${yAir + 14}" y2="${yAir + 14}" stroke="var(--acc)" stroke-width="2"/><circle cx="${X(b)}" cy="${yAir + 14}" r="4" fill="var(--acc)"/>` + txt(X(b) + 7, yAir + 18, `starlight, now ${fmtLam(b)}`, { fs: 12, w: 600, fill: 'var(--acc-text)' });
+      g += `<line x1="${X(a)}" x2="${X(b)}" y1="${yAir - 3}" y2="${yAir - 3}" stroke="var(--acc)" stroke-width="2"/><circle cx="${X(b)}" cy="${yAir - 3}" r="4" fill="var(--acc)"/>` + (() => { const lab = `starlight, now ${fmtLam(b)}`, left = X(b) + 7 + lab.length * 6.8 > W - R; return txt(left ? X(b) - 8 : X(b) + 8, yAir + 1, lab, { fs: 12, w: 600, fill: 'var(--acc-text)', a: left ? 'end' : 'start' }).replace('<text ', '<text stroke="var(--paper)" stroke-width="4" paint-order="stroke" '); })();
     }
     el.innerHTML = svgEl(W, H, g);
   });

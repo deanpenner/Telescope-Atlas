@@ -488,3 +488,8 @@ body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
 }
 .lu-sum > .row-acts { justify-content: flex-start; }
 @media (max-width: 860px) { .lu-sum > .row-acts { margin-top: 24px; } }
+/* v2.3 follow-up */
+.seg button:disabled { opacity: 1; }
+.lt-side h2.sh { text-align: left; }
+@media (max-width: 760px) { #sh-ao-note .quiet { min-height: 44px; display: inline-flex; align-items: center; } }
+@media (min-width: 1100px) { .dp-stage { grid-template-columns: min(calc(100vh - 230px), calc(100% - 408px)) minmax(360px, 1fr); } body.in-lesson .dp-stage { grid-template-columns: min(calc(100vh - 400px), calc(100% - 408px)) minmax(360px, 1fr); } }
