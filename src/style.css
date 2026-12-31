@@ -526,6 +526,7 @@ body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
 @media (max-width: 899px) {
   .pick { grid-template-columns: minmax(0, 1fr) !important; row-gap: 4px !important; }
   .pick .icon { justify-self: end; width: 44px !important; height: 44px !important; }
+  .pick .icon:disabled { display: none; }
 }
 /* Every touch screen gets 44 px tap areas, whatever its width */
 @media (pointer: coarse) {

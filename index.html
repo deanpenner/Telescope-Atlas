@@ -945,6 +945,7 @@ body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
 @media (max-width: 899px) {
   .pick { grid-template-columns: minmax(0, 1fr) !important; row-gap: 4px !important; }
   .pick .icon { justify-self: end; width: 44px !important; height: 44px !important; }
+  .pick .icon:disabled { display: none; }
 }
 /* Every touch screen gets 44 px tap areas, whatever its width */
 @media (pointer: coarse) {
@@ -1112,7 +1113,7 @@ body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
 </section>
 </main>
 
-<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v2.8, updated 31 Dec 2026</span></footer>
+<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v2.9, updated 31 Dec 2026</span></footer>
 
 <script>
 /* Telescope Atlas data. Figures as of 5 December 2026.
