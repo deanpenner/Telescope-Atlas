@@ -129,7 +129,7 @@ function drawLineup() {
   const total = s => slots(s).reduce((a, b) => a + b, 0) + (narrow ? 36 : 90);
   const maxTall = Math.max(...list.map(tallness));
   const boxTop = box.getBoundingClientRect().top + scrollY;
-  let plotH = narrow ? 200 : clamp(innerHeight - boxTop - 270, innerHeight < 800 ? 150 : 220, innerWidth >= 1600 ? 600 : 480) - top - bottom;
+  let plotH = narrow ? 200 : clamp(innerHeight - boxTop - 300, innerHeight < 800 ? 150 : 190, innerWidth >= 1600 ? 600 : 480) - top - bottom;
   let s = narrow ? (bw * 0.9) / maxTall : plotH / maxTall;
   const floorS = (narrow ? (need <= bw ? 60 : 110) : 100) / maxTall; // the tallest one is never drawn shorter than this
   if (total(s) > bw) { let lo = floorS, hi = s; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (total(m) <= bw) lo = m; else hi = m; } s = Math.max(lo, floorS); }

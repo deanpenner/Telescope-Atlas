@@ -1006,6 +1006,12 @@ body:has(#v-lineup:not([hidden])) .notes.sec { margin-top: 0 !important; }
 #lu-detail details.more { margin-top: 64px; }
 @media (max-width: 899px) { .view > :not(details) + details.more { margin-top: 48px !important; } #lu-detail details.more { margin-top: 48px; } }
 @media (min-width: 861px) { .minis { grid-template-columns: repeat(2, minmax(0, 620px)) !important; gap: 28px 48px !important; } }
+@media (min-width: 861px) {
+  .lu-sum { grid-template-areas: "id figs" "id acts"; }
+  .lu-sum > .lu-units { grid-area: acts; justify-self: end; align-self: center; }
+  .view > #lu-detail.sec { margin-top: 48px; }
+}
+@media (min-width: 861px) { .minis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; justify-content: stretch; } }
 
 </style>
 </head>
@@ -1159,7 +1165,7 @@ body:has(#v-lineup:not([hidden])) .notes.sec { margin-top: 0 !important; }
 </section>
 </main>
 
-<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v3.1, updated 31 Dec 2026</span></footer>
+<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v3.2, updated 31 Dec 2026</span></footer>
 
 <script>
 /* Telescope Atlas data. Figures as of 5 December 2026.
@@ -2041,7 +2047,7 @@ function drawLineup() {
   const total = s => slots(s).reduce((a, b) => a + b, 0) + (narrow ? 36 : 90);
   const maxTall = Math.max(...list.map(tallness));
   const boxTop = box.getBoundingClientRect().top + scrollY;
-  let plotH = narrow ? 200 : clamp(innerHeight - boxTop - 270, innerHeight < 800 ? 150 : 220, innerWidth >= 1600 ? 600 : 480) - top - bottom;
+  let plotH = narrow ? 200 : clamp(innerHeight - boxTop - 300, innerHeight < 800 ? 150 : 190, innerWidth >= 1600 ? 600 : 480) - top - bottom;
   let s = narrow ? (bw * 0.9) / maxTall : plotH / maxTall;
   const floorS = (narrow ? (need <= bw ? 60 : 110) : 100) / maxTall; // the tallest one is never drawn shorter than this
   if (total(s) > bw) { let lo = floorS, hi = s; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (total(m) <= bw) lo = m; else hi = m; } s = Math.max(lo, floorS); }

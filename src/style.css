@@ -587,3 +587,9 @@ body:has(#v-lineup:not([hidden])) .notes.sec { margin-top: 0 !important; }
 #lu-detail details.more { margin-top: 64px; }
 @media (max-width: 899px) { .view > :not(details) + details.more { margin-top: 48px !important; } #lu-detail details.more { margin-top: 48px; } }
 @media (min-width: 861px) { .minis { grid-template-columns: repeat(2, minmax(0, 620px)) !important; gap: 28px 48px !important; } }
+@media (min-width: 861px) {
+  .lu-sum { grid-template-areas: "id figs" "id acts"; }
+  .lu-sum > .lu-units { grid-area: acts; justify-self: end; align-self: center; }
+  .view > #lu-detail.sec { margin-top: 48px; }
+}
+@media (min-width: 861px) { .minis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; justify-content: stretch; } }
