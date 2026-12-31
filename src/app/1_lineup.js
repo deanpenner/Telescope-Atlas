@@ -150,13 +150,13 @@ function drawLineup() {
       `<rect class="band" x="${x + 2}" y="${Math.max(top - 10, y0 - h - 14)}" width="${sl[i] - 4}" height="${y0 + 6 - Math.max(top - 10, y0 - h - 14)}" rx="8"/>` +
       `<g class="shape">${shapeSVG(t, cx, y0 - h / 2, s, true)}</g>` +
       (narrow && i % 2 ? `<line x1="${cx}" x2="${cx}" y1="${y0 + 4}" y2="${ly - 14}" stroke="var(--line)"/>` : '') +
-      txt(cx, ly, t.short, { a: 'middle', fs: narrow ? 12 : 13, w: sel ? 600 : 400, fill: sel ? 'var(--ink)' : 'var(--muted)' }) +
-      txt(cx, ly + 16, S.lu.kind === 'radio' && kindOf(t) !== 'radio' ? 'for scale' : sizeLabel(t), { a: 'middle', fs: narrow ? 11 : 12, fill: 'var(--muted)' }) +
+      txt(cx, ly, t.short, { a: 'middle', fs: 13, w: sel ? 600 : 400, fill: sel ? 'var(--ink)' : 'var(--muted)' }) +
+      txt(cx, ly + 16, S.lu.kind === 'radio' && kindOf(t) !== 'radio' ? 'for scale' : sizeLabel(t), { a: 'middle', fs: 12, fill: 'var(--muted)' }) +
       (sel ? `<rect x="${cx - 16}" y="${ly + 24}" width="32" height="2" fill="var(--ink)"/>` : '') + '</g>';
     x += sl[i];
   });
   const px = scrolls ? (narrow ? 18 : 45) : x + (narrow ? 18 : 45);
-  items += person(px, y0, s) + txt(px, y0 + 24 + (narrow && list.length % 2 ? 36 : 0), narrow ? 'Person' : 'A person', { a: 'middle', fs: narrow ? 11 : 13, fill: 'var(--muted)' });
+  const pEnd = narrow && !scrolls, pStart = narrow && scrolls; items += person(px, y0, s) + txt(pEnd ? W - 2 : pStart ? 2 : px, y0 + 24 + (narrow && list.length % 2 ? 36 : 0), narrow ? 'Person' : 'A person', { a: pEnd ? 'end' : pStart ? 'start' : 'middle', fs: 13, fill: 'var(--muted)' });
   box.innerHTML = `<svg width="${W}" height="${H}" class="lu-dim" role="img" aria-label="Mirrors and dishes drawn to one scale, with a person for size">${g}<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--faint)" stroke-width="1.5"/>${items}</svg>`;
   const u = S.units === 'us' ? 3.28084 : 1; let ax = '';
   for (let m = 0; m <= maxM + 1e-6; m += step) ax += txt(narrow ? 26 : 38, y0 - m * s + 4, sig(m * u, m * u >= 100 ? 3 : 2), { a: 'end', fs: 12, fill: 'var(--muted)' });
@@ -191,7 +191,7 @@ function miniField(t) {
   const mr = moonDeg / 2 * k, small = Math.max(fw, fh) * k < 14;
   let g = `<rect width="${W}" height="${H}" fill="var(--sky)"/><circle cx="${cx}" cy="${cy}" r="${Math.max(mr, 0.8)}" fill="#c9ccd3" fill-opacity=".85"/>${fp}`;
   if (small) g += `<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="var(--mark)" stroke-width="1.6" stroke-dasharray="3 3"/>`;
-  g += `<text x="14" y="${H - 14}" font-size="13" fill="#c9d3e2" style="stroke:none">${esc(f.inst)}</text><text x="${W - 14}" y="${H - 14}" font-size="13" fill="#9aa6b8" text-anchor="end" style="stroke:none">Full Moon for size</text>`;
+  g += `<text x="14" y="${H - 14}" font-size="15" fill="#c9d3e2" style="stroke:none">${esc(f.inst)}</text><text x="${W - 14}" y="${H - 14}" font-size="15" fill="#9aa6b8" text-anchor="end" style="stroke:none">Full Moon for size</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.short)}’s field of view beside the full Moon">${g}</svg>`;
 }
 // Draw a camera footprint centred at (cx, cy), k pixels per degree.

@@ -113,7 +113,7 @@ function yearLine(t) {
 const ANGLE_TICKS = [[1e-5, '10 µas'], [1e-4, '0.1 mas'], [1e-3, '1 mas'], [0.01, '0.01″'], [0.1, '0.1″'], [1, '1″'], [10, '10″'], [60, '1′'], [600, '10′'], [3600, '1°']];
 /* svg helpers */
 const svgEl = (w, h, body, cls) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" ${cls ? `class="${cls}"` : ''} xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
-const txt = (x, y, s, o) => { o = o || {}; return `<text x="${x}" y="${y}" font-size="${o.fs || 13}" fill="${o.fill || 'var(--ink)'}" text-anchor="${o.a || 'start'}" ${o.w ? `font-weight="${o.w}"` : ''} ${o.mono ? 'font-family="Geist Mono,monospace"' : ''}>${esc(s)}</text>`; };
+const txt = (x, y, s, o) => { o = o || {}; return `<text x="${x}" y="${y}" font-size="${Math.max(o.fs || 13, 12)}" fill="${o.fill || 'var(--ink)'}" text-anchor="${o.a || 'start'}" ${o.w ? `font-weight="${o.w}"` : ''} ${o.mono ? 'font-family="Geist Mono,monospace"' : ''}>${esc(s)}</text>`; };
 // Draw on a node at its real width, redraw on resize.
 const drawers = new Map();
 const ro = new ResizeObserver(entries => { for (const e of entries) { const f = drawers.get(e.target); if (f) f(); } });

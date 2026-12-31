@@ -37,7 +37,7 @@ function drawLight() {
       const x0 = X(Math.max(t.lam[0], Math.pow(10, LX0))), x1 = Math.max(X(t.lam[1]), x0 + 3), hi = S.lt.hi === t.id;
       const range = `${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}`, right = x1 + 8 + range.length * 6.6 < W - R;
       return `<g class="lt-bar" data-id="${t.id}" role="button" tabindex="0" aria-pressed="${hi}" aria-label="${esc(t.short)}, ${esc(range)}"><rect x="0" y="${y - rowH / 2}" width="${W}" height="${rowH}" fill="${hi ? 'var(--wash)' : 'transparent'}"/><rect x="${x0}" y="${y - 6}" width="${x1 - x0}" height="12" rx="2" fill="${gcss(t)}" fill-opacity="${hi ? 1 : 0.85}" ${hi ? 'stroke="var(--ink)" stroke-width="1.5"' : ''}/>` +
-        txt(x0 - 6, y + 4, t.short + (t.plat !== 'space' && t.alt && !narrow ? `, ${fmtLen(t.alt, 2)} up` : ''), { a: 'end', fs: 12, fill: 'var(--ink)', w: hi ? 600 : 400 }) +
+        txt(x0 - 6, y + 4, t.short + (t.plat !== 'space' && t.alt && !narrow ? `, ${fmtLen(t.alt, 2)} up` : ''), { a: 'end', fs: 13, fill: 'var(--ink)', w: hi ? 600 : 400 }) +
         (hi ? txt(right ? x1 + 8 : x0 + 6, right ? y + 4 : y - 9, range, { fs: 12, w: 500, fill: 'var(--ink)' }) : '') + '</g>';
     };
     g += txt(0, ySpace - 8, 'In space', { fs: 13, w: 600 });

@@ -424,3 +424,5 @@ body.in-lesson .view > .head { position: absolute !important; width: 1px; height
 @media (min-width: 1100px) { .dp-out .facts.text, .lt-side .facts.text { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
 @media (min-width: 1100px) { body.in-lesson #v-sharpness .stage .panes { max-width: calc(2 * (100vh - 400px) + 24px); } body.in-lesson #fd-sky { width: min(100%, calc((100vh - 380px) * 72 / 42)); } body.in-lesson #dp-canvas { width: min(100%, calc(100vh - 400px)); } }
 #dp-canvas { max-width: none; justify-self: center; }
+@media (min-width: 1100px) { #dp-canvas { justify-self: start; margin: 0; } }
+#v-field .side .group h2.sh { text-align: left; }
