@@ -16,7 +16,7 @@ function drawLight() {
   const el = $('#lt-fig');
   onSize(el, () => {
     const W = Math.max(340, el.clientWidth), narrow = W < 640, L = narrow ? 64 : 84, R = 10;
-    const les = S.lesson >= 0 && LESSONS[S.lesson].v === 'light' ? LESSONS[S.lesson].only : null, keep = t => !les || les.includes(t.id);
+    const les = S.lesson >= 0 && LESSONS[S.lesson].v === 'light' ? LESSONS[S.lesson].only : null, lesOnly = typeof les === 'function' ? les() : les, keep = t => !lesOnly || lesOnly.includes(t.id);
     const space = TELS.filter(t => t.plat === 'space' && keep(t)).sort((a, b) => a.lam[0] - b.lam[0]);
     const ground = TELS.filter(t => t.plat !== 'space' && keep(t)).concat(les ? [] : [byId.eye]).sort((a, b) => a.lam[0] - b.lam[0]);
     const rowH = narrow ? 24 : 20, bandH = 30, airH = les ? (narrow ? 130 : 170) : narrow ? 200 : 240;
@@ -52,7 +52,7 @@ function drawLight() {
     g += `<rect x="${L}" y="${yAir}" width="${W - L - R}" height="${airH}" fill="var(--wash)" opacity=".6"/>`;
     g += `<path d="${path}" fill="var(--faint)" fill-opacity=".38" stroke="var(--muted)" stroke-width="1.2"/>`;
     for (const [h, lab] of [[0, 'Sea level'], [5, '5 km, high mountains'], [13, '13 km, airliners'], [40, '40 km, balloons'], [150, '150 km, space']]) {
-      g += `<line x1="${L}" x2="${W - R}" y1="${hy(h)}" y2="${hy(h)}" stroke="var(--line)" stroke-dasharray="${h ? '3 4' : '0'}"/>` + txt(L - 6, hy(h) + 4, narrow ? lab.split(',')[0] : lab.split(',')[0], { a: 'end', fs: 11.5, fill: 'var(--muted)' });
+      g += `<line x1="${L}" x2="${W - R}" y1="${hy(h)}" y2="${hy(h)}" stroke="var(--line)" stroke-dasharray="${h ? '3 4' : '0'}"/>` + txt(L - 6, hy(h) + 4, h ? fmtLen(h * 1000, 2) : 'Sea level', { a: 'end', fs: 12, fill: 'var(--muted)' });
       if (!narrow && h && h < 150) g += txt(X(4e-3), hy(h) - 4, lab.split(', ')[1], { fs: 11.5, fill: 'var(--muted)' });
     }
     g += txt(X(1e-9), hy(30) + 4, narrow ? 'Stopped' : 'Stopped by the air', { a: 'middle', fs: 13, w: 500, fill: 'var(--ink)' });
@@ -61,13 +61,14 @@ function drawLight() {
     g += txt(0, yGround - 10, 'On the ground', { fs: 13, w: 600 });
     ground.forEach((t, i) => { g += bar(t, yGround + 6 + i * rowH); });
     // temperature peak and redshift markers
-    const pk = O.wienPeak(S.lt.temp);
-    if (pk > Math.pow(10, LX0) && pk < Math.pow(10, LX1)) {
+    const pk = O.wienPeak(S.lt.temp), noPeak = S.lesson >= 0 && LESSONS[S.lesson].v === 'light' && LESSONS[S.lesson].noPeak;
+    if (!noPeak && pk > Math.pow(10, LX0) && pk < Math.pow(10, LX1)) {
       const right = X(pk) > W * 0.7;
       g = `<line x1="${X(pk)}" x2="${X(pk)}" y1="${y0}" y2="${H - 22}" stroke="var(--gold)" stroke-width="2" stroke-opacity=".8"/>` + g + txt(right ? X(pk) - 5 : X(pk) + 5, y0 + 10, `${sig(S.lt.temp, 3)} K peaks here`, { fs: 12, w: 600, fill: 'var(--gold-ink)', a: right ? 'end' : 'start' });
     }
     if (S.lt.z > 0) {
       const a = 5e-7, b = O.observed(a, S.lt.z);
+      g = `<line x1="${X(b)}" x2="${X(b)}" y1="${y0}" y2="${H - 22}" stroke="var(--acc)" stroke-width="1.2" stroke-opacity=".7"/>` + g;
       g += `<line x1="${X(a)}" x2="${X(b)}" y1="${yAir - 3}" y2="${yAir - 3}" stroke="var(--acc)" stroke-width="2"/><circle cx="${X(b)}" cy="${yAir - 3}" r="4" fill="var(--acc)"/>` + (() => { const lab = `starlight, now ${fmtLam(b)}`, left = X(b) + 7 + lab.length * 6.8 > W - R; return txt(left ? X(b) - 8 : X(b) + 8, yAir + 1, lab, { fs: 12, w: 600, fill: 'var(--acc-text)', a: left ? 'end' : 'start' }).replace('<text ', '<text stroke="var(--paper)" stroke-width="4" paint-order="stroke" '); })();
     }
     el.innerHTML = svgEl(W, H, g);

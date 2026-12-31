@@ -913,6 +913,17 @@ body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
 @media (max-width: 760px) { #sh-ao-note .quiet { min-height: 44px; display: inline-flex; align-items: center; } }
 @media (min-width: 1100px) { .dp-stage { grid-template-columns: min(calc(100vh - 230px), calc(100% - 408px)) minmax(360px, 1fr); } body.in-lesson .dp-stage { grid-template-columns: min(calc(100vh - 400px), calc(100% - 408px)) minmax(360px, 1fr); } }
 
+/* ===== v2.4 ===== */
+.sw { display: none; }
+@media (max-width: 760px) { #lu-detail .lw { display: none; } #lu-detail .sw { display: inline; } }
+.btn.small, #sh-to-ir { min-height: 32px; padding: 0 12px; font-size: 14px; margin-left: 6px; border: 1px solid var(--edge); border-radius: 999px; background: var(--paper); color: var(--ink); vertical-align: middle; }
+#sh-to-ir:hover { border-color: var(--ink); }
+@media (max-width: 760px) { #sh-to-ir { min-height: 44px; margin: 8px 0 0; display: inline-flex; align-items: center; } }
+/* Field: the outline list scrolls beside the sky instead of running far below it */
+@media (min-width: 1100px) { #v-field .side .flist { max-height: max(220px, calc(min(100vh - 200px, (100vw - 552px) * 0.5833) - 330px)); overflow-y: auto; scrollbar-width: thin; } }
+body.in-lesson .crow.pic .cmp-fig { height: min(360px, calc(100vh - 540px)) !important; min-height: 150px; }
+#v-depth .dp-out .facts.text { max-width: none; }
+
 </style>
 </head>
 <body>
@@ -1065,7 +1076,7 @@ body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
 </section>
 </main>
 
-<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v2.3, updated 31 Dec 2026</span></footer>
+<footer><span>Dean Penner</span><a href="https://deanpenner.com/Rocket-Atlas/">Rocket Atlas</a><span>v2.4, updated 31 Dec 2026</span></footer>
 
 <script>
 /* Telescope Atlas data. Figures as of 5 December 2026.
@@ -1952,10 +1963,11 @@ function drawLineup() {
   const floorS = (narrow ? (need <= bw ? 60 : 110) : 100) / maxTall; // the tallest one is never drawn shorter than this
   if (total(s) > bw) { let lo = floorS, hi = s; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (total(m) <= bw) lo = m; else hi = m; } s = Math.max(lo, floorS); }
   const scrolls = total(s) > bw + 1;
-  plotH = Math.max(narrow ? 40 : 140, maxTall * s) + 6;
+  plotH = Math.max(40, maxTall * s) + 6;
   const H = top + plotH + bottom; box.style.height = H + 'px';
-  const y0 = top + plotH, W = Math.max(bw, total(s)), sl = slots(s), maxM = plotH / s;
-  const step = (() => { const raw = maxM / clamp(Math.floor(plotH / 36), 2, 6), p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(v => v >= raw) * 1; })();
+  const u = S.units === 'us' ? 3.28084 : 1;
+  const y0 = top + plotH, W = Math.max(bw, total(s) + (scrolls ? 32 : 0)), sl = slots(s), maxM = plotH / s;
+  const step = (() => { const raw = maxM * u / clamp(Math.floor(plotH / 36), 2, 6), p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(v => v >= raw) / u; })();
   let x = (W - total(s)) / 2 + (scrolls ? (narrow ? 36 : 90) : 0), g = '';
   for (let m = 0; m <= maxM + 1e-6; m += step) g += `<line x1="0" x2="${W}" y1="${y0 - m * s}" y2="${y0 - m * s}" stroke="var(--line)" ${m ? 'stroke-dasharray="2 5"' : ''}/>`;
   let items = '';
@@ -1976,13 +1988,13 @@ function drawLineup() {
   const px = scrolls ? (narrow ? 18 : 45) : x + (narrow ? 18 : 45);
   const pEnd = narrow && !scrolls, pStart = narrow && scrolls; items += person(px, y0, s) + txt(pEnd ? W - 2 : pStart ? 2 : px, y0 + 24 + (narrow && list.length % 2 ? 36 : 0), narrow ? 'Person' : 'A person', { a: pEnd ? 'end' : pStart ? 'start' : 'middle', fs: 13, fill: 'var(--muted)' });
   box.innerHTML = `<svg width="${W}" height="${H}" class="lu-dim" role="img" aria-label="Mirrors and dishes drawn to one scale, with a person for size">${g}<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--faint)" stroke-width="1.5"/>${items}</svg>`;
-  const u = S.units === 'us' ? 3.28084 : 1; let ax = '';
-  for (let m = 0; m <= maxM + 1e-6; m += step) ax += txt(narrow ? 26 : 38, y0 - m * s + 4, sig(m * u, m * u >= 100 ? 3 : 2), { a: 'end', fs: 12, fill: 'var(--muted)' });
+  let ax = '';
+  for (let m = 0; m <= maxM + 1e-6; m += step) ax += txt(narrow ? 26 : 38, y0 - m * s + 4, String(Math.round(m * u * 10) / 10), { a: 'end', fs: 12, fill: 'var(--muted)' });
   $('#lu-axis').innerHTML = `<svg width="${narrow ? 32 : 44}" height="${H}" aria-hidden="true">${ax}${txt(narrow ? 26 : 38, y0 + 24, u === 1 ? 'm' : 'ft', { a: 'end', fs: 12, fill: 'var(--muted)' })}</svg>`;
   $('.lineup .scrollhint')?.remove();
   box.parentElement.classList.toggle('fade-r', scrolls);
   // a scrolling row keeps the chosen telescope in sight
-  if (scrolls) { const on = $('.lu-item.on', box); if (on) { const r = on.getBBox(); box.scrollLeft = clamp(r.x + r.width / 2 - bw / 2, 0, W - bw); } }
+  if (scrolls) { const on = $('.lu-item.on', box); if (S.lesson === 0 && S.view === 'lineup') box.scrollLeft = W - bw; else if (on) { const r = on.getBBox(); box.scrollLeft = clamp(r.x + r.width / 2 - bw / 2, 0, W - bw); } }
   $('#lu-scroll').setAttribute('aria-label', narrow ? 'Telescope lineup' : 'Telescope lineup, scrolls sideways when it is wider than the page');
 }
 function legend(list) {
@@ -2100,7 +2112,7 @@ function drawDetail() {
         ${factRow('Sharpest detail', t, x => headline(x).fwhm, est(t, 'res') + fmtAngle(h.fwhm), 'min')}
         ${factRow(f ? `Field of view, ${fmtArea2(f.deg2)}` : 'Field of view', t, x => mainField(x) ? mainField(x).deg2 : null, f ? (f.est ? `<span class="est" title="${esc(f.est)}">≈</span> ` : '') + fmtMoons(f.deg2) : '– One small target at a time', 'max')}
       </div>
-      <div class="row-acts"><button class="btn" data-go="cp">Compare ${esc(t.short)}</button><button class="btn" data-go="sh">Test its sharpness</button>${f ? '<button class="btn" data-go="fd">Show its field</button>' : ''}</div>
+      <div class="row-acts"><button class="btn" data-go="cp">Compare<span class="lw"> ${esc(t.short)}</span></button><button class="btn" data-go="sh"><span class="lw">Test its sharpness</span><span class="sw">Sharpness</span></button>${f ? '<button class="btn" data-go="fd"><span class="lw">Show its field</span><span class="sw">Field</span></button>' : ''}</div>
     </div>
     <div class="panel">
       <p class="units-hint"><button class="quiet" data-units>What these units mean</button></p>
@@ -2351,7 +2363,7 @@ function paintAo() {
   if (!ground.length) msg = 'Both telescopes are in space, above the air.';
   else if (!withAo.length) { msg = ground.length === 2 ? 'Neither telescope has adaptive optics.' : `${esc(ground[0].short)} has no adaptive optics.`; }
   else if (!S.sh.air) msg = 'Adaptive optics only matters with the air on.';
-  else if (!works.length) { const lo = Math.min(...withAo.map(t => t.ao.minLambda)); msg = `Adaptive optics works from ${fmtLam(lo)} here, in infrared. <button class="quiet" id="sh-to-ir" data-l="${Math.max(lo, 2.2e-6)}">Switch to infrared</button>`; }
+  else if (!works.length) { const lo = Math.min(...withAo.map(t => t.ao.minLambda)); const to = [1.6e-6, 2.2e-6, 1.25e-6, 3.5e-6, 1e-5].find(l => l >= lo && ts.every(t => seesLam(t, l))) || [1.6e-6, 2.2e-6, 3.5e-6].find(l => l >= lo && withAo.some(t => seesLam(t, l))) || Math.max(lo, 2.2e-6); msg = `Adaptive optics works from ${fmtLam(lo)} here, in infrared. <button class="btn small" id="sh-to-ir" data-l="${to}">Try ${fmtLam(to)}</button>`; }
   note.innerHTML = msg; note.hidden = !msg;
   air.closest('label').classList.toggle('off', air.disabled); ao.closest('label').classList.toggle('off', ao.disabled);
 }
@@ -2738,7 +2750,7 @@ function drawLight() {
   const el = $('#lt-fig');
   onSize(el, () => {
     const W = Math.max(340, el.clientWidth), narrow = W < 640, L = narrow ? 64 : 84, R = 10;
-    const les = S.lesson >= 0 && LESSONS[S.lesson].v === 'light' ? LESSONS[S.lesson].only : null, keep = t => !les || les.includes(t.id);
+    const les = S.lesson >= 0 && LESSONS[S.lesson].v === 'light' ? LESSONS[S.lesson].only : null, lesOnly = typeof les === 'function' ? les() : les, keep = t => !lesOnly || lesOnly.includes(t.id);
     const space = TELS.filter(t => t.plat === 'space' && keep(t)).sort((a, b) => a.lam[0] - b.lam[0]);
     const ground = TELS.filter(t => t.plat !== 'space' && keep(t)).concat(les ? [] : [byId.eye]).sort((a, b) => a.lam[0] - b.lam[0]);
     const rowH = narrow ? 24 : 20, bandH = 30, airH = les ? (narrow ? 130 : 170) : narrow ? 200 : 240;
@@ -2774,7 +2786,7 @@ function drawLight() {
     g += `<rect x="${L}" y="${yAir}" width="${W - L - R}" height="${airH}" fill="var(--wash)" opacity=".6"/>`;
     g += `<path d="${path}" fill="var(--faint)" fill-opacity=".38" stroke="var(--muted)" stroke-width="1.2"/>`;
     for (const [h, lab] of [[0, 'Sea level'], [5, '5 km, high mountains'], [13, '13 km, airliners'], [40, '40 km, balloons'], [150, '150 km, space']]) {
-      g += `<line x1="${L}" x2="${W - R}" y1="${hy(h)}" y2="${hy(h)}" stroke="var(--line)" stroke-dasharray="${h ? '3 4' : '0'}"/>` + txt(L - 6, hy(h) + 4, narrow ? lab.split(',')[0] : lab.split(',')[0], { a: 'end', fs: 11.5, fill: 'var(--muted)' });
+      g += `<line x1="${L}" x2="${W - R}" y1="${hy(h)}" y2="${hy(h)}" stroke="var(--line)" stroke-dasharray="${h ? '3 4' : '0'}"/>` + txt(L - 6, hy(h) + 4, h ? fmtLen(h * 1000, 2) : 'Sea level', { a: 'end', fs: 12, fill: 'var(--muted)' });
       if (!narrow && h && h < 150) g += txt(X(4e-3), hy(h) - 4, lab.split(', ')[1], { fs: 11.5, fill: 'var(--muted)' });
     }
     g += txt(X(1e-9), hy(30) + 4, narrow ? 'Stopped' : 'Stopped by the air', { a: 'middle', fs: 13, w: 500, fill: 'var(--ink)' });
@@ -2783,13 +2795,14 @@ function drawLight() {
     g += txt(0, yGround - 10, 'On the ground', { fs: 13, w: 600 });
     ground.forEach((t, i) => { g += bar(t, yGround + 6 + i * rowH); });
     // temperature peak and redshift markers
-    const pk = O.wienPeak(S.lt.temp);
-    if (pk > Math.pow(10, LX0) && pk < Math.pow(10, LX1)) {
+    const pk = O.wienPeak(S.lt.temp), noPeak = S.lesson >= 0 && LESSONS[S.lesson].v === 'light' && LESSONS[S.lesson].noPeak;
+    if (!noPeak && pk > Math.pow(10, LX0) && pk < Math.pow(10, LX1)) {
       const right = X(pk) > W * 0.7;
       g = `<line x1="${X(pk)}" x2="${X(pk)}" y1="${y0}" y2="${H - 22}" stroke="var(--gold)" stroke-width="2" stroke-opacity=".8"/>` + g + txt(right ? X(pk) - 5 : X(pk) + 5, y0 + 10, `${sig(S.lt.temp, 3)} K peaks here`, { fs: 12, w: 600, fill: 'var(--gold-ink)', a: right ? 'end' : 'start' });
     }
     if (S.lt.z > 0) {
       const a = 5e-7, b = O.observed(a, S.lt.z);
+      g = `<line x1="${X(b)}" x2="${X(b)}" y1="${y0}" y2="${H - 22}" stroke="var(--acc)" stroke-width="1.2" stroke-opacity=".7"/>` + g;
       g += `<line x1="${X(a)}" x2="${X(b)}" y1="${yAir - 3}" y2="${yAir - 3}" stroke="var(--acc)" stroke-width="2"/><circle cx="${X(b)}" cy="${yAir - 3}" r="4" fill="var(--acc)"/>` + (() => { const lab = `starlight, now ${fmtLam(b)}`, left = X(b) + 7 + lab.length * 6.8 > W - R; return txt(left ? X(b) - 8 : X(b) + 8, yAir + 1, lab, { fs: 12, w: 600, fill: 'var(--acc-text)', a: left ? 'end' : 'start' }).replace('<text ', '<text stroke="var(--paper)" stroke-width="4" paint-order="stroke" '); })();
     }
     el.innerHTML = svgEl(W, H, g);
@@ -2860,6 +2873,7 @@ function drawCompare() {
       const ratio = v == null ? 0 : 1 / share, behind = v != null && v !== top && r.say && r.rank !== false && r.bar !== false ? `<small>${ratio < 1.1 ? `About the same as ${esc(lead.short)}` : `${esc(lead.short)} ${r.say === 'collects' ? `collects ${sig(ratio, 2)}× more` : `${r.say.replace('is ', 'is ' + sig(ratio, 2) + '× ').replace('sees', 'sees ' + sig(ratio, 2) + '×')}`}`}</small>` : '';
       return `<div class="cell ${v != null && v === top && r.rank !== false ? 'top' : ''}">${v == null ? `<b class="na">– ${r.na}</b>` : `<b>${r.f(t)}</b>${r.sub ? `<small>${r.sub(t)}</small>` : ''}`}${r.bar === false ? '' : `<div class="meter"><i style="width:${bar}%"></i></div>`}${behind}</div>`; }).join(''));
   };
+  if (S.lesson >= 0 && LESSONS[S.lesson].more && S.view === 'compare') { const i = rows.findIndex(r => r.k === 'Survey speed'); rows.unshift(...rows.splice(i, 1)); }
   $('#cmp-rows').innerHTML = rows.slice(0, 3).map(line).join('') + '<p class="scale-note">Bars step by tens: each quarter of a bar is ten times more. <button class="quiet" data-units>What these units mean</button></p>' + `<details class="more"${open ? ' open' : ''}><summary>More</summary>` + rows.slice(3).map(line).join('') +
     row('Catches', ts.map(t => `<div class="cell legend" style="flex-direction:column;align-items:flex-start;gap:2px"><span>${dot(t)}${esc(grp(t).name)}</span><small>${fmtLam(t.lam[0])} to ${fmtLam(t.lam[1])}</small></div>`).join('')) +
     row('Place', ts.map(t => `<div class="cell"><b>${t.plat === 'space' ? 'Space' : 'Ground'}</b>${t.alt ? `<small>${fmtLen(t.alt, 3)} up</small>` : ''}</div>`).join('')) +
@@ -3075,7 +3089,7 @@ const LESSONS = [
   { v: 'light', title: 'Why some telescopes must be in space', set() { S.lt.temp = 5e7; S.lt.hi = 'chandra'; },
     text: () => 'The grey shape is where the air stops light. X-rays never reach the ground, so Chandra has to fly.', scroll: '#lt-fig', only: ['fermi', 'chandra', 'hubble', 'keck', 'vla'] },
   { v: 'light', title: 'Seeing far means seeing red', set() { S.lt.z = 14.44; S.lt.temp = 5772; },
-    text: () => `The expanding universe stretches light on its way here. From this galaxy, green light arrives at ${fmtLam(O.observed(5e-7, 14.44))}, so it takes an infrared telescope.`, scroll: '#lt-fig', zFirst: true, only: ['hubble', 'jwst', 'roman', 'keck', 'elt'] },
+    text: () => `The expanding universe stretches light on its way here. From this galaxy, green light arrives at ${fmtLam(O.observed(5e-7, 14.44))}, so it takes an infrared telescope.`, scroll: '#lt-fig', zFirst: true, noPeak: true, only: () => [...new Set(TELS.filter(t => seesLam(t, O.observed(5e-7, 14.44))).map(t => t.id).concat(['hubble', 'keck']))] },
   { v: 'challenges', title: 'Choosing the right telescope', set() { S.ch.i = 0; S.ch.pick = null; },
     text: () => 'Pick a telescope. A wrong one shows where it falls short.' }
 ];

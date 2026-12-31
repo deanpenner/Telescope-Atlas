@@ -22,7 +22,7 @@ const LESSONS = [
   { v: 'light', title: 'Why some telescopes must be in space', set() { S.lt.temp = 5e7; S.lt.hi = 'chandra'; },
     text: () => 'The grey shape is where the air stops light. X-rays never reach the ground, so Chandra has to fly.', scroll: '#lt-fig', only: ['fermi', 'chandra', 'hubble', 'keck', 'vla'] },
   { v: 'light', title: 'Seeing far means seeing red', set() { S.lt.z = 14.44; S.lt.temp = 5772; },
-    text: () => `The expanding universe stretches light on its way here. From this galaxy, green light arrives at ${fmtLam(O.observed(5e-7, 14.44))}, so it takes an infrared telescope.`, scroll: '#lt-fig', zFirst: true, only: ['hubble', 'jwst', 'roman', 'keck', 'elt'] },
+    text: () => `The expanding universe stretches light on its way here. From this galaxy, green light arrives at ${fmtLam(O.observed(5e-7, 14.44))}, so it takes an infrared telescope.`, scroll: '#lt-fig', zFirst: true, noPeak: true, only: () => [...new Set(TELS.filter(t => seesLam(t, O.observed(5e-7, 14.44))).map(t => t.id).concat(['hubble', 'keck']))] },
   { v: 'challenges', title: 'Choosing the right telescope', set() { S.ch.i = 0; S.ch.pick = null; },
     text: () => 'Pick a telescope. A wrong one shows where it falls short.' }
 ];

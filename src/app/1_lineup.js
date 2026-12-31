@@ -134,10 +134,11 @@ function drawLineup() {
   const floorS = (narrow ? (need <= bw ? 60 : 110) : 100) / maxTall; // the tallest one is never drawn shorter than this
   if (total(s) > bw) { let lo = floorS, hi = s; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (total(m) <= bw) lo = m; else hi = m; } s = Math.max(lo, floorS); }
   const scrolls = total(s) > bw + 1;
-  plotH = Math.max(narrow ? 40 : 140, maxTall * s) + 6;
+  plotH = Math.max(40, maxTall * s) + 6;
   const H = top + plotH + bottom; box.style.height = H + 'px';
-  const y0 = top + plotH, W = Math.max(bw, total(s)), sl = slots(s), maxM = plotH / s;
-  const step = (() => { const raw = maxM / clamp(Math.floor(plotH / 36), 2, 6), p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(v => v >= raw) * 1; })();
+  const u = S.units === 'us' ? 3.28084 : 1;
+  const y0 = top + plotH, W = Math.max(bw, total(s) + (scrolls ? 32 : 0)), sl = slots(s), maxM = plotH / s;
+  const step = (() => { const raw = maxM * u / clamp(Math.floor(plotH / 36), 2, 6), p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(v => v >= raw) / u; })();
   let x = (W - total(s)) / 2 + (scrolls ? (narrow ? 36 : 90) : 0), g = '';
   for (let m = 0; m <= maxM + 1e-6; m += step) g += `<line x1="0" x2="${W}" y1="${y0 - m * s}" y2="${y0 - m * s}" stroke="var(--line)" ${m ? 'stroke-dasharray="2 5"' : ''}/>`;
   let items = '';
@@ -158,13 +159,13 @@ function drawLineup() {
   const px = scrolls ? (narrow ? 18 : 45) : x + (narrow ? 18 : 45);
   const pEnd = narrow && !scrolls, pStart = narrow && scrolls; items += person(px, y0, s) + txt(pEnd ? W - 2 : pStart ? 2 : px, y0 + 24 + (narrow && list.length % 2 ? 36 : 0), narrow ? 'Person' : 'A person', { a: pEnd ? 'end' : pStart ? 'start' : 'middle', fs: 13, fill: 'var(--muted)' });
   box.innerHTML = `<svg width="${W}" height="${H}" class="lu-dim" role="img" aria-label="Mirrors and dishes drawn to one scale, with a person for size">${g}<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--faint)" stroke-width="1.5"/>${items}</svg>`;
-  const u = S.units === 'us' ? 3.28084 : 1; let ax = '';
-  for (let m = 0; m <= maxM + 1e-6; m += step) ax += txt(narrow ? 26 : 38, y0 - m * s + 4, sig(m * u, m * u >= 100 ? 3 : 2), { a: 'end', fs: 12, fill: 'var(--muted)' });
+  let ax = '';
+  for (let m = 0; m <= maxM + 1e-6; m += step) ax += txt(narrow ? 26 : 38, y0 - m * s + 4, String(Math.round(m * u * 10) / 10), { a: 'end', fs: 12, fill: 'var(--muted)' });
   $('#lu-axis').innerHTML = `<svg width="${narrow ? 32 : 44}" height="${H}" aria-hidden="true">${ax}${txt(narrow ? 26 : 38, y0 + 24, u === 1 ? 'm' : 'ft', { a: 'end', fs: 12, fill: 'var(--muted)' })}</svg>`;
   $('.lineup .scrollhint')?.remove();
   box.parentElement.classList.toggle('fade-r', scrolls);
   // a scrolling row keeps the chosen telescope in sight
-  if (scrolls) { const on = $('.lu-item.on', box); if (on) { const r = on.getBBox(); box.scrollLeft = clamp(r.x + r.width / 2 - bw / 2, 0, W - bw); } }
+  if (scrolls) { const on = $('.lu-item.on', box); if (S.lesson === 0 && S.view === 'lineup') box.scrollLeft = W - bw; else if (on) { const r = on.getBBox(); box.scrollLeft = clamp(r.x + r.width / 2 - bw / 2, 0, W - bw); } }
   $('#lu-scroll').setAttribute('aria-label', narrow ? 'Telescope lineup' : 'Telescope lineup, scrolls sideways when it is wider than the page');
 }
 function legend(list) {
@@ -282,7 +283,7 @@ function drawDetail() {
         ${factRow('Sharpest detail', t, x => headline(x).fwhm, est(t, 'res') + fmtAngle(h.fwhm), 'min')}
         ${factRow(f ? `Field of view, ${fmtArea2(f.deg2)}` : 'Field of view', t, x => mainField(x) ? mainField(x).deg2 : null, f ? (f.est ? `<span class="est" title="${esc(f.est)}">≈</span> ` : '') + fmtMoons(f.deg2) : '– One small target at a time', 'max')}
       </div>
-      <div class="row-acts"><button class="btn" data-go="cp">Compare ${esc(t.short)}</button><button class="btn" data-go="sh">Test its sharpness</button>${f ? '<button class="btn" data-go="fd">Show its field</button>' : ''}</div>
+      <div class="row-acts"><button class="btn" data-go="cp">Compare<span class="lw"> ${esc(t.short)}</span></button><button class="btn" data-go="sh"><span class="lw">Test its sharpness</span><span class="sw">Sharpness</span></button>${f ? '<button class="btn" data-go="fd"><span class="lw">Show its field</span><span class="sw">Field</span></button>' : ''}</div>
     </div>
     <div class="panel">
       <p class="units-hint"><button class="quiet" data-units>What these units mean</button></p>

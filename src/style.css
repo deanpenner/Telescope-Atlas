@@ -493,3 +493,14 @@ body.ls-air #v-sharpness .panes + .checks-row { margin: 14px 0 4px; }
 .lt-side h2.sh { text-align: left; }
 @media (max-width: 760px) { #sh-ao-note .quiet { min-height: 44px; display: inline-flex; align-items: center; } }
 @media (min-width: 1100px) { .dp-stage { grid-template-columns: min(calc(100vh - 230px), calc(100% - 408px)) minmax(360px, 1fr); } body.in-lesson .dp-stage { grid-template-columns: min(calc(100vh - 400px), calc(100% - 408px)) minmax(360px, 1fr); } }
+
+/* ===== v2.4 ===== */
+.sw { display: none; }
+@media (max-width: 760px) { #lu-detail .lw { display: none; } #lu-detail .sw { display: inline; } }
+.btn.small, #sh-to-ir { min-height: 32px; padding: 0 12px; font-size: 14px; margin-left: 6px; border: 1px solid var(--edge); border-radius: 999px; background: var(--paper); color: var(--ink); vertical-align: middle; }
+#sh-to-ir:hover { border-color: var(--ink); }
+@media (max-width: 760px) { #sh-to-ir { min-height: 44px; margin: 8px 0 0; display: inline-flex; align-items: center; } }
+/* Field: the outline list scrolls beside the sky instead of running far below it */
+@media (min-width: 1100px) { #v-field .side .flist { max-height: max(220px, calc(min(100vh - 200px, (100vw - 552px) * 0.5833) - 330px)); overflow-y: auto; scrollbar-width: thin; } }
+body.in-lesson .crow.pic .cmp-fig { height: min(360px, calc(100vh - 540px)) !important; min-height: 150px; }
+#v-depth .dp-out .facts.text { max-width: none; }

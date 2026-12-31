@@ -225,7 +225,7 @@ function paintAo() {
   if (!ground.length) msg = 'Both telescopes are in space, above the air.';
   else if (!withAo.length) { msg = ground.length === 2 ? 'Neither telescope has adaptive optics.' : `${esc(ground[0].short)} has no adaptive optics.`; }
   else if (!S.sh.air) msg = 'Adaptive optics only matters with the air on.';
-  else if (!works.length) { const lo = Math.min(...withAo.map(t => t.ao.minLambda)); msg = `Adaptive optics works from ${fmtLam(lo)} here, in infrared. <button class="quiet" id="sh-to-ir" data-l="${Math.max(lo, 2.2e-6)}">Switch to infrared</button>`; }
+  else if (!works.length) { const lo = Math.min(...withAo.map(t => t.ao.minLambda)); const to = [1.6e-6, 2.2e-6, 1.25e-6, 3.5e-6, 1e-5].find(l => l >= lo && ts.every(t => seesLam(t, l))) || [1.6e-6, 2.2e-6, 3.5e-6].find(l => l >= lo && withAo.some(t => seesLam(t, l))) || Math.max(lo, 2.2e-6); msg = `Adaptive optics works from ${fmtLam(lo)} here, in infrared. <button class="btn small" id="sh-to-ir" data-l="${to}">Try ${fmtLam(to)}</button>`; }
   note.innerHTML = msg; note.hidden = !msg;
   air.closest('label').classList.toggle('off', air.disabled); ao.closest('label').classList.toggle('off', ao.disabled);
 }
